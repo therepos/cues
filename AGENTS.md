@@ -132,7 +132,8 @@ Google Play is planned (see Status).
   top the hands nearly vanish at times like 9:15.
 - Google Play: publishing free as threeminuteslab (registered with ACRA) through a US$25 organisation account,
   which needs a D-U-N-S number and avoids the 12-tester rule. The app side is ready (`store/`). Waiting on the
-  owner: the D-U-N-S number and the Play Console account. The package is already
+  owner: D&B correcting the address on the existing D-U-N-S number (asked 29 Dec 2026), then the Play Console
+  account, then transferring the package name to it from his free Android Developer Console account. The package is already
   `io.github.therepos.cues` (the owner chose the brand therepos, not threeminuteslab or ry4nyeo, and the
   `io.github.therepos` prefix because he does not own therepos.com); it stays that for Play. Still to do when he reaches them: Play App Signing with the existing Cues key
   (a one-off workflow runs Google's PEPK tool on the keystore with the encryption key file Play Console gives, so

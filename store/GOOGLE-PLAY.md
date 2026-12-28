@@ -9,9 +9,10 @@ Google's forms, and the pictures in [`images/`](images).
 
 ## Steps
 
-1. **Get a D-U-N-S number for threeminuteslab.** It is free from Dun & Bradstreet and can take up to
-   30 days. The business may already have one: Play Console's sign-up page has a link to look it up.
-   The business name and address must match ACRA exactly.
+1. **Get the D-U-N-S address corrected.** threeminuteslab already has a number: look it up at
+   <https://www.dnb.com/de-de/upik-en.html> (country Singapore). It still showed the old address, so
+   D&B Singapore was asked to update it on 29 December 2026. Wait until that page shows the same
+   name and address as ACRA before step 2: Google copies them from D&B.
 2. **Open a Google Play Console account** at <https://play.google.com/console/signup>. Choose
    *Organisation*, pay US$25 once, and enter the D-U-N-S number.
    Google shows the business's legal name, address, developer email and phone number on the store
@@ -19,6 +20,9 @@ Google's forms, and the pictures in [`images/`](images).
 3. **Tell Claude the account is open.** The app already has its permanent name,
    `io.github.therepos.cues`, so nothing is renamed again: Claude prepares the upload for the new account.
    A name can never change once the app is on Google Play.
+   **Move the name first:** `io.github.therepos.cues` is registered in the owner's free Android
+   Developer Console account (limited distribution). It has to be transferred to the Play Console
+   account, and Google Play may refuse the app until that is done. The exact buttons are not checked.
 4. **Create the app** in Play Console: *Create app*, name `Cues`, language English (United
    States), *App*, *Free*, tick the two declarations.
 5. **Stop at "App signing" and tell Claude.** The first time you upload, Google asks which key signs
