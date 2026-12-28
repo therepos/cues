@@ -3,10 +3,10 @@
 
     python3 store/make-images.py <folder with the emulator screenshots>
 
-The folder is emulator36/ of the build-output branch (the Android 16 walkthrough), e.g.
-    git fetch origin build-output
+The folder is emulator36/ of the ci-build-output branch (the Android 16 walkthrough), e.g.
+    git fetch origin ci-build-output
     mkdir -p /tmp/shots && for f in 02_land_digital ...; do
-      git show origin/build-output:emulator36/$f.png > /tmp/shots/$f.png; done
+      git show origin/ci-build-output:emulator36/$f.png > /tmp/shots/$f.png; done
 
 Google Play's rules for these pictures:
   icon            512 x 512 PNG, at most 1 MB; Google rounds the corners itself

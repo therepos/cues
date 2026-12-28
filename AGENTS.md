@@ -34,17 +34,19 @@ Google Play is planned (see Status).
 
 - Kotlin, plain Views, no androidx or other libraries. minSdk 31, target and compile SDK 36.
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
-- Every push to `main` runs `build.yml`: build, unit tests, lint, then the emulator walkthrough on Android 14
-  and Android 16. It publishes release `v1.0.<run number>` only when both walkthroughs print `PASS`, with
+- Every push to `main` runs `ci-build.yml`: build, unit tests, lint, then the emulator walkthrough on Android 14
+  and Android 16. It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
-- Risky changes: push a branch and run `gh workflow run build.yml --ref <branch>`; a branch never publishes.
+- Risky changes: push a branch and run `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes.
   Fast-forward `main` once both walkthroughs pass.
-- Results land on the `build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
+- Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
   Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
   `aab_signature.txt` and `aab_check.txt` (Google's bundletool check and the bundle's manifest).
-- `ci-cleanup.yml` deletes branches already merged into `main`; `build-output` is kept.
+- `ci-cleanup.yml` deletes branches already merged into `main`; `ci-build-output` is kept.
+- The build number is the workflow's run number plus 33, set at the top of `ci-build.yml`. Renaming that file
+  restarts GitHub's count, so raise the 33 to the last build number, or phones will refuse the update.
 - Signing key: repo secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` only. Never commit it, never print it.
   The workflow refuses to publish an APK signed with any other key.
 - Cloud sessions cannot create releases, set secrets, change repo settings, delete branches or merge pull

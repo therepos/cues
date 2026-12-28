@@ -12,9 +12,9 @@ If the notification access switch is greyed out, go to Settings > Apps > Cues, t
 
 ## Build
 
-Every push to `main` builds the app with GitHub Actions, runs the unit tests and lint, and walks through every screen in an emulator. The results, screenshots and the APK go to the `build-output` branch.
+Every push to `main` builds the app with GitHub Actions, runs the unit tests and lint, and walks through every screen in an emulator. The results, screenshots and the APK go to the `ci-build-output` branch.
 
-If the repo secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` exist, the APK is signed in the workflow and published as a GitHub release named after the version (1.0.<run number>), together with the app bundle for Google Play, signed with the same key. Without them the APK is unsigned and must be signed with the Cues key before installing.
+If the repo secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` exist, the APK is signed in the workflow and published as a GitHub release named after the version (1.0.<build number>), together with the app bundle for Google Play, signed with the same key. Without them the APK is unsigned and must be signed with the Cues key before installing.
 
 ## Google Play
 
