@@ -24,7 +24,7 @@ android {
             create("release") {
                 storeFile = file(keystoreFile)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = "cues"
+                keyAlias = "dockby" // the key keeps its old name: an alias cannot be changed without the key file
                 keyPassword = System.getenv("KEYSTORE_PASSWORD")
             }
         }
