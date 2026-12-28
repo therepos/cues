@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 /**
  * Everything the decision to open the charging screen by itself looks at, gathered in one place so
@@ -72,7 +72,7 @@ object OpenRules {
         i.charging && i.stillMs < STILL_CHARGING_MS -> Blocked("still being put down", 500L)
         i.screenOn && !i.locked -> Blocked("phone is unlocked and in use")
         // Opening now would turn the screen back on in the middle of switching off, and the
-        // "screen went off" notice that follows would look like the user switching Dockby off.
+        // "screen went off" notice that follows would look like the user switching Cues off.
         i.switchingOff -> Blocked("the screen is still switching off", 500L)
         // A phone that locks a few seconds after its screen goes off: opening before that would
         // wake it unlocked and, as this screen stays on, keep it unlocked.

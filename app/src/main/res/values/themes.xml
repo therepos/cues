@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Dockby" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Cues" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:statusBarColor">@color/surface</item>
@@ -9,7 +9,7 @@
         <item name="android:textColorSecondary">@color/text_2</item>
     </style>
 
-    <style name="Theme.Dockby.Standby">
+    <style name="Theme.Cues.Standby">
         <item name="android:windowBackground">@color/black</item>
         <item name="android:statusBarColor">@color/black</item>
         <item name="android:navigationBarColor">@color/black</item>

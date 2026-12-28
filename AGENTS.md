@@ -1,6 +1,6 @@
 # Agent instructions
 
-Dockby is an Android app (`com.ry4nyeo.dockby`) that shows a clock, the next calendar events and the
+Cues is an Android app (`io.github.therepos.cues`) that shows a clock, the next calendar events and the
 notifications that need attention while the phone rests on a charger or stand, like iPhone StandBy.
 The owner is non-technical and uses a Samsung S25 Ultra on Android 16. Releases are APKs on GitHub;
 Google Play is planned (see Status).
@@ -14,13 +14,13 @@ Google Play is planned (see Status).
 
 ## Layout
 
-- `app/src/main/java/com/ry4nyeo/dockby/`
+- `app/src/main/java/io/github/therepos/cues/`
   - `DockListenerService.kt`: notification listener; gathers the facts and opens the screen (`evaluate()`).
   - `OpenRules.kt`: the decision itself as a pure function (`OpenRules.blocked`, unit-tested), and
     `ScreenOffWatch`.
   - `StandbyActivity.kt`: the charging screen (clock, events, cards, pomodoro, touch lock, rotate button).
   - `MainActivity.kt`: setup steps and options; `TestHook` (debug builds only) for the emulator tests.
-  - `DockState.kt`: shared state, `DockLog` (logcat tag `Dockby`), `Prefs`.
+  - `DockState.kt`: shared state, `DockLog` (logcat tag `Cues`), `Prefs`.
   - `PomodoroEngine.kt` (pure state machine, unit-tested), `Pomodoro.kt` (storage, alarm, alert).
   - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, formatting.
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
@@ -36,13 +36,13 @@ Google Play is planned (see Status).
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
 - Every push to `main` runs `build.yml`: build, unit tests, lint, then the emulator walkthrough on Android 14
   and Android 16. It publishes release `v1.0.<run number>` only when both walkthroughs print `PASS`, with
-  `Dockby.apk` and `Google-Play-Dockby.aab` (the bundle Google Play takes), both signed with the Dockby key.
+  `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
 - Risky changes: push a branch and run `gh workflow run build.yml --ref <branch>`; a branch never publishes.
   Fast-forward `main` once both walkthroughs pass.
 - Results land on the `build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
-  `verdict.txt`, `results.txt`, screenshots, screen dumps and `dockby_log.txt` (why the screen opened or not).
-  Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Dockby.aab`,
+  `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
+  Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
   `aab_signature.txt` and `aab_check.txt` (Google's bundletool check and the bundle's manifest).
 - `ci-cleanup.yml` deletes branches already merged into `main`; `build-output` is kept.
 - Signing key: repo secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` only. Never commit it, never print it.
@@ -65,7 +65,7 @@ Google Play is planned (see Status).
   awake, as the tilt sensor alone may not report in time.
 - Never open while the screen is still switching off. The phone counts as "screen off" the moment the power
   button is pressed, but the screen-off broadcast comes up to a second later; opening in between made that
-  broadcast look like the user switching Dockby off, and it stayed shut until the next unlock
+  broadcast look like the user switching Cues off, and it stayed shut until the next unlock
   (`ScreenOffWatch`, emulator check `opened_while_screen_switching_off`).
 - "Closed by the user" (`dismissed`) ends at every lock, whatever is on the display then; it once survived a
   lock made while the preview was showing. Only `suppressed` outlasts a lock.
@@ -73,7 +73,7 @@ Google Play is planned (see Status).
   in `onStop` and on the screen-off broadcast. A screen hidden or dark within moments of opening is closed
   without that mark (`lingerCheck`, `darkCheck`) and tried again.
 - Never open during a call (`AudioManager.getMode`): the call screen shows over the lock screen and would be
-  covered. If Dockby ever stays shut for no reason, check for an app that leaves a call mode set.
+  covered. If Cues ever stays shut for no reason, check for an app that leaves a call mode set.
 - Covered keeps it shut on a charger too: on a power bank in a pocket or bag the phone counts as charging.
   The owner's phone reads the proximity sensor correctly off the charger; a phone that reads it wrongly would
   not open at all, so look there first if another phone never opens.
@@ -101,8 +101,8 @@ Google Play is planned (see Status).
 
 - Every behaviour change gets a line in `ci/emulator-test.sh` (`result "<name>: ..."`) and a check in
   `ci/check-results.py`; pure logic gets a unit test.
-- Drive the app with `am start ... --es dockby_test "<tokens>"` (tokens are listed in `TestHook`).
-- Count only Dockby's own crashes: the Android 16 emulator's system UI crashes on its low-battery warning.
+- Drive the app with `am start ... --es cues_test "<tokens>"` (tokens are listed in `TestHook`).
+- Count only Cues's own crashes: the Android 16 emulator's system UI crashes on its low-battery warning.
 - The emulated phone has a 128 px camera cut-out at the top; the emulator's cut-out overlays do not change it.
 - Tap dialog buttons with `tap_exact`: `tap_on` matches the first text that contains the words.
 
@@ -114,13 +114,17 @@ Google Play is planned (see Status).
 
 ## Status
 
-- Latest release: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Dockby.aab`; `v1.0.18` was the first targeting Android 16).
+- The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
+  `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
+  and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
+  The pictures in `store/images/` still say Dockby until `make-images.py` is run again.
+- Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
 - Lying flat opens without a charger too when both options are on (the owner asked for it).
-- By design, not faults: after the power button switches Dockby off it stays shut until the next unlock; off
+- By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
   the charger it closes after the chosen minutes and then also waits for an unlock; off the charger it only
   watches for 20 seconds after a lock; a stand flatter than about 30 degrees does not count as standing.
 - Known limit: on a charger the phone is kept awake to watch the tilt sensor for 10 minutes after the screen
-  goes off. After that, standing it up without touching the screen may not open Dockby until the next lock;
+  goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
   the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
 - Checked only in the emulator, not yet on the owner's phone: lying flat with the
   rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
@@ -129,12 +133,9 @@ Google Play is planned (see Status).
   top the hands nearly vanish at times like 9:15.
 - Google Play: publishing free as threeminuteslab (registered with ACRA) through a US$25 organisation account,
   which needs a D-U-N-S number and avoids the 12-tester rule. The app side is ready (`store/`). Waiting on the
-  owner: the D-U-N-S number and the Play Console account. When the account exists and he says "build", rename
-  the package to `com.threeminuteslab.dockby` (recommended and explained to him: the name is permanent on Play,
-  matches the business, and a new name needs no transfer out of the limited-distribution account; he then
-  uninstalls the old app once). Do not rename earlier: until a Google developer account holds the new name his
-  phone will not install it. The rename touches `applicationId`, `namespace` and the source folders, `PKG` in
-  `ci/emulator-test.sh`, the listener component name there, and the docs. Still to do when he reaches them: Play App Signing with the existing Dockby key
+  owner: the D-U-N-S number and the Play Console account. The package is already
+  `io.github.therepos.cues` (the owner chose the brand therepos, not threeminuteslab or ry4nyeo, and the
+  `io.github.therepos` prefix because he does not own therepos.com); it stays that for Play. Still to do when he reaches them: Play App Signing with the existing Cues key
   (a one-off workflow runs Google's PEPK tool on the keystore with the encryption key file Play Console gives, so
   the Play copy and the GitHub APK update each other; never let Google generate the key), and a contact email in
   `PRIVACY.md` before review. Tips or donations inside the app must go through Play billing; a link outside the

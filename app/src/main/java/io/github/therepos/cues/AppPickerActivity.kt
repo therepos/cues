@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.app.Activity
 import android.content.Intent

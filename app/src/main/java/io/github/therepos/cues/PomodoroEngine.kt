@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 data class PomodoroConfig(
     val focusMin: Int = 25,

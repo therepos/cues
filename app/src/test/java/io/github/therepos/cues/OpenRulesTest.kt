@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

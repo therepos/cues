@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.app.KeyguardManager
 import android.app.Notification
@@ -460,7 +460,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             var lock = wakeLock
             if (lock == null) {
                 val pm = getSystemService(PowerManager::class.java) ?: return
-                lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dockby:watch")
+                lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cues:watch")
                 lock.setReferenceCounted(false)
                 wakeLock = lock
             }

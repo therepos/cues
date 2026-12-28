@@ -92,7 +92,7 @@ def make_feature(shots):
 
     # Left: the mark, the name and one line on what it does.
     draw_mark(img, 120 * s, 150 * s, 2.0 * s)
-    d.text((56 * s, 205 * s), "Dockby", font=font(84 * s, 700), fill=WHITE)
+    d.text((56 * s, 205 * s), "Cues", font=font(84 * s, 700), fill=WHITE)
     tag = font(28 * s, 400)
     d.text((58 * s, 318 * s), "Your phone as a clock", font=tag, fill=GREY)
     d.text((58 * s, 354 * s), "while it charges", font=tag, fill=GREY)

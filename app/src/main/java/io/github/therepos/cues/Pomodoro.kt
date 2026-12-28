@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.Manifest
 import android.app.AlarmManager
@@ -25,7 +25,7 @@ object Pomodoro {
     private const val NOTIFICATION_ID = 41
 
     // A second, in-app timer for the end of the session. The system alarm is only exact when
-    // the user has switched on "Alarms & reminders" for Dockby; without it the alarm can come
+    // the user has switched on "Alarms & reminders" for Cues; without it the alarm can come
     // late. While the app is alive and the phone is awake (as it is on a charger) this timer
     // rings on time, and the alarm stays as the fallback for a sleeping phone.
     private val handler = Handler(Looper.getMainLooper())
@@ -190,7 +190,7 @@ object Pomodoro {
             )
             val n = Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_timer)
-                .setContentTitle("Dockby pomodoro")
+                .setContentTitle("Cues pomodoro")
                 .setContentText(modeMessage(s.mode))
                 .setContentIntent(open)
                 .setAutoCancel(true)
@@ -203,7 +203,7 @@ object Pomodoro {
 
 /**
  * Fires when a running session reaches its end, even if the charging screen is closed, and when
- * the user switches "Alarms & reminders" on for Dockby, so a running session gets an exact alarm.
+ * the user switches "Alarms & reminders" on for Cues, so a running session gets an exact alarm.
  */
 class PomodoroAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {

@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Off until the user switches on "Alarms & reminders" for Dockby (setup step 5). -->
+    <!-- Off until the user switches on "Alarms & reminders" for Cues (setup step 5). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <queries>
@@ -19,9 +19,9 @@
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Dockby"
+        android:label="Cues"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Dockby">
+        android:theme="@style/Theme.Cues">
 
         <activity
             android:name=".MainActivity"
@@ -40,8 +40,8 @@
             android:launchMode="singleTask"
             android:screenOrientation="fullSensor"
             android:showWhenLocked="true"
-            android:taskAffinity="com.ry4nyeo.dockby.standby"
-            android:theme="@style/Theme.Dockby.Standby"
+            android:taskAffinity="io.github.therepos.cues.standby"
+            android:theme="@style/Theme.Cues.Standby"
             android:turnScreenOn="true" />
 
         <activity
@@ -66,7 +66,7 @@
         <service
             android:name=".DockListenerService"
             android:exported="true"
-            android:label="Dockby"
+            android:label="Cues"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

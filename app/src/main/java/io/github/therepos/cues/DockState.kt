@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.app.PendingIntent
 import android.content.Context
@@ -70,7 +70,7 @@ object DockState {
         main.post { for (l in listeners) l.run() }
     }
 
-    /** True when the phone is resting in a way Dockby should show for. */
+    /** True when the phone is resting in a way Cues should show for. */
     fun standing(c: Context): Boolean = when (orientation) {
         OrientationClassifier.LANDSCAPE -> true
         OrientationClassifier.UPRIGHT -> Prefs.openUpright(c)
@@ -88,19 +88,19 @@ object DockLog {
     @Volatile private var last = ""
 
     fun say(message: String) {
-        android.util.Log.i("Dockby", message)
+        android.util.Log.i("Cues", message)
     }
 
     /** Logs only when the message differs from the previous one, for checks that repeat every second. */
     fun sayOnce(message: String) {
         if (message == last) return
         last = message
-        android.util.Log.i("Dockby", message)
+        android.util.Log.i("Cues", message)
     }
 }
 
 object Prefs {
-    private const val FILE = "dockby"
+    private const val FILE = "cues"
     const val CLOCK_DIGITAL = "digital"
     const val CLOCK_ANALOG = "analog"
 

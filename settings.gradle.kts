@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "dockby"
+rootProject.name = "cues"
 include(":app")

@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.Manifest
 import android.app.Activity
@@ -943,7 +943,7 @@ class StandbyActivity : Activity() {
             emptyView.text = if (demo || DockState.listenerConnected) {
                 "Nothing needs your attention"
             } else {
-                "Notification access is off. Open Dockby to turn it on."
+                "Notification access is off. Open Cues to turn it on."
             }
             emptyView.visibility = View.VISIBLE
         } else {

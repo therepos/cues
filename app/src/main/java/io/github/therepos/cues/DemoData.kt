@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 /**
  * Sample content for the "preview with sample content" button and for screenshots.

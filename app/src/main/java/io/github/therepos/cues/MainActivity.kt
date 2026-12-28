@@ -1,4 +1,4 @@
-package com.ry4nyeo.dockby
+package io.github.therepos.cues
 
 import android.Manifest
 import android.app.Activity
@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.batt_button).setOnClickListener {
-            // Dockby's own page in the phone's settings; the user picks Battery, Unrestricted there.
+            // Cues's own page in the phone's settings; the user picks Battery, Unrestricted there.
             open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
         findViewById<Button>(R.id.alarm_button).setOnClickListener {
@@ -118,10 +118,10 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             null
         }
-        findViewById<TextView>(R.id.version).text = "Dockby ${versionName ?: ""}"
+        findViewById<TextView>(R.id.version).text = "Cues ${versionName ?: ""}"
 
         if (BuildConfig.DEBUG) {
-            intent.getStringExtra("dockby_test")?.let { TestHook.apply(this, it) }
+            intent.getStringExtra("cues_test")?.let { TestHook.apply(this, it) }
         }
     }
 
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (BuildConfig.DEBUG) {
-            intent.getStringExtra("dockby_test")?.let { TestHook.apply(this, it) }
+            intent.getStringExtra("cues_test")?.let { TestHook.apply(this, it) }
         }
     }
 
@@ -168,15 +168,15 @@ class MainActivity : Activity() {
      */
     private fun explainNotificationAccess() {
         AlertDialog.Builder(this)
-            .setTitle("Dockby and your notifications")
+            .setTitle("Cues and your notifications")
             .setMessage(
-                "Dockby reads the notifications on this phone: which app sent each one, the sender " +
+                "Cues reads the notifications on this phone: which app sent each one, the sender " +
                     "or title, and the message text. It uses them only to show the ones that need " +
                     "you on the charging screen, and to open or clear one when you tap or swipe it." +
-                    "\n\nThis stays on your phone. Dockby has no internet access, and it does not " +
+                    "\n\nThis stays on your phone. Cues has no internet access, and it does not " +
                     "store, share or send your notifications anywhere." +
                     "\n\nTap Agree to open the Android setting where you switch notification " +
-                    "access on for Dockby."
+                    "access on for Cues."
             )
             .setPositiveButton("Agree") { _, _ ->
                 open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -270,7 +270,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val PRIVACY_URL = "https://github.com/therepos/dockby/blob/main/PRIVACY.md"
+        const val PRIVACY_URL = "https://github.com/therepos/cues/blob/main/PRIVACY.md"
     }
 }
 

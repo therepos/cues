@@ -57,13 +57,13 @@
         android:orientation="horizontal"
         android:visibility="gone">
 
-        <com.ry4nyeo.dockby.AnalogClockView
+        <io.github.therepos.cues.AnalogClockView
             android:id="@+id/analog_clock"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-        <com.ry4nyeo.dockby.PomodoroRingView
+        <io.github.therepos.cues.PomodoroRingView
             android:id="@+id/pomo_ring"
             android:layout_width="0dp"
             android:layout_height="match_parent"

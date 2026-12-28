@@ -2,7 +2,7 @@
 # Runs the debug build in an emulator, walks through every screen mode and saves
 # screenshots, UI text dumps and the crash log to out/emulator.
 set -u
-PKG=com.ry4nyeo.dockby
+PKG=io.github.therepos.cues
 OUT=${OUT_DIR:-out/emulator}
 export OUT_DIR="$OUT"
 mkdir -p "$OUT"
@@ -25,7 +25,7 @@ settle() {
 shot() { settle; adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; python3 ci/ui.py dump "$1" >> "$OUT/steps.txt" 2>&1; log "captured $1"; }
 open() {
   log "open: $1"
-  adb shell am start -W --activity-clear-task -n $PKG/.MainActivity --es dockby_test "$1" >> "$OUT/steps.txt" 2>&1
+  adb shell am start -W --activity-clear-task -n $PKG/.MainActivity --es cues_test "$1" >> "$OUT/steps.txt" 2>&1
   sleep "${2:-6}"
 }
 focus() { adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -1 | sed 's/^ *//' | tee -a "$OUT/steps.txt"; }
@@ -57,7 +57,7 @@ find_scroll() {
 }
 on_screen() { if python3 ci/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
-result() { echo "$1" | tee -a "$OUT/results.txt"; adb shell log -t Dockby "TEST ${1%%:*}" 2>/dev/null; }
+result() { echo "$1" | tee -a "$OUT/results.txt"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
 
 # Let the freshly booted system calm down before testing.
 sleep 45
@@ -77,11 +77,11 @@ sleep 2
 settle
 log "android $(adb shell getprop ro.build.version.release) api $(adb shell getprop ro.build.version.sdk)"
 
-# 0. Before notification access is given, the setup button must first explain what Dockby
-# reads and why; declining stays in Dockby and agreeing opens the Android setting.
+# 0. Before notification access is given, the setup button must first explain what Cues
+# reads and why; declining stays in Cues and agreeing opens the Android setting.
 open "digital,nopomo,nocity,autoapps,focus25"
 tap_on "Open notification access" && sleep 2
-result "notice_shown: $(on_screen "Dockby and your notifications")"
+result "notice_shown: $(on_screen "Cues and your notifications")"
 shot 00_notification_notice
 tap_exact "No thanks" && sleep 2
 result "notice_decline_stays_in_app: $(focus)"
@@ -108,7 +108,7 @@ open "digital,nopomo,nocity,autoapps,focus25"
 shot 01_setup
 
 # 1b. The optional setup steps open the phone's own settings pages rather than a pop-up.
-find_scroll "Open Dockby in settings" && tap_on "Open Dockby in settings" && sleep 4
+find_scroll "Open Cues in settings" && tap_on "Open Cues in settings" && sleep 4
 result "battery_button_opens_settings: $(focus)"
 shot 01b_battery_app_settings
 adb shell input keyevent KEYCODE_BACK
@@ -189,7 +189,7 @@ shot 18_pomodoro_one_minute_running
 sleep 62
 shot 19_pomodoro_after_time_up
 
-# 20. Pomodoro time-up while Dockby is closed: expect a notification
+# 20. Pomodoro time-up while Cues is closed: expect a notification
 open "short1,pomostart" 2
 adb shell input keyevent KEYCODE_HOME
 sleep 66
@@ -199,7 +199,7 @@ open "focus25,nopomo" 2
 adb shell input keyevent KEYCODE_HOME
 
 # 21. Opens by itself: plugged in, sideways, screen off
-# Nothing in front of the proximity sensor: covered, as in a pocket, keeps Dockby shut.
+# Nothing in front of the proximity sensor: covered, as in a pocket, keeps Cues shut.
 adb emu sensor set proximity 10 >> "$OUT/steps.txt" 2>&1
 adb shell dumpsys battery unplug
 sleep 2
@@ -237,8 +237,8 @@ adb shell input keyevent KEYCODE_SLEEP
 sleep 8
 result "reopen_second_time: $(focus)"
 
-# 21b2. Leaving Dockby, then locking the phone while the preview from the setup screen shows:
-# "closed by the user" must end at that lock, so Dockby opens.
+# 21b2. Leaving Cues, then locking the phone while the preview from the setup screen shows:
+# "closed by the user" must end at that lock, so Cues opens.
 adb shell wm dismiss-keyguard
 sleep 1
 adb shell input keyevent KEYCODE_HOME
@@ -253,7 +253,7 @@ adb shell input keyevent KEYCODE_SLEEP
 sleep 6
 result "stays_off_after_power_button: $(focus) $(adb shell dumpsys power | grep -o 'mWakefulness=[A-Za-z]*' | head -1)"
 # A charger that drops out and resumes within moments, as wireless pads do, is not the user
-# plugging in again: Dockby stays off.
+# plugging in again: Cues stays off.
 adb shell dumpsys battery unplug
 sleep 3
 adb shell dumpsys battery set ac 1
@@ -388,7 +388,7 @@ sleep 10
 result "flat_battery_needs_flat_option: $(focus)"
 wake
 
-# 30c. During a call the call screen shows over the lock screen, so Dockby must not cover it.
+# 30c. During a call the call screen shows over the lock screen, so Cues must not cover it.
 # For information only, not part of the verdict: how a call plays out is up to the emulator's
 # phone app. The rule itself is unit-tested.
 open "noflat,nobattery" 2
@@ -431,19 +431,19 @@ done
 if [ -z "$missing" ]; then result "screens_rendered: ok"; else result "screens_rendered: missing$missing"; fi
 
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
-# Only crashes of Dockby itself count; the emulator's own system apps sometimes crash too
-# (for example its low-battery warning), which says nothing about Dockby.
+# Only crashes of Cues itself count; the emulator's own system apps sometimes crash too
+# (for example its low-battery warning), which says nothing about Cues.
 crashes=$(grep -A 1 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -c "Process: $PKG" || true)
 others=$(grep -A 1 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep "Process: " | grep -v "Process: $PKG" | sed -E 's/.*Process: ([^,]+),.*/\1/' | sort | uniq -c | tr '\n' ' ')
 log "crashes in other apps: ${others:-none}"
 result "fatal_exceptions_in_log: $crashes"
 result "app_not_responding: $(grep -c "ANR in $PKG" "$OUT/logcat.txt" || true)"
 grep -n -A 25 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
-grep -E "ActivityTaskManager: (START|Displayed)|Background activity|ANR in" "$OUT/logcat.txt" | grep -E "dockby|ANR in" > "$OUT/activity_starts.txt" || true
+grep -E "ActivityTaskManager: (START|Displayed)|Background activity|ANR in" "$OUT/logcat.txt" | grep -E "cues|ANR in" > "$OUT/activity_starts.txt" || true
 grep -n "$PKG" "$OUT/logcat.txt" | grep -E " E | W " | tail -120 > "$OUT/app_warnings.txt" || true
-grep -E " Dockby  *: " "$OUT/logcat.txt" | cut -c1-18,32- > "$OUT/dockby_log.txt" || true
+grep -E " Cues  *: " "$OUT/logcat.txt" | cut -c1-18,32- > "$OUT/cues_log.txt" || true
 # The screen must not open while the phone is still switching its screen off: the "screen went
-# off" notice that follows would then look like the user switching Dockby off, and it would stay
+# off" notice that follows would then look like the user switching Cues off, and it would stay
 # shut until the next unlock. Counts such notices within 3 seconds after an opening, leaving out
 # openings made after waiting in vain for the notice.
 early=$(awk '
@@ -453,7 +453,7 @@ early=$(awk '
   /open: launching/ { last = excused ? -1 : secs($2); excused = 0 }
   /event: SCREEN_OFF/ { t = secs($2); if (last >= 0 && t >= last && t - last < 3) n++ }
   END { print n + 0 }
-' "$OUT/dockby_log.txt")
+' "$OUT/cues_log.txt")
 result "opened_while_screen_switching_off: $early"
 gzip -9 "$OUT/logcat.txt"
 python3 ci/check-results.py "$OUT/results.txt" | tee "$OUT/verdict.txt"

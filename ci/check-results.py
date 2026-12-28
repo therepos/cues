@@ -68,7 +68,7 @@ def main():
     check("notice_agree_opens_setting", lambda d: "com.android.settings" in d,
           "agreeing to the notice should open the notification access setting")
     check("battery_button_opens_settings", lambda d: "com.android.settings" in d,
-          "the battery step should open Dockby's page in the phone's settings")
+          "the battery step should open Cues's page in the phone's settings")
     check("alarm_button_opens_settings", lambda d: "com.android.settings" in d,
           "the timer step should open the alarms and reminders setting")
     check("privacy_link_present", lambda d: d == "yes", "the privacy policy button should be on the setup screen")
@@ -81,7 +81,7 @@ def main():
     check("cutout_kept_clear", clear_of_cutout, "nothing should be drawn under the camera cut-out")
     check("opened_while_screen_switching_off", lambda d: d == "0",
           "the screen should wait for the phone to finish switching off before it opens")
-    check("app_not_responding", lambda d: d == "0", "Dockby should never stop responding")
+    check("app_not_responding", lambda d: d == "0", "Cues should never stop responding")
     check("fatal_exceptions_in_log", lambda d: d == "0", "there should be no crashes")
     check("screens_rendered", lambda d: d == "ok", "every screen should show its clock and cards")
 

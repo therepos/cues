@@ -8,11 +8,11 @@ plugins {
 val keystoreFile: String? = System.getenv("KEYSTORE_FILE")
 
 android {
-    namespace = "com.ry4nyeo.dockby"
+    namespace = "io.github.therepos.cues"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ry4nyeo.dockby"
+        applicationId = "io.github.therepos.cues"
         minSdk = 31
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
@@ -24,7 +24,7 @@ android {
             create("release") {
                 storeFile = file(keystoreFile)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = "dockby"
+                keyAlias = "cues"
                 keyPassword = System.getenv("KEYSTORE_PASSWORD")
             }
         }

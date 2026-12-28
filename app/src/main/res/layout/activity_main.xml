@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Dockby"
+            android:text="Cues"
             android:textColor="@color/text"
             android:textSize="32sp" />
 
@@ -56,7 +56,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Lets Dockby read your notifications so it can show them on the charging screen. They stay on your phone. If the switch is greyed out, go to Settings, Apps, Dockby, tap the three dots at the top right and choose Allow restricted settings, then come back."
+                android:text="Lets Cues read your notifications so it can show them on the charging screen. They stay on your phone. If the switch is greyed out, go to Settings, Apps, Cues, tap the three dots at the top right and choose Allow restricted settings, then come back."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -98,7 +98,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Lets Dockby open by itself when the phone is charging, standing and locked."
+                android:text="Lets Cues open by itself when the phone is charging, standing and locked."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -182,7 +182,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Stops the phone from putting Dockby to sleep in the background. On the page that opens, tap Battery and choose Unrestricted."
+                android:text="Stops the phone from putting Cues to sleep in the background. On the page that opens, tap Battery and choose Unrestricted."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -201,7 +201,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:minHeight="48dp"
-                android:text="Open Dockby in settings" />
+                android:text="Open Cues in settings" />
         </LinearLayout>
 
         <LinearLayout
@@ -224,7 +224,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Lets the pomodoro timer ring exactly on time even when Dockby is closed and the phone is asleep. Without it that alert can come a few minutes late."
+                android:text="Lets the pomodoro timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -296,7 +296,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Dockby opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery."
+            android:text="Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Cues opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery."
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 
@@ -508,7 +508,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:minHeight="52dp"
-            android:text="Preview Dockby now" />
+            android:text="Preview Cues now" />
 
         <Button
             android:id="@+id/button_demo"
@@ -532,7 +532,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Dockby works entirely on this phone. It has no internet access, shows no ads and collects nothing about you."
+            android:text="Cues works entirely on this phone. It has no internet access, shows no ads and collects nothing about you."
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 
