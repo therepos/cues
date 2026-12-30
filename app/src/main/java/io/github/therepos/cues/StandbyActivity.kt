@@ -597,7 +597,13 @@ class StandbyActivity : Activity() {
 
         // In landscape the dial takes whatever height is left; in portrait it has a set height.
         val dialParams = dialRow.layoutParams as LinearLayout.LayoutParams
-        if (landscape) {
+        if (landscape && pomodoro) {
+            // Dial and timer ring side by side: as tall as each is wide, so the row has no empty
+            // band above and below them and the whole side sits in the middle of the height.
+            val side = ((widthDp - 64f - 28f) * 0.46f - 16f) / 2f
+            dialParams.height = dp(side.coerceIn(100f, 260f))
+            dialParams.weight = 0f
+        } else if (landscape) {
             dialParams.height = if (analog) 0 else dp(200f)
             dialParams.weight = if (analog) 1f else 0f
         } else {

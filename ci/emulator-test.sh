@@ -55,11 +55,25 @@ find_scroll() {
   log "could not scroll to '$1'"
   return 1
 }
+# The same while the phone is held sideways, where the setup screen is wide and short.
+find_scroll_sideways() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+    if python3 ci/ui.py center "$1" > /dev/null; then return 0; fi
+    adb shell input swipe 1200 900 1200 350 300
+    sleep 1
+  done
+  log "could not scroll to '$1'"
+  return 1
+}
 on_screen() { if python3 ci/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
 result() { echo "$1" | tee -a "$OUT/results.txt"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
 # How many lines of a saved screen dump contain the words.
 has() { local n; n=$(grep -c -- "$2" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
+# The same, counting what a view is called as well as its text (the timer shows "25:00" and is
+# called "Pomodoro timer, ..."). Counts whole dumps, so the answer is 0 or 1.
+hasx() { local n; n=$(grep -c -- "$2" "$OUT/$1.xml" 2>/dev/null); echo "${n:-0}"; }
 # How many nodes of a saved screen dump carry exactly this text (capitals count: "NOW" is not "now").
 label() { local n; n=$(grep -c -- "\] $2\$" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
 # The whole text of the first node on screen that contains the words.
@@ -173,8 +187,9 @@ tap_on "UP NEXT" && sleep 1
 shot 02h_music_strip_tap_elsewhere
 result "music_strip_closes_on_tap_elsewhere: louder=$(label 02h_music_strip_tap_elsewhere Louder) battery=$(has 02h_music_strip_tap_elsewhere "Battery ")"
 
-# 2d. The buttons themselves. For information: what the emulator lets them do. Whatever it
-# allows, none of them may crash Cues (fatal_exceptions_in_log) or leave the screen.
+# 2d. The buttons themselves. Music has nothing to play here: it must only do no harm. Sound
+# mode steps on at each tap and comes back to sound; do not disturb goes on and off. The lines
+# also say what the phone itself reports (its ringer mode and its do not disturb setting).
 m0=$(desc "Music, ")
 tap_on "Music, " && sleep 2
 result "info_music_no_player: $m0 -> $(desc "Music, ")"
@@ -185,7 +200,7 @@ tap_on "Sound mode" && sleep 2
 s2="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
 tap_on "Sound mode" && sleep 2
 s3="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
-result "info_sound_mode: $s0 -> $s1 -> $s2 -> $s3 hint=$(on_screen "did not allow")"
+result "sound_mode_steps: $s0 -> $s1 -> $s2 -> $s3 hint=$(on_screen "did not allow")"
 quiet_off
 sleep 2
 d0="$(desc "Do not disturb") [zen=$(zen)]"
@@ -194,7 +209,7 @@ d1="$(desc "Do not disturb") [zen=$(zen)]"
 shot 02i_do_not_disturb_tapped
 tap_on "Do not disturb" && sleep 3
 d2="$(desc "Do not disturb") [zen=$(zen)]"
-result "info_do_not_disturb: $d0 -> $d1 -> $d2 hint=$(on_screen "did not allow")"
+result "do_not_disturb_toggles: $d0 -> $d1 -> $d2 hint=$(on_screen "did not allow")"
 quiet_off
 result "buttons_keep_cues_open: $(focus)"
 
@@ -212,26 +227,25 @@ tap_on "Torch, " && sleep 2
 t1=$(desc "Torch, ")
 shot 02k_torch_tapped
 tap_on "Torch, " && sleep 2
-result "info_torch: $t0 -> $t1 -> $(desc "Torch, ") hint=$(on_screen "did not allow")"
-tap_on "Timer, " && sleep 2
+result "torch_toggles: $t0 -> $t1 -> $(desc "Torch, ") hint=$(on_screen "did not allow")"
+tap_on "Timer, hidden" && sleep 2
 shot 02l_timer_shown
-result "timer_button_shows_timer: pomodoro=$(has 02l_timer_shown "Pomodoro timer") button=$(has 02l_timer_shown "Timer, shown")"
-tap_on "Timer, " && sleep 2
+result "timer_button_shows_timer: pomodoro=$(hasx 02l_timer_shown "Pomodoro timer") button=$(has 02l_timer_shown "Timer, shown")"
+tap_on "Timer, shown" && sleep 2
 shot 02m_timer_hidden
-result "timer_button_hides_timer: pomodoro=$(has 02m_timer_hidden "Pomodoro timer") button=$(has 02m_timer_hidden "Timer, hidden")"
-tap_on "Timer, " && sleep 2
+result "timer_button_hides_timer: pomodoro=$(hasx 02m_timer_hidden "Pomodoro timer") button=$(has 02m_timer_hidden "Timer, hidden")"
+tap_on "Timer, hidden" && sleep 2
 tap_on "Pomodoro timer" && sleep 2
-tap_on "Timer, " && sleep 1
+tap_on "Timer, shown" && sleep 1
 shot 02n_stop_timer_strip
-result "timer_running_asks_first: question=$(label 02n_stop_timer_strip "Stop timer?") cancel=$(label 02n_stop_timer_strip Cancel) stop=$(label 02n_stop_timer_strip Stop) pomodoro=$(has 02n_stop_timer_strip "Pomodoro timer") battery=$(has 02n_stop_timer_strip "Battery ")"
+result "timer_running_asks_first: question=$(label 02n_stop_timer_strip "Stop timer?") cancel=$(label 02n_stop_timer_strip Cancel) stop=$(label 02n_stop_timer_strip Stop) pomodoro=$(hasx 02n_stop_timer_strip "Pomodoro timer") battery=$(has 02n_stop_timer_strip "Battery ")"
 tap_exact "Cancel" && sleep 2
 shot 02o_stop_timer_cancelled
-result "timer_cancel_keeps_timer: question=$(label 02o_stop_timer_cancelled "Stop timer?") pomodoro=$(has 02o_stop_timer_cancelled "Pomodoro timer") battery=$(has 02o_stop_timer_cancelled "Battery ")"
-tap_on "Timer, " && sleep 1
+result "timer_cancel_keeps_timer: question=$(label 02o_stop_timer_cancelled "Stop timer?") pomodoro=$(hasx 02o_stop_timer_cancelled "Pomodoro timer") battery=$(has 02o_stop_timer_cancelled "Battery ")"
+tap_on "Timer, shown" && sleep 1
 tap_exact "Stop" && sleep 2
 shot 02p_stop_timer_stopped
-result "timer_stop_hides_timer: question=$(label 02p_stop_timer_stopped "Stop timer?") pomodoro=$(has 02p_stop_timer_stopped "Pomodoro timer") button=$(has 02p_stop_timer_stopped "Timer, hidden")"
-adb shell cmd statusbar collapse >> "$OUT/steps.txt" 2>&1
+result "timer_stop_hides_timer: question=$(label 02p_stop_timer_stopped "Stop timer?") pomodoro=$(hasx 02p_stop_timer_stopped "Pomodoro timer") button=$(has 02p_stop_timer_stopped "Timer, hidden")"
 
 # 2g. With message text switched off nothing is opened up in place: a tap goes to the app.
 # The sample lines open nothing by themselves, so "tapopens" lends them something to open.
@@ -307,6 +321,9 @@ result "apps_covered_app_ticked: shell=$(python3 ci/ui.py checked "Shell")"
 tap_exact "Shell" && sleep 1
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+# The summary is the line under the button: bring it up from the bottom edge.
+adb shell input swipe 540 1500 540 1100 300
+sleep 2
 result "apps_summary_after_untick: $(desc "Automatic:")"
 open "digital,nopomo,nocity,landscape,standby"
 shot 17c_after_app_unticked
@@ -324,6 +341,8 @@ tap_on "On or off" && sleep 1
 tap_on "Light on or off" && sleep 1
 result "buttons_swap_one: dnd=$(python3 ci/ui.py checked "On or off") torch=$(python3 ci/ui.py checked "Light on or off")"
 adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input swipe 540 1500 540 1100 300
 sleep 2
 shot 17e_buttons_summary
 result "buttons_summary: $(desc "Music, Sound mode")"
@@ -412,7 +431,7 @@ adb shell input keyevent KEYCODE_HOME
 sleep 1
 # The options screen says why it stayed shut: "Last time it did not open".
 open "digital" 3
-find_scroll "Last time it did not open"
+find_scroll_sideways "Today "
 shot 21c_last_time_it_did_not_open
 result "last_time_it_did_not_open: $(desc "Today ")"
 adb shell input keyevent KEYCODE_HOME

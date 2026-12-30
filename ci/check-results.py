@@ -131,6 +131,20 @@ def main():
           "a tap elsewhere should bring the button row back")
     check("music_strip_times_out", want(louder=0, battery=1),
           "a strip left alone should go back to the button row")
+    def steps(d, *names):
+        """The states a button went through, in order, each followed by what the phone reported."""
+        states = [part.split(" [")[0].strip() for part in d.split(" hint=")[0].split(" -> ")]
+        return states == list(names) and d.endswith("hint=no")
+
+    check("sound_mode_steps", lambda d: steps(d, "Sound mode: sound", "Sound mode: vibrate", "Sound mode: mute",
+                                              "Sound mode: sound"),
+          "each tap on Sound mode should step on: sound, vibrate, mute, sound")
+    check("do_not_disturb_toggles", lambda d: steps(d, "Do not disturb, off", "Do not disturb, on",
+                                                    "Do not disturb, off")
+          and re.search(r"on \[zen=[1-9]", d) is not None,
+          "a tap should switch do not disturb on, on the phone itself, and the next one off")
+    check("torch_toggles", lambda d: steps(d, "Torch, off", "Torch, on", "Torch, off"),
+          "a tap should switch the torch on and the next one off")
     check("timer_button_shows_timer", want(pomodoro=1, button=1), "the Timer button should show the timer")
     check("timer_button_hides_timer", want(pomodoro=0, button=1),
           "the Timer button should hide a timer that is not running")
