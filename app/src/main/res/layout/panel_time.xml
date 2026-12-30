@@ -170,66 +170,39 @@
     <View
         android:id="@+id/time_spacer"
         android:layout_width="match_parent"
-        android:layout_height="18dp" />
+        android:layout_height="4dp" />
 
-    <LinearLayout
-        android:id="@+id/agenda"
+    <!-- The battery circle and the chosen buttons. A strip takes their place while it is open. -->
+    <FrameLayout
+        android:id="@+id/button_area"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_calendar" />
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp">
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:id="@+id/button_row"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.06"
-                android:text="UP NEXT"
-                android:textColor="@color/text_3"
-                android:textSize="12dp" />
-
-            <LinearLayout
-                android:id="@+id/events"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+            <io.github.therepos.cues.BatteryRingView
+                android:id="@+id/battery_ring"
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
         </LinearLayout>
-    </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_bolt" />
-
-        <TextView
-            android:id="@+id/battery"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:maxLines="1"
-            android:textColor="@color/text_2"
-            android:textSize="14dp" />
-    </LinearLayout>
+        <LinearLayout
+            android:id="@+id/strip"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:background="@drawable/strip_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

@@ -21,13 +21,23 @@ object DemoData {
     @Synchronized
     fun items(): List<DockItem> {
         val now = System.currentTimeMillis()
-        fun item(key: String, app: String, title: String, text: String, minutes: Int, priority: Boolean, kind: Int) =
-            DockItem(key, "demo.$key", app, title, text, now - minutes * 60_000L, priority, kind, null, true)
+        fun item(
+            key: String, app: String, title: String, text: String, minutes: Int, priority: Boolean, kind: Int,
+            full: String = ""
+        ) = DockItem(key, "demo.$key", app, title, text, now - minutes * 60_000L, priority, kind, null, true, full)
         return listOf(
-            item("a", "Messages", "Jia Hui", "Can you call me back before 5? It is about tomorrow.", 2, true, DockItem.KIND_CHAT),
-            item("b", "Work mail", "Client finance team", "Re: Draft report. Comments attached, please reply today.", 9, true, DockItem.KIND_MAIL),
+            item(
+                "a", "Messages", "Jia Hui", "Can you call me back before 5? It is about tomorrow.", 2, true,
+                DockItem.KIND_CHAT,
+                "Can you call me back before 5? It is about tomorrow.\nI will be at my desk until then."
+            ),
+            item("d", "Phone", "Marcus", "Missed call", 8, true, DockItem.KIND_CHAT),
+            item(
+                "b", "Work mail", "Client finance team", "Re: Draft report. Comments attached, please reply today.",
+                9, true, DockItem.KIND_MAIL
+            ),
             item("c", "Mail", "Building management", "Lift maintenance notice for Monday", 24, true, DockItem.KIND_MAIL),
-            item("d", "Chat", "Marcus", "Are we still on for badminton on Thursday?", 31, true, DockItem.KIND_CHAT),
+            item("h", "Mail", "Badminton club", "Court booking confirmed for Thursday 8pm", 47, true, DockItem.KIND_MAIL),
             item("e", "Calendar", "Reminder", "Renew road tax this week", 55, false, DockItem.KIND_OTHER),
             item("f", "Shopping", "Your parcel is out for delivery", "Arriving today before 6pm", 80, false, DockItem.KIND_OTHER),
             item("g", "News", "Morning briefing", "Five things to know today", 140, false, DockItem.KIND_OTHER)

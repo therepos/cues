@@ -34,8 +34,12 @@ data class OpenInputs(
     val overlayAllowed: Boolean = true
 )
 
-/** Why the screen may not open now. [retryMs] is 0 when only a new event can change the answer. */
-data class Blocked(val reason: String, val retryMs: Long = 0L)
+/**
+ * Why the screen may not open now. [retryMs] is 0 when only a new event can change the answer.
+ * [note] is the reason in plain words for the options screen ("Last time it did not open"), or
+ * null when it is not worth telling: a short wait, or a phone that is simply in use.
+ */
+data class Blocked(val reason: String, val retryMs: Long = 0L, val note: String? = null)
 
 object OpenRules {
     /** How long the phone must stand still before opening on battery. */
@@ -52,23 +56,52 @@ object OpenRules {
 
     const val MIN_BATTERY_PERCENT = 20
 
+    /** The setup step on the options screen that grants the appear-on-top permission. */
+    const val OVERLAY_STEP = 2
+
+    /**
+     * The reason in plain words, when it is worth remembering: the phone was locked or its screen
+     * was off, a moment the user would expect the screen, and the reason is more than a short wait.
+     */
+    fun noteFor(blocked: Blocked?, locked: Boolean, screenOn: Boolean): String? =
+        if (blocked != null && (locked || !screenOn)) blocked.note else null
+
+    /** Writes only when the reason changes or a minute has passed, as the check repeats every second. */
+    fun worthWriting(note: String, lastNote: String, sinceLastMs: Long): Boolean =
+        note != lastNote || sinceLastMs >= 60_000L
+
     /** Returns null when the screen may open now. Every reason is logged as "open: not now, <reason>". */
     fun blocked(i: OpenInputs): Blocked? = when {
         !i.autoLaunch -> Blocked("opening by itself is switched off")
         i.showing -> Blocked("already showing")
-        i.dismissed -> Blocked("closed by the user until the next lock")
-        i.suppressed -> Blocked("switched off with the power button until the next unlock")
+        i.dismissed -> Blocked(
+            "closed by the user until the next lock",
+            note = "closed by you, opens again after the next lock"
+        )
+        i.suppressed -> Blocked(
+            "switched off with the power button until the next unlock",
+            note = "switched off with the power button, waits for the next unlock"
+        )
         i.sinceLaunchMs < LAUNCH_GAP_MS ->
             Blocked("just launched", (LAUNCH_GAP_MS - i.sinceLaunchMs).coerceAtLeast(0L) + 200L)
         i.failedLaunches >= MAX_FAILED_LAUNCHES ->
-            Blocked("the screen did not appear after ${i.failedLaunches} tries, waiting for the next lock")
-        !i.mayShow -> Blocked("not resting on a charger or stand")
+            Blocked(
+                "the screen did not appear after ${i.failedLaunches} tries, waiting for the next lock",
+                note = "it did not appear after ${i.failedLaunches} tries: lock the phone again"
+            )
+        !i.mayShow -> Blocked(
+            "not resting on a charger or stand",
+            note = "the phone was not standing the right way or not on a charger"
+        )
         // The call screen shows over the lock screen; opening would cover it.
-        i.inCall -> Blocked("a call is ringing or in progress", 3000L)
+        i.inCall -> Blocked("a call is ringing or in progress", 3000L, "a call was ringing or in progress")
         !i.charging && i.stillMs < STILL_MS -> Blocked("not still for long enough", 500L)
         // On a charger too: a phone on a power bank in a pocket or bag counts as charging.
-        i.covered -> Blocked("covered, as in a pocket", 1000L)
-        !i.charging && i.batteryPercent in 0 until MIN_BATTERY_PERCENT -> Blocked("battery below the limit")
+        i.covered -> Blocked("covered, as in a pocket", 1000L, "the top of the screen was covered")
+        !i.charging && i.batteryPercent in 0 until MIN_BATTERY_PERCENT -> Blocked(
+            "battery below the limit",
+            note = "the battery was below $MIN_BATTERY_PERCENT%: charge the phone"
+        )
         i.charging && i.stillMs < STILL_CHARGING_MS -> Blocked("still being put down", 500L)
         i.screenOn && !i.locked -> Blocked("phone is unlocked and in use")
         // Opening now would turn the screen back on in the middle of switching off, and the
@@ -77,7 +110,10 @@ object OpenRules {
         // A phone that locks a few seconds after its screen goes off: opening before that would
         // wake it unlocked and, as this screen stays on, keep it unlocked.
         !i.screenOn && !i.locked && i.secure -> Blocked("the phone has not locked itself yet", 1000L)
-        !i.overlayAllowed -> Blocked("the appear-on-top permission is missing")
+        !i.overlayAllowed -> Blocked(
+            "the appear-on-top permission is missing",
+            note = "the appear-on-top permission is off: switch it on in step $OVERLAY_STEP"
+        )
         else -> null
     }
 }

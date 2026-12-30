@@ -14,6 +14,7 @@ import android.hardware.SensorManager
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -60,6 +61,8 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
     private var unpluggedAt = 0L
     private var wakeLock: PowerManager.WakeLock? = null
     private var proximityNear = false
+    private var lastNote = ""
+    private var lastNoteAt = 0L
     private val last = FloatArray(3)
     private var sessionRef: FloatArray? = null
     private var movedSince = 0L
@@ -157,6 +160,27 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             } catch (_: Exception) {
             }
         }
+        DockState.setDnd = { on ->
+            try {
+                requestInterruptionFilter(
+                    if (on) INTERRUPTION_FILTER_PRIORITY else INTERRUPTION_FILTER_ALL
+                )
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+        DockState.readDnd = {
+            try {
+                when (currentInterruptionFilter) {
+                    INTERRUPTION_FILTER_ALL -> false
+                    INTERRUPTION_FILTER_UNKNOWN -> null
+                    else -> true
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
         screenWatch = ScreenOffWatch(getSystemService(PowerManager::class.java)?.isInteractive != true)
         registerReceivers()
         val sticky = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -186,6 +210,8 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         DockState.listenerConnected = false
         DockState.requestRefresh = null
         DockState.cancelNotification = null
+        DockState.setDnd = null
+        DockState.readDnd = null
         DockState.orientation = OrientationClassifier.NONE
         candidate = OrientationClassifier.NONE
         DockState.items = emptyList()
@@ -217,6 +243,11 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         scheduleRefresh()
     }
 
+    override fun onInterruptionFilterChanged(interruptionFilter: Int) {
+        // Do not disturb was switched on or off, here or elsewhere: the button follows.
+        DockState.notifyChanged()
+    }
+
     private fun scheduleRefresh() {
         handler.removeCallbacks(refreshRunnable)
         handler.postDelayed(refreshRunnable, 200)
@@ -239,7 +270,9 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         } catch (_: Exception) {
             null
         }
-        val chosen = Prefs.attentionApps(this)
+        val added = Prefs.addedApps(this)
+        val removed = Prefs.removedApps(this)
+        var seen = Prefs.seenApps(this)
         val ranking = Ranking()
         val out = ArrayList<DockItem>()
         for (sbn in sbns) {
@@ -259,14 +292,26 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                 ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))
                 ?.toString()?.replace('\n', ' ')?.trim().orEmpty()
             if (title.isEmpty() && text.isEmpty()) continue
+            val fullText = fullTextOf(extras)
 
             val category = n.category
-            val isMail = category == Notification.CATEGORY_EMAIL || pkg in MAIL_PACKAGES
-            val isChat = category == Notification.CATEGORY_MESSAGE ||
+            val mailCategory = category == Notification.CATEGORY_EMAIL
+            val chatCategory = category == Notification.CATEGORY_MESSAGE ||
                 category == Notification.CATEGORY_CALL ||
-                category == Notification.CATEGORY_MISSED_CALL ||
-                pkg in CHAT_PACKAGES
-            val priority = if (chosen.isEmpty()) isMail || isChat else pkg in chosen
+                category == Notification.CATEGORY_MISSED_CALL
+            val isMail = mailCategory || pkg in MAIL_PACKAGES
+            val isChat = chatCategory || pkg in CHAT_PACKAGES
+            if ((mailCategory || chatCategory) && pkg !in seen) {
+                // An app that sends messages, email or calls is covered from now on, also for
+                // its notifications that do not say what they are. Only its package name is kept.
+                seen = seen + pkg
+                Prefs.setSeenApps(this, seen)
+            }
+            val priority = AttentionApps.counts(
+                covered = coveredByDefault(pkg) || pkg in seen,
+                added = pkg in added,
+                removed = pkg in removed
+            )
             val kind = when {
                 isMail -> DockItem.KIND_MAIL
                 isChat -> DockItem.KIND_CHAT
@@ -283,12 +328,41 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                     priority = priority,
                     kind = kind,
                     contentIntent = n.contentIntent,
-                    clearable = sbn.isClearable
+                    clearable = sbn.isClearable,
+                    fullText = if (fullText == text) "" else fullText
                 )
             )
         }
         out.sortWith(compareByDescending<DockItem> { it.priority }.thenByDescending { it.postTime })
         return out
+    }
+
+    /**
+     * The fullest text the notification carries: the latest messages of a conversation, else the
+     * expanded text, else the one-line text.
+     */
+    private fun fullTextOf(extras: Bundle): String {
+        try {
+            val parcels = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+            if (parcels != null && parcels.size > 1) {
+                val messages = Notification.MessagingStyle.Message.getMessagesFromBundleArray(parcels)
+                val group = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+                val lines = messages.takeLast(FULL_TEXT_MESSAGES).mapNotNull { m ->
+                    val body = m.text?.toString()?.trim().orEmpty()
+                    val who = m.senderPerson?.name?.toString()?.trim().orEmpty()
+                    when {
+                        body.isEmpty() -> null
+                        group && who.isNotEmpty() -> "$who: $body"
+                        else -> body
+                    }
+                }
+                if (lines.isNotEmpty()) return lines.joinToString("\n")
+            }
+        } catch (_: Exception) {
+        }
+        return (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT))
+            ?.toString()?.trim().orEmpty()
     }
 
     private val labelCache = HashMap<String, String>()
@@ -546,6 +620,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                 ""
             }
             DockLog.sayOnce("open: not now, ${blocked.reason}$detail")
+            rememberWhy(blocked, locked, screenOn, now)
             // Reasons that pass by themselves are looked at again, for as long as the phone is
             // being kept awake for this; the tilt sensor alone may not report in time.
             if (blocked.retryMs > 0 && now < awakeUntil) scheduleEvaluate(blocked.retryMs)
@@ -585,7 +660,23 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         scheduleEvaluate(OpenRules.LAUNCH_GAP_MS + 200)
     }
 
+    /** Keeps the reason for the options screen: "Last time it did not open". */
+    private fun rememberWhy(blocked: Blocked, locked: Boolean, screenOn: Boolean, now: Long) {
+        val note = OpenRules.noteFor(blocked, locked, screenOn) ?: return
+        val since = if (lastNoteAt == 0L) Long.MAX_VALUE else now - lastNoteAt
+        if (!OpenRules.worthWriting(note, lastNote, since)) return
+        lastNote = note
+        lastNoteAt = now
+        Prefs.setLastBlocked(this, System.currentTimeMillis(), note)
+    }
+
     companion object {
+        /** Messages of a conversation shown when its line is opened. */
+        private const val FULL_TEXT_MESSAGES = 4
+
+        /** On the built-in lists of chat and mail apps. */
+        fun coveredByDefault(pkg: String): Boolean = pkg in CHAT_PACKAGES || pkg in MAIL_PACKAGES
+
         /** How long the tilt sensor keeps running after the screen goes off while charging. */
         private const val CHARGE_WINDOW_MS = 10 * 60_000L
 

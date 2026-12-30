@@ -10,4 +10,6 @@
     <color name="text_3">#9A9A9A</color>
     <color name="accent">#F2B544</color>
     <color name="dash">#3A3A3A</color>
+    <color name="strip">#26262A</color>
+    <color name="line">#1F1F1F</color>
 </resources>

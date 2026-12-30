@@ -50,6 +50,11 @@
             android:label="Apps that need attention" />
 
         <activity
+            android:name=".ButtonsActivity"
+            android:exported="false"
+            android:label="Buttons" />
+
+        <activity
             android:name=".CityPickerActivity"
             android:exported="false"
             android:label="Second clock"

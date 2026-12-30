@@ -140,7 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Shows your next three events under the clock."
+                android:text="Shows your next events on the charging screen."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -265,6 +265,24 @@
             android:textColor="@color/text"
             android:textSize="16sp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="Last time it did not open"
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/last_blocked"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="8dp"
+            android:text="Nothing yet"
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
+
         <Switch
             android:id="@+id/switch_upright"
             android:layout_width="match_parent"
@@ -334,6 +352,33 @@
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
             android:text="Second clock: Off" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:text="BUTTONS"
+            android:textColor="@color/text_3"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/button_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="Choose buttons under the clock" />
+
+        <TextView
+            android:id="@+id/buttons_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text=""
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -490,7 +535,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Notifications: tap to open, swipe sideways to clear from the phone."
+            android:text="Notifications: tap a line to read the whole message, tap Open app to go to it, swipe sideways to clear it from the phone."
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute."
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 

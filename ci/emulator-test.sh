@@ -55,9 +55,35 @@ find_scroll() {
   log "could not scroll to '$1'"
   return 1
 }
+# The same while the phone is held sideways, where the setup screen is wide and short.
+find_scroll_sideways() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+    if python3 ci/ui.py center "$1" > /dev/null; then return 0; fi
+    adb shell input swipe 1200 900 1200 350 300
+    sleep 1
+  done
+  log "could not scroll to '$1'"
+  return 1
+}
 on_screen() { if python3 ci/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
 result() { echo "$1" | tee -a "$OUT/results.txt"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
+# How many lines of a saved screen dump contain the words.
+has() { local n; n=$(grep -c -- "$2" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
+# The same, counting what a view is called as well as its text (the timer shows "25:00" and is
+# called "Pomodoro timer, ..."). Counts whole dumps, so the answer is 0 or 1.
+hasx() { local n; n=$(grep -c -- "$2" "$OUT/$1.xml" 2>/dev/null); echo "${n:-0}"; }
+# How many nodes of a saved screen dump carry exactly this text (capitals count: "NOW" is not "now").
+label() { local n; n=$(grep -c -- "\] $2\$" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
+# The whole text of the first node on screen that contains the words.
+desc() { python3 ci/ui.py text "$1" 2>/dev/null | tr -d '\r'; }
+ringer() { adb shell dumpsys audio 2>/dev/null | grep -i "ringer mode (" | tr -d '\r' | sed 's/^[ -]*//' | tr '\n' ' '; }
+zen() { adb shell settings get global zen_mode 2>/dev/null | tr -d '\r'; }
+quiet_off() {
+  adb shell cmd notification set_dnd off >> "$OUT/steps.txt" 2>&1
+  adb shell cmd audio set-ringer-mode NORMAL >> "$OUT/steps.txt" 2>&1
+}
 
 # Let the freshly booted system calm down before testing.
 sleep 45
@@ -125,9 +151,110 @@ result "privacy_link_present: $(on_screen "Read the privacy policy")"
 shot 01e_setup_privacy
 
 # 2-5. Landscape, sample content
-open "digital,nopomo,nocity,landscape,demo,standby"
+open "digital,nopomo,nocity,previews,defaultbuttons,longstrips,landscape,demo,standby"
 shot 02_land_digital
-open "digital,pomo,city,pomoreset,landscape,demo,standby"
+
+# 2b. A tap on a line opens it up where it is, with the whole message and an "Open app" button;
+# it does not leave Cues. A second tap closes it, and only one line is open at a time.
+tap_on "Jia Hui" && sleep 2
+shot 02b_line_open
+result "line_opens_in_place: open_app=$(label 02b_line_open "Open app") whole_text=$(has 02b_line_open "at my desk until then") $(focus)"
+tap_on "Client finance team" && sleep 2
+shot 02c_other_line_open
+result "one_line_open_at_a_time: open_app=$(label 02c_other_line_open "Open app") first_still_open=$(has 02c_other_line_open "at my desk until then")"
+tap_on "Client finance team" && sleep 2
+shot 02d_line_closed
+result "line_closes_on_second_tap: open_app=$(label 02d_line_closed "Open app")"
+
+# 2c. The button row: the battery circle and the three default buttons. Holding Music turns the
+# row into the music strip, in place; the row comes back on Close.
+result "default_buttons: battery=$(has 02_land_digital "Battery ") music=$(has 02_land_digital "Music, ") sound=$(has 02_land_digital "Sound mode: ") dnd=$(has 02_land_digital "Do not disturb, ")"
+hold_on "Music, " && sleep 1
+shot 02e_music_strip
+result "music_hold_shows_strip: previous=$(label 02e_music_strip Previous) play=$(grep -c "\] \(Play\|Pause\)$" "$OUT/02e_music_strip.txt") next=$(label 02e_music_strip Next) quieter=$(label 02e_music_strip Quieter) louder=$(label 02e_music_strip Louder) close=$(label 02e_music_strip Close) battery=$(has 02e_music_strip "Battery ")"
+# Using the strip keeps it open.
+tap_exact "Louder" && sleep 1
+tap_exact "Quieter" && sleep 1
+tap_exact "Next" && sleep 1
+shot 02f_music_strip_after_use
+result "music_strip_stays_while_used: louder=$(label 02f_music_strip_after_use Louder) $(focus)"
+tap_exact "Close" && sleep 1
+shot 02g_music_strip_closed
+result "music_strip_close_restores_row: louder=$(label 02g_music_strip_closed Louder) battery=$(has 02g_music_strip_closed "Battery ")"
+# A tap elsewhere puts the row back too.
+hold_on "Music, " && sleep 1
+tap_on "UP NEXT" && sleep 1
+shot 02h_music_strip_tap_elsewhere
+result "music_strip_closes_on_tap_elsewhere: louder=$(label 02h_music_strip_tap_elsewhere Louder) battery=$(has 02h_music_strip_tap_elsewhere "Battery ")"
+
+# 2d. The buttons themselves. Music has nothing to play here: it must only do no harm. Sound
+# mode steps on at each tap and comes back to sound; do not disturb goes on and off. The lines
+# also say what the phone itself reports (its ringer mode and its do not disturb setting).
+m0=$(desc "Music, ")
+tap_on "Music, " && sleep 2
+result "info_music_no_player: $m0 -> $(desc "Music, ")"
+s0="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
+tap_on "Sound mode" && sleep 2
+s1="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
+tap_on "Sound mode" && sleep 2
+s2="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
+tap_on "Sound mode" && sleep 2
+s3="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
+result "sound_mode_steps: $s0 -> $s1 -> $s2 -> $s3 hint=$(on_screen "did not allow")"
+quiet_off
+sleep 2
+d0="$(desc "Do not disturb") [zen=$(zen)]"
+tap_on "Do not disturb" && sleep 3
+d1="$(desc "Do not disturb") [zen=$(zen)]"
+shot 02i_do_not_disturb_tapped
+tap_on "Do not disturb" && sleep 3
+d2="$(desc "Do not disturb") [zen=$(zen)]"
+result "do_not_disturb_toggles: $d0 -> $d1 -> $d2 hint=$(on_screen "did not allow")"
+quiet_off
+result "buttons_keep_cues_open: $(focus)"
+
+# 2e. Left alone, a strip goes back to the button row after about 6 seconds.
+open "shortstrips,digital,nopomo,nocity,landscape,demo,standby"
+hold_on "Music, " && sleep 10
+shot 02j_music_strip_timed_out
+result "music_strip_times_out: louder=$(label 02j_music_strip_timed_out Louder) battery=$(has 02j_music_strip_timed_out "Battery ")"
+
+# 2f. Torch and Timer buttons. The Timer button shows or hides the pomodoro; while a session
+# runs it asks first, in the same place: "Stop timer?" with Cancel and Stop.
+open "longstrips,digital,nopomo,nocity,pomoreset,buttons=music+torch+timer,landscape,demo,standby"
+t0=$(desc "Torch, ")
+tap_on "Torch, " && sleep 2
+t1=$(desc "Torch, ")
+shot 02k_torch_tapped
+tap_on "Torch, " && sleep 2
+result "torch_toggles: $t0 -> $t1 -> $(desc "Torch, ") hint=$(on_screen "did not allow")"
+tap_on "Timer, hidden" && sleep 2
+shot 02l_timer_shown
+result "timer_button_shows_timer: pomodoro=$(hasx 02l_timer_shown "Pomodoro timer") button=$(has 02l_timer_shown "Timer, shown")"
+tap_on "Timer, shown" && sleep 2
+shot 02m_timer_hidden
+result "timer_button_hides_timer: pomodoro=$(hasx 02m_timer_hidden "Pomodoro timer") button=$(has 02m_timer_hidden "Timer, hidden")"
+tap_on "Timer, hidden" && sleep 2
+tap_on "Pomodoro timer" && sleep 2
+tap_on "Timer, shown" && sleep 1
+shot 02n_stop_timer_strip
+result "timer_running_asks_first: question=$(label 02n_stop_timer_strip "Stop timer?") cancel=$(label 02n_stop_timer_strip Cancel) stop=$(label 02n_stop_timer_strip Stop) pomodoro=$(hasx 02n_stop_timer_strip "Pomodoro timer") battery=$(has 02n_stop_timer_strip "Battery ")"
+tap_exact "Cancel" && sleep 2
+shot 02o_stop_timer_cancelled
+result "timer_cancel_keeps_timer: question=$(label 02o_stop_timer_cancelled "Stop timer?") pomodoro=$(hasx 02o_stop_timer_cancelled "Pomodoro timer") battery=$(has 02o_stop_timer_cancelled "Battery ")"
+tap_on "Timer, shown" && sleep 1
+tap_exact "Stop" && sleep 2
+shot 02p_stop_timer_stopped
+result "timer_stop_hides_timer: question=$(label 02p_stop_timer_stopped "Stop timer?") pomodoro=$(hasx 02p_stop_timer_stopped "Pomodoro timer") button=$(has 02p_stop_timer_stopped "Timer, hidden")"
+
+# 2g. With message text switched off nothing is opened up in place: a tap goes to the app.
+# The sample lines open nothing by themselves, so "tapopens" lends them something to open.
+open "shortstrips,defaultbuttons,digital,nopomo,nocity,nopreviews,tapopens,landscape,demo,standby"
+shot 02q_no_message_text
+tap_on "Jia Hui" && sleep 3
+result "no_message_text_tap_opens_app: text_shown=$(has 02q_no_message_text "call me back") $(focus)"
+
+open "digital,pomo,city,previews,pomoreset,landscape,demo,standby"
 shot 03_land_digital_pomodoro
 open "analog,nopomo,city,landscape,demo,standby"
 shot 04_land_analog
@@ -146,17 +273,19 @@ shot 08_locked
 tap_on "Jia Hui" ; sleep 2
 focus
 shot 09_locked_after_tap
+result "locked_tap_does_nothing: open_app=$(label 09_locked_after_tap "Open app") $(focus)"
 hold_on "Touches locked" && sleep 1
 shot 10_unlocked
 
-# 11. Swipe a sample card away
+# 11. Swipe a sample line away
 if xy=$(python3 ci/ui.py center "Jia Hui"); then
   set -- $xy
-  log "swipe card from $1,$2"
+  log "swipe line from $1,$2"
   adb shell input swipe "$1" "$2" "$(( $1 + 900 ))" "$2" 200
   sleep 2
 fi
 shot 11_after_swipe_demo
+result "swipe_clears_sample_line: jia_hui=$(has 11_after_swipe_demo "Jia Hui") marcus=$(has 11_after_swipe_demo "Marcus, Phone")"
 
 # 12-14. Portrait
 open "digital,nopomo,city,portrait,demo,standby"
@@ -179,9 +308,45 @@ if xy=$(python3 ci/ui.py center "Out for delivery today"); then
   after=$(count_notifs)
   result "swipe_clear: notifications before=$before after=$after"
 else
-  result "swipe_clear: card not found (listener did not deliver?)"
+  result "swipe_clear: line not found (listener did not deliver?)"
 fi
 shot 17_real_after_swipe
+
+# 17b. The apps chooser. An app that Cues covers by itself (here the shell, as if it had been
+# seen sending a message) is listed ticked; unticking it takes its lines out of NOW.
+open "seenshell,autoapps" 3
+find_scroll "Choose apps that need attention" && tap_on "Choose apps that need attention" && sleep 4
+shot 17b_apps_chooser
+result "apps_covered_app_ticked: shell=$(python3 ci/ui.py checked "Shell")"
+tap_exact "Shell" && sleep 1
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+# The summary is the line under the button: bring it up from the bottom edge.
+adb shell input swipe 540 1500 540 1100 300
+sleep 2
+result "apps_summary_after_untick: $(desc "Automatic:")"
+open "digital,nopomo,nocity,landscape,standby"
+shot 17c_after_app_unticked
+result "apps_untick_removes_its_lines: now=$(label 17c_after_app_unticked NOW) marcus=$(has 17c_after_app_unticked "Marcus") other_apps=$(has 17c_after_app_unticked "more from other apps")"
+# Back to the shell as a ticked app, for the steps below.
+open "shellapps,noseen" 2
+
+# 17c. The buttons chooser: three are ticked to begin with and a fourth is refused; after
+# unticking one, another can be ticked, and the options screen names the chosen ones.
+find_scroll "Choose buttons under the clock" && tap_on "Choose buttons under the clock" && sleep 3
+tap_on "Light on or off" && sleep 2
+shot 17d_buttons_chooser
+result "buttons_fourth_is_refused: music=$(python3 ci/ui.py checked "Play or pause") torch=$(python3 ci/ui.py checked "Light on or off")"
+tap_on "On or off" && sleep 1
+tap_on "Light on or off" && sleep 1
+result "buttons_swap_one: dnd=$(python3 ci/ui.py checked "On or off") torch=$(python3 ci/ui.py checked "Light on or off")"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input swipe 540 1500 540 1100 300
+sleep 2
+shot 17e_buttons_summary
+result "buttons_summary: $(desc "Music, Sound mode")"
+open "defaultbuttons" 2
 
 # 18. Pomodoro time-up while the screen is showing (1 minute focus)
 open "digital,pomo,nocity,short1,pomostart,landscape,demo,standby" 4
@@ -262,6 +427,13 @@ result "stays_off_after_charger_drop_out: $(focus)"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 sleep 2
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+# The options screen says why it stayed shut: "Last time it did not open".
+open "digital" 3
+find_scroll_sideways "Today "
+shot 21c_last_time_it_did_not_open
+result "last_time_it_did_not_open: $(desc "Today ")"
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 adb shell input keyevent KEYCODE_SLEEP
@@ -388,6 +560,47 @@ sleep 10
 result "flat_battery_needs_flat_option: $(focus)"
 wake
 
+# 30b2. Reported on a real phone: Cues showing on a locked phone, "Open app" on a line brings up the
+# phone's unlock prompt, nobody unlocks and the screen goes off by itself. That is not the user
+# switching Cues off with the power button: Cues must open again, as after any lock.
+# Needs a screen lock PIN, or there is no unlock prompt; the PIN is removed again afterwards.
+# The sample notifications open nothing when tapped (the shell may not give them anything to
+# open), so "tapopens" lends them something for this test.
+open "noflat,nobattery,tapopens" 2
+adb shell input keyevent KEYCODE_HOME
+adb shell locksettings set-pin 1234 >> "$OUT/steps.txt" 2>&1
+adb emu sensor set proximity 10 >> "$OUT/steps.txt" 2>&1
+adb emu sensor set acceleration 9.8:0:0 >> "$OUT/steps.txt" 2>&1
+adb shell dumpsys battery set ac 1
+adb shell dumpsys battery set status 2
+sleep 4
+adb shell input keyevent KEYCODE_SLEEP
+sleep 12
+result "opens_with_screen_lock_pin: $(focus)"
+screen_offs() { adb logcat -d -s Cues:I 2>/dev/null | grep -c "event: SCREEN_OFF" || true; }
+offs_before=$(screen_offs)
+# With the unlock prompt up, let the phone's own screen timeout switch the screen off.
+adb shell settings put system screen_off_timeout 10000
+tap_on "Marcus"
+sleep 2
+tap_exact "Open app"
+sleep 3
+shot 30b2_unlock_prompt
+off_by=timeout
+i=0
+while [ "$i" -lt 25 ] && [ "$(screen_offs)" -le "$offs_before" ]; do sleep 2; i=$(( i + 1 )); done
+if [ "$(screen_offs)" -le "$offs_before" ]; then
+  # The emulator kept its screen on: switch it off as the sleep key does.
+  off_by=sleep_key
+  adb shell input keyevent KEYCODE_SLEEP
+fi
+adb shell settings put system screen_off_timeout 1800000
+sleep 12
+result "reopen_after_unlock_prompt_screen_off: $(focus) screen_off_by=$off_by"
+shot 30b3_after_unlock_prompt_screen_off
+adb shell locksettings clear --old 1234 >> "$OUT/steps.txt" 2>&1
+wake
+
 # 30c. During a call the call screen shows over the lock screen, so Cues must not cover it.
 # For information only, not part of the verdict: how a call plays out is up to the emulator's
 # phone app. The rule itself is unit-tested.
@@ -421,14 +634,27 @@ else
   result "cutout_kept_clear: skipped, this emulator has no camera cut-out"
 fi
 
-# Every sample-content screen must have rendered its heading and at least one card.
+# Every sample-content screen must have rendered its three sections, a line and the battery circle.
 missing=""
-for f in 02_land_digital 03_land_digital_pomodoro 04_land_analog 05_land_analog_pomodoro_running 12_port_digital 13_port_digital_pomodoro 14_port_analog_pomodoro 15_port_analog; do
-  if ! grep -q "NEEDS ATTENTION" "$OUT/$f.txt" 2>/dev/null || ! grep -q "Client finance team" "$OUT/$f.txt" 2>/dev/null; then
-    missing="$missing $f"
-  fi
+old=0
+SCREENS="02_land_digital 03_land_digital_pomodoro 04_land_analog 05_land_analog_pomodoro_running 12_port_digital 13_port_digital_pomodoro 14_port_analog_pomodoro 15_port_analog"
+for f in $SCREENS; do
+  for want in "NOW" "MAIL" "UP NEXT"; do
+    if [ "$(label "$f" "$want")" -lt 1 ]; then missing="$missing $f:$want"; fi
+  done
+  if [ "$(has "$f" "Client finance team")" -lt 1 ]; then missing="$missing $f:line"; fi
+  if [ "$(has "$f" "Battery [0-9]* percent")" -lt 1 ]; then missing="$missing $f:battery"; fi
+  # The old cards with their heading and the charging text line are gone.
+  old=$(( old + $(has "$f" "NEEDS ATTENTION") + $(has "$f" "Fully charged") + $(has "$f" "Charging [0-9]") + $(has "$f" "On battery [0-9]") ))
 done
 if [ -z "$missing" ]; then result "screens_rendered: ok"; else result "screens_rendered: missing$missing"; fi
+result "old_cards_and_charging_text_gone: $old"
+# Where things are: NOW above MAIL above UP NEXT, all on the lists side; the button row centred
+# under the clock; the clock as wide as its side; the dial large when it is the only clock.
+result "layout_sideways: $(python3 ci/ui.py layout 02_land_digital)"
+result "layout_upright: $(python3 ci/ui.py layout 12_port_digital)"
+result "layout_sideways_dial: $(python3 ci/ui.py layout 04_land_analog)"
+result "layout_upright_dial: $(python3 ci/ui.py layout 15_port_analog)"
 
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
 # Only crashes of Cues itself count; the emulator's own system apps sometimes crash too
@@ -455,6 +681,16 @@ early=$(awk '
   END { print n + 0 }
 ' "$OUT/cues_log.txt")
 result "opened_while_screen_switching_off: $early"
+# A screen that went off at the unlock prompt for a tapped notification must not be taken for
+# the power button. Looks at the log between the two results of that part of the walkthrough.
+prompt=$(awk '
+  /TEST opens_with_screen_lock_pin/ { on = 1 }
+  /TEST reopen_after_unlock_prompt_screen_off/ { on = 0 }
+  on && /screen: asking the phone to unlock/ { asked++ }
+  on && /switched off with the power button/ { marked++ }
+  END { print "asked=" asked + 0 " power_button=" marked + 0 }
+' "$OUT/cues_log.txt")
+result "unlock_prompt_not_power_button: $prompt"
 gzip -9 "$OUT/logcat.txt"
 python3 ci/check-results.py "$OUT/results.txt" | tee "$OUT/verdict.txt"
 log "done"

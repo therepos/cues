@@ -16,7 +16,9 @@ data class DockItem(
     val priority: Boolean,
     val kind: Int,
     val contentIntent: PendingIntent?,
-    val clearable: Boolean
+    val clearable: Boolean,
+    /** The whole message, shown when a line is opened. Empty when there is no more than [text]. */
+    val fullText: String = ""
 ) {
     companion object {
         const val KIND_CHAT = 0
@@ -48,6 +50,24 @@ object DockState {
 
     /** Set by the listener service; clears a notification from the phone by its key. */
     @Volatile var cancelNotification: ((String) -> Unit)? = null
+
+    /** Set by the listener service; switches do not disturb on or off. False when the phone refused. */
+    @Volatile var setDnd: ((Boolean) -> Boolean)? = null
+
+    /** Set by the listener service; whether do not disturb is on, or null when it cannot tell. */
+    @Volatile var readDnd: (() -> Boolean?)? = null
+
+    /**
+     * Set only by TestHook in debug builds: what "Open app" opens on a line whose notification opens
+     * nothing, as the emulator's sample notifications do.
+     */
+    @Volatile var testContentIntent: PendingIntent? = null
+
+    /**
+     * How long a strip (music controls, "Stop timer?") stays without a touch before the button
+     * row comes back. Changed only by TestHook in debug builds, to give a test time to look.
+     */
+    @Volatile var stripMs = 6000L
 
     /** The phone was picked up during a session that is running on battery. */
     @Volatile var pickedUp = false
@@ -160,9 +180,47 @@ object Prefs {
     fun autoLock(c: Context) = bool(c, "auto_lock", false)
     fun setAutoLock(c: Context, v: Boolean) = setBool(c, "auto_lock", v)
 
-    fun attentionApps(c: Context): Set<String> =
-        HashSet(sp(c).getStringSet("attention_apps", emptySet()) ?: emptySet())
+    private fun set(c: Context, key: String): Set<String> =
+        HashSet(sp(c).getStringSet(key, emptySet()) ?: emptySet())
 
-    fun setAttentionApps(c: Context, v: Set<String>) =
-        sp(c).edit().putStringSet("attention_apps", HashSet(v)).apply()
+    private fun setSet(c: Context, key: String, v: Set<String>) =
+        sp(c).edit().putStringSet(key, HashSet(v)).apply()
+
+    /**
+     * Apps the user ticked on top of the ones covered automatically. Up to v1.0.30 the ticked
+     * apps were the whole list ("attention_apps"); they are carried over as added apps.
+     */
+    fun addedApps(c: Context): Set<String> {
+        val prefs = sp(c)
+        if (prefs.contains("attention_apps")) {
+            val merged = set(c, "apps_added") + set(c, "attention_apps")
+            prefs.edit().remove("attention_apps").putStringSet("apps_added", HashSet(merged)).apply()
+        }
+        return set(c, "apps_added")
+    }
+
+    fun setAddedApps(c: Context, v: Set<String>) {
+        sp(c).edit().remove("attention_apps").putStringSet("apps_added", HashSet(v)).apply()
+    }
+
+    /** Apps covered automatically that the user unticked. */
+    fun removedApps(c: Context): Set<String> = set(c, "apps_removed")
+    fun setRemovedApps(c: Context, v: Set<String>) = setSet(c, "apps_removed", v)
+
+    /** Apps seen sending a message, email or call notification: package names only. */
+    fun seenApps(c: Context): Set<String> = set(c, "apps_seen")
+    fun setSeenApps(c: Context, v: Set<String>) = setSet(c, "apps_seen", v)
+
+    /** The chosen buttons under the clock, in screen order. */
+    fun buttons(c: Context): List<String> = ButtonChoice.parse(sp(c).getString("buttons", null))
+    fun setButtons(c: Context, v: List<String>) =
+        sp(c).edit().putString("buttons", ButtonChoice.format(v)).apply()
+
+    fun clearButtons(c: Context) = sp(c).edit().remove("buttons").apply()
+
+    /** When and why the screen last stayed shut at a moment it could have opened; 0 when never. */
+    fun lastBlockedAt(c: Context): Long = sp(c).getLong("last_blocked_at", 0L)
+    fun lastBlockedText(c: Context): String = sp(c).getString("last_blocked_text", "") ?: ""
+    fun setLastBlocked(c: Context, at: Long, text: String) =
+        sp(c).edit().putLong("last_blocked_at", at).putString("last_blocked_text", text).apply()
 }
