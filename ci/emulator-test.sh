@@ -388,6 +388,44 @@ sleep 10
 result "flat_battery_needs_flat_option: $(focus)"
 wake
 
+# 30b2. Reported on a real phone: Cues showing on a locked phone, a tap on a card brings up the
+# phone's unlock prompt, nobody unlocks and the screen goes off by itself. That is not the user
+# switching Cues off with the power button: Cues must open again, as after any lock.
+# Needs a screen lock PIN, or there is no unlock prompt; the PIN is removed again afterwards.
+open "noflat,nobattery" 2
+adb shell input keyevent KEYCODE_HOME
+adb shell "cmd notification post -S bigtext -t 'Door sensor' -c activity -a android.settings.SETTINGS cues:test n6 'Front door opened'" >> "$OUT/steps.txt" 2>&1
+adb shell locksettings set-pin 1234 >> "$OUT/steps.txt" 2>&1
+adb emu sensor set proximity 10 >> "$OUT/steps.txt" 2>&1
+adb emu sensor set acceleration 9.8:0:0 >> "$OUT/steps.txt" 2>&1
+adb shell dumpsys battery set ac 1
+adb shell dumpsys battery set status 2
+sleep 4
+adb shell input keyevent KEYCODE_SLEEP
+sleep 12
+result "opens_with_screen_lock_pin: $(focus)"
+screen_offs() { adb logcat -d -s Cues:I 2>/dev/null | grep -c "event: SCREEN_OFF" || true; }
+offs_before=$(screen_offs)
+# With the unlock prompt up, let the phone's own screen timeout switch the screen off.
+adb shell settings put system screen_off_timeout 10000
+tap_on "Door sensor"
+sleep 3
+shot 30b2_unlock_prompt
+off_by=timeout
+i=0
+while [ "$i" -lt 25 ] && [ "$(screen_offs)" -le "$offs_before" ]; do sleep 2; i=$(( i + 1 )); done
+if [ "$(screen_offs)" -le "$offs_before" ]; then
+  # The emulator kept its screen on: switch it off as the sleep key does.
+  off_by=sleep_key
+  adb shell input keyevent KEYCODE_SLEEP
+fi
+adb shell settings put system screen_off_timeout 1800000
+sleep 12
+result "reopen_after_unlock_prompt_screen_off: $(focus) screen_off_by=$off_by"
+shot 30b3_after_unlock_prompt_screen_off
+adb shell locksettings clear --old 1234 >> "$OUT/steps.txt" 2>&1
+wake
+
 # 30c. During a call the call screen shows over the lock screen, so Cues must not cover it.
 # For information only, not part of the verdict: how a call plays out is up to the emulator's
 # phone app. The rule itself is unit-tested.
@@ -455,6 +493,16 @@ early=$(awk '
   END { print n + 0 }
 ' "$OUT/cues_log.txt")
 result "opened_while_screen_switching_off: $early"
+# A screen that went off at the unlock prompt for a tapped notification must not be taken for
+# the power button. Looks at the log between the two results of that part of the walkthrough.
+prompt=$(awk '
+  /TEST opens_with_screen_lock_pin/ { on = 1 }
+  /TEST reopen_after_unlock_prompt_screen_off/ { on = 0 }
+  on && /screen: asking the phone to unlock/ { asked++ }
+  on && /screen: switched off with the power button/ { marked++ }
+  END { print "asked=" asked + 0 " power_button=" marked + 0 }
+' "$OUT/cues_log.txt")
+result "unlock_prompt_not_power_button: $prompt"
 gzip -9 "$OUT/logcat.txt"
 python3 ci/check-results.py "$OUT/results.txt" | tee "$OUT/verdict.txt"
 log "done"

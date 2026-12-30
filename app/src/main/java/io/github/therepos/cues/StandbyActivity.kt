@@ -968,6 +968,7 @@ class StandbyActivity : Activity() {
         val km = getSystemService(KeyguardManager::class.java)
         if (km != null && km.isKeyguardLocked) {
             waitingForUnlock = true
+            DockLog.say("screen: asking the phone to unlock for a tapped notification")
             km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
                     waitingForUnlock = false
