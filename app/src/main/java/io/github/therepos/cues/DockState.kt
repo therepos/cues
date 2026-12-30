@@ -49,6 +49,12 @@ object DockState {
     /** Set by the listener service; clears a notification from the phone by its key. */
     @Volatile var cancelNotification: ((String) -> Unit)? = null
 
+    /**
+     * Set only by TestHook in debug builds: what a tap opens on a card whose notification opens
+     * nothing, as the emulator's sample notifications do.
+     */
+    @Volatile var testContentIntent: PendingIntent? = null
+
     /** The phone was picked up during a session that is running on battery. */
     @Volatile var pickedUp = false
 

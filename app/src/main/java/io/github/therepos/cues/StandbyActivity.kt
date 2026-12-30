@@ -963,7 +963,7 @@ class StandbyActivity : Activity() {
     }
 
     private fun open(item: DockItem) {
-        val pending = item.contentIntent ?: return
+        val pending = item.contentIntent ?: DockState.testContentIntent ?: return
         DockState.dismissed = true
         val km = getSystemService(KeyguardManager::class.java)
         if (km != null && km.isKeyguardLocked) {

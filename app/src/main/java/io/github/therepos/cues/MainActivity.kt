@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -300,6 +301,9 @@ object TestHook {
                 "nobattery" -> Prefs.setOpenOnBattery(activity, false)
                 "flat" -> Prefs.setOpenFlat(activity, true)
                 "noflat" -> Prefs.setOpenFlat(activity, false)
+                "tapopens" -> DockState.testContentIntent = PendingIntent.getActivity(
+                    activity, 0, Intent(activity, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+                )
                 "landscape", "portrait" -> orient = t
                 "demo" -> demo = true
                 "standby" -> standby = true

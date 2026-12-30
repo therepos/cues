@@ -392,9 +392,10 @@ wake
 # phone's unlock prompt, nobody unlocks and the screen goes off by itself. That is not the user
 # switching Cues off with the power button: Cues must open again, as after any lock.
 # Needs a screen lock PIN, or there is no unlock prompt; the PIN is removed again afterwards.
-open "noflat,nobattery" 2
+# The sample notifications open nothing when tapped (the shell may not give them anything to
+# open), so "tapopens" lends them something for this test.
+open "noflat,nobattery,tapopens" 2
 adb shell input keyevent KEYCODE_HOME
-adb shell "cmd notification post -S bigtext -t 'Door sensor' -c activity -a android.settings.SETTINGS cues:test n6 'Front door opened'" >> "$OUT/steps.txt" 2>&1
 adb shell locksettings set-pin 1234 >> "$OUT/steps.txt" 2>&1
 adb emu sensor set proximity 10 >> "$OUT/steps.txt" 2>&1
 adb emu sensor set acceleration 9.8:0:0 >> "$OUT/steps.txt" 2>&1
@@ -408,7 +409,7 @@ screen_offs() { adb logcat -d -s Cues:I 2>/dev/null | grep -c "event: SCREEN_OFF
 offs_before=$(screen_offs)
 # With the unlock prompt up, let the phone's own screen timeout switch the screen off.
 adb shell settings put system screen_off_timeout 10000
-tap_on "Door sensor"
+tap_on "Marcus"
 sleep 3
 shot 30b2_unlock_prompt
 off_by=timeout
@@ -499,7 +500,7 @@ prompt=$(awk '
   /TEST opens_with_screen_lock_pin/ { on = 1 }
   /TEST reopen_after_unlock_prompt_screen_off/ { on = 0 }
   on && /screen: asking the phone to unlock/ { asked++ }
-  on && /screen: switched off with the power button/ { marked++ }
+  on && /switched off with the power button/ { marked++ }
   END { print "asked=" asked + 0 " power_button=" marked + 0 }
 ' "$OUT/cues_log.txt")
 result "unlock_prompt_not_power_button: $prompt"
