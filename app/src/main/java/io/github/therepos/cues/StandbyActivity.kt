@@ -147,6 +147,9 @@ class StandbyActivity : Activity() {
     private var started = false
     private var waitingForUnlock = false
 
+    /** When the unlock prompt for a tapped notification last went away without an unlock, or 0. */
+    private var unlockEndedAt = 0L
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
@@ -177,8 +180,11 @@ class StandbyActivity : Activity() {
                     } else {
                         // The user switched the screen off on purpose while this was showing:
                         // stay off until they unlock, replug or move the phone.
-                        if (auto && started) DockState.suppressed = true
-                        DockLog.say("screen: phone screen went off, wasShowing=$started, closing")
+                        // Not when it went off at the unlock prompt for a tapped notification.
+                        val atPrompt = unlockPromptRecent()
+                        if (auto && started && !atPrompt) DockState.suppressed = true
+                        if (atPrompt) DockState.dismissed = false
+                        DockLog.say("screen: phone screen went off, wasShowing=$started, atUnlockPrompt=$atPrompt, closing")
                         DockState.standbyAlive = false
                         finish()
                     }
@@ -253,6 +259,24 @@ class StandbyActivity : Activity() {
         bindLayout()
     }
 
+    /**
+     * The phone's unlock prompt, asked for by a tap on a notification, is up or went away only
+     * moments ago. The screen going off then is the prompt timing out, not the user switching
+     * this screen off. The phone withdraws the prompt as its screen goes off, which can be
+     * noticed here just before the screen is seen to be off.
+     */
+    private fun unlockPromptRecent(): Boolean = waitingForUnlock ||
+        (unlockEndedAt != 0L && SystemClock.uptimeMillis() - unlockEndedAt < UNLOCK_GRACE_MS)
+
+    /** The unlock prompt went away and the phone is still locked. */
+    private fun unlockNotDone(how: String) {
+        if (!waitingForUnlock) return
+        waitingForUnlock = false
+        unlockEndedAt = SystemClock.uptimeMillis()
+        DockState.dismissed = false
+        DockLog.say("screen: the unlock prompt went away without an unlock ($how)")
+    }
+
     /** On the display long enough that leaving it is the user's doing, not part of opening. */
     private fun settled(): Boolean = shownAt != 0L && SystemClock.uptimeMillis() - shownAt > SETTLE_MS
 
@@ -286,7 +310,14 @@ class StandbyActivity : Activity() {
             handler.postDelayed(lingerCheck, LINGER_MS)
         }
         if (settled && !isFinishing && !isChangingConfigurations) {
-            if (!screenOn) {
+            if (!screenOn && unlockPromptRecent()) {
+                // The display went off at the phone's unlock prompt for a tapped notification:
+                // nobody switched this screen off. Close without that mark and without "closed
+                // by the user", so it opens again as after any lock.
+                DockState.dismissed = false
+                DockLog.say("screen: phone screen went off at the unlock prompt, closing")
+                finish()
+            } else if (!screenOn) {
                 // This screen keeps the display on, so the display going off means the user
                 // pressed the power button: stay off until they unlock, replug or move the phone.
                 // Decided here rather than on the screen-off broadcast, which can arrive late.
@@ -314,6 +345,13 @@ class StandbyActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+        // Back on this screen with the phone still locked: the unlock prompt was closed, even if
+        // the phone did not say so.
+        if (hasFocus && waitingForUnlock &&
+            getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        ) {
+            unlockNotDone("back on this screen")
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -972,17 +1010,16 @@ class StandbyActivity : Activity() {
             km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
                     waitingForUnlock = false
+                    DockState.dismissed = true
                     send(pending)
                 }
 
                 override fun onDismissCancelled() {
-                    waitingForUnlock = false
-                    DockState.dismissed = false
+                    unlockNotDone("cancelled")
                 }
 
                 override fun onDismissError() {
-                    waitingForUnlock = false
-                    DockState.dismissed = false
+                    unlockNotDone("error")
                 }
             })
         } else {
@@ -1015,6 +1052,9 @@ class StandbyActivity : Activity() {
 
         /** Leaving the display sooner than this after opening is part of the phone waking up. */
         private const val SETTLE_MS = 2000L
+
+        /** A screen-off this soon after the unlock prompt went away still belongs to the prompt. */
+        private const val UNLOCK_GRACE_MS = 3000L
 
         /** How long a screen hidden while opening may stay hidden before it is closed. */
         private const val LINGER_MS = 4000L

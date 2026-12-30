@@ -74,6 +74,10 @@ Google Play is planned (see Status).
 - "Switched off with the power button" needs a screen that had been showing for 2 seconds (`settled()`), both
   in `onStop` and on the screen-off broadcast. A screen hidden or dark within moments of opening is closed
   without that mark (`lingerCheck`, `darkCheck`) and tried again.
+- A screen that goes off while the phone's unlock prompt for a tapped notification is up, or within 3 seconds
+  of it going away, is not the power button either (`unlockPromptRecent()`): Cues closes without `suppressed`
+  or `dismissed` and opens again (emulator checks `reopen_after_unlock_prompt_screen_off`,
+  `unlock_prompt_not_power_button`; they set a PIN, as there is no unlock prompt without one).
 - Never open during a call (`AudioManager.getMode`): the call screen shows over the lock screen and would be
   covered. If Cues ever stays shut for no reason, check for an app that leaves a call mode set.
 - Covered keeps it shut on a charger too: on a power bank in a pocket or bag the phone counts as charging.
