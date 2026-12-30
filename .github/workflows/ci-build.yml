@@ -4,20 +4,34 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      android:
+        description: "Walkthrough on: both (needed for a release), or 14 or 16 alone for a quick branch check"
+        type: choice
+        default: both
+        options: [both, "14", "16"]
 
 permissions:
   contents: write
 
+# One job builds; the walkthroughs then run side by side, one per Android version; the last job
+# publishes. A push to main always runs both walkthroughs, and a release needs both to pass.
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
+    outputs:
+      build_number: ${{ steps.number.outputs.build_number }}
+      signed: ${{ steps.key.outputs.signed }}
     steps:
       # GitHub counts runs per workflow file, so the count restarted at 1 when this file was
       # renamed from build.yml after build 33. Android refuses an update with a lower number:
       # keep the numbers rising. If this file is ever renamed again, raise the 33 to the last build.
       - name: Set the build number
-        run: echo "BUILD_NUMBER=$(( ${{ github.run_number }} + 33 ))" >> "$GITHUB_ENV"
+        id: number
+        run: |
+          echo "BUILD_NUMBER=$(( ${{ github.run_number }} + 33 ))" >> "$GITHUB_ENV"
+          echo "build_number=$(( ${{ github.run_number }} + 33 ))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
 
@@ -31,12 +45,14 @@ jobs:
       # Optional: if the signing key is stored as repo secrets, the APK is signed here.
       # Without them an unsigned APK is produced and signed outside GitHub.
       - name: Decode signing key
+        id: key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/cues.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/cues.jks" >> "$GITHUB_ENV"
+            echo "signed=yes" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build, unit tests and lint
@@ -48,54 +64,109 @@ jobs:
           mkdir -p out
           ./gradlew --no-daemon --stacktrace --continue testDebugUnitTest assembleDebug assembleRelease bundleRelease lintDebug 2>&1 | tee out/build.log
 
-      - name: Enable KVM
+      - name: Remove the signing key
         if: always()
+        run: rm -f "$RUNNER_TEMP/cues.jks"
+
+      # What the later jobs need: the build log, and the built app with its test and lint reports.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: built
+          retention-days: 3
+          path: |
+            out/build.log
+            app/build/outputs/apk/
+            app/build/outputs/bundle/
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+
+  # The app targets Android 16, where several rules differ from Android 14, so the same
+  # walkthrough runs on both, at the same time.
+  walkthrough:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.android == '14' && '[{"api":34,"dir":"emulator"}]' || inputs.android == '16' && '[{"api":36,"dir":"emulator36"}]' || '[{"api":34,"dir":"emulator"},{"api":36,"dir":"emulator36"}]') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: built
+
+      - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run the app in an emulator (Android 14)
-        if: always()
+      - name: Run the app in an emulator
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          OUT_DIR: out/emulator
+          OUT_DIR: out/${{ matrix.dir }}
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash ci/emulator-test.sh
+          script: bash .github/scripts/emulator-test.sh
 
-      # The app targets Android 16, where several rules differ from Android 14, so the same
-      # walkthrough runs there too.
-      - name: Run the app in an emulator (Android 16)
+      - uses: actions/upload-artifact@v4
         if: always()
-        continue-on-error: true
-        timeout-minutes: 30
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          OUT_DIR: out/emulator36
         with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash ci/emulator-test.sh
+          name: ${{ matrix.dir }}
+          retention-days: 3
+          path: out/${{ matrix.dir }}/
+
+  publish:
+    needs: [build, walkthrough]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: built
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: emulator
+          path: out/emulator
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: emulator36
+          path: out/emulator36
 
       # Publishes a GitHub release when this is the main branch, the APK was signed in this
       # run (the signing key is stored in the repo secrets), the build and tests passed, and
-      # every check in both emulator walkthroughs passed (ci/check-results.py).
+      # every check in both emulator walkthroughs passed (.github/scripts/check-results.py).
       # The release carries Cues.apk for installing, and Google-Play-Cues.aab, the app
       # bundle Google Play takes, signed with the same key so both copies can update each other.
       - name: Publish release
-        if: success() && env.KEYSTORE_FILE != '' && github.ref == 'refs/heads/main'
+        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -161,8 +232,7 @@ jobs:
           for f in out/*.apk; do
             if [ -f "$f" ]; then "${BT}aapt2" dump badging "$f" | head -5 > out/badging.txt || true; fi
           done
-          echo "run ${{ env.BUILD_NUMBER }} sha ${{ github.sha }} ref ${{ github.ref_name }} status ${{ job.status }}" > out/run.txt
-          rm -f "$RUNNER_TEMP/cues.jks"
+          echo "run ${{ env.BUILD_NUMBER }} sha ${{ github.sha }} ref ${{ github.ref_name }} status ${{ needs.build.result }}" > out/run.txt
 
       - name: Publish to ci-build-output branch
         if: always()

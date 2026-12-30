@@ -13,16 +13,16 @@ log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/steps.txt"; }
 settle() {
   local i xy
   for i in 1 2 3 4; do
-    if xy=$(python3 ci/ui.py center "isn't responding"); then
+    if xy=$(python3 .github/scripts/ui.py center "isn't responding"); then
       log "dismissing a 'not responding' dialog"
-      if xy=$(python3 ci/ui.py center "Wait"); then adb shell input tap $xy; fi
+      if xy=$(python3 .github/scripts/ui.py center "Wait"); then adb shell input tap $xy; fi
       sleep 3
     else
       return 0
     fi
   done
 }
-shot() { settle; adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; python3 ci/ui.py dump "$1" >> "$OUT/steps.txt" 2>&1; log "captured $1"; }
+shot() { settle; adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; python3 .github/scripts/ui.py dump "$1" >> "$OUT/steps.txt" 2>&1; log "captured $1"; }
 open() {
   log "open: $1"
   adb shell am start -W --activity-clear-task -n $PKG/.MainActivity --es cues_test "$1" >> "$OUT/steps.txt" 2>&1
@@ -31,24 +31,24 @@ open() {
 focus() { adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -1 | sed 's/^ *//' | tee -a "$OUT/steps.txt"; }
 tap_on() {
   local xy
-  if xy=$(python3 ci/ui.py center "$1"); then log "tap '$1' at $xy"; adb shell input tap $xy; return 0; fi
+  if xy=$(python3 .github/scripts/ui.py center "$1"); then log "tap '$1' at $xy"; adb shell input tap $xy; return 0; fi
   log "could not find '$1' on screen"; return 1
 }
 tap_exact() {
   local xy
-  if xy=$(python3 ci/ui.py exact "$1"); then log "tap '$1' at $xy"; adb shell input tap $xy; return 0; fi
+  if xy=$(python3 .github/scripts/ui.py exact "$1"); then log "tap '$1' at $xy"; adb shell input tap $xy; return 0; fi
   log "could not find '$1' on screen"; return 1
 }
 hold_on() {
   local xy
-  if xy=$(python3 ci/ui.py center "$1"); then log "hold '$1' at $xy"; adb shell input swipe $xy $xy 1300; return 0; fi
+  if xy=$(python3 .github/scripts/ui.py center "$1"); then log "hold '$1' at $xy"; adb shell input swipe $xy $xy 1300; return 0; fi
   log "could not find '$1' on screen"; return 1
 }
 # Scrolls the setup screen down until the text is on screen.
 find_scroll() {
   local i
   for i in 1 2 3 4 5 6 7 8 9 10; do
-    if python3 ci/ui.py center "$1" > /dev/null; then return 0; fi
+    if python3 .github/scripts/ui.py center "$1" > /dev/null; then return 0; fi
     adb shell input swipe 540 1700 540 1000 300
     sleep 1
   done
@@ -59,14 +59,14 @@ find_scroll() {
 find_scroll_sideways() {
   local i
   for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
-    if python3 ci/ui.py center "$1" > /dev/null; then return 0; fi
+    if python3 .github/scripts/ui.py center "$1" > /dev/null; then return 0; fi
     adb shell input swipe 1200 900 1200 350 300
     sleep 1
   done
   log "could not scroll to '$1'"
   return 1
 }
-on_screen() { if python3 ci/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
+on_screen() { if python3 .github/scripts/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
 result() { echo "$1" | tee -a "$OUT/results.txt"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
 # How many lines of a saved screen dump contain the words.
@@ -77,7 +77,7 @@ hasx() { local n; n=$(grep -c -- "$2" "$OUT/$1.xml" 2>/dev/null); echo "${n:-0}"
 # How many nodes of a saved screen dump carry exactly this text (capitals count: "NOW" is not "now").
 label() { local n; n=$(grep -c -- "\] $2\$" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
 # The whole text of the first node on screen that contains the words.
-desc() { python3 ci/ui.py text "$1" 2>/dev/null | tr -d '\r'; }
+desc() { python3 .github/scripts/ui.py text "$1" 2>/dev/null | tr -d '\r'; }
 ringer() { adb shell dumpsys audio 2>/dev/null | grep -i "ringer mode (" | tr -d '\r' | sed 's/^[ -]*//' | tr '\n' ' '; }
 zen() { adb shell settings get global zen_mode 2>/dev/null | tr -d '\r'; }
 quiet_off() {
@@ -278,7 +278,7 @@ hold_on "Touches locked" && sleep 1
 shot 10_unlocked
 
 # 11. Swipe a sample line away
-if xy=$(python3 ci/ui.py center "Jia Hui"); then
+if xy=$(python3 .github/scripts/ui.py center "Jia Hui"); then
   set -- $xy
   log "swipe line from $1,$2"
   adb shell input swipe "$1" "$2" "$(( $1 + 900 ))" "$2" 200
@@ -301,7 +301,7 @@ shot 15_port_analog
 before=$(count_notifs)
 open "digital,nopomo,nocity,shellapps,landscape,standby"
 shot 16_real_notifications
-if xy=$(python3 ci/ui.py center "Out for delivery today"); then
+if xy=$(python3 .github/scripts/ui.py center "Out for delivery today"); then
   set -- $xy
   adb shell input swipe "$1" "$2" "$(( $1 + 900 ))" "$2" 200
   sleep 3
@@ -317,7 +317,7 @@ shot 17_real_after_swipe
 open "seenshell,autoapps" 3
 find_scroll "Choose apps that need attention" && tap_on "Choose apps that need attention" && sleep 4
 shot 17b_apps_chooser
-result "apps_covered_app_ticked: shell=$(python3 ci/ui.py checked "Shell")"
+result "apps_covered_app_ticked: shell=$(python3 .github/scripts/ui.py checked "Shell")"
 tap_exact "Shell" && sleep 1
 adb shell input keyevent KEYCODE_BACK
 sleep 2
@@ -336,10 +336,10 @@ open "shellapps,noseen" 2
 find_scroll "Choose buttons under the clock" && tap_on "Choose buttons under the clock" && sleep 3
 tap_on "Light on or off" && sleep 2
 shot 17d_buttons_chooser
-result "buttons_fourth_is_refused: music=$(python3 ci/ui.py checked "Play or pause") torch=$(python3 ci/ui.py checked "Light on or off")"
+result "buttons_fourth_is_refused: music=$(python3 .github/scripts/ui.py checked "Play or pause") torch=$(python3 .github/scripts/ui.py checked "Light on or off")"
 tap_on "On or off" && sleep 1
 tap_on "Light on or off" && sleep 1
-result "buttons_swap_one: dnd=$(python3 ci/ui.py checked "On or off") torch=$(python3 ci/ui.py checked "Light on or off")"
+result "buttons_swap_one: dnd=$(python3 .github/scripts/ui.py checked "On or off") torch=$(python3 .github/scripts/ui.py checked "Light on or off")"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell input swipe 540 1500 540 1100 300
@@ -627,8 +627,8 @@ adb shell dumpsys battery reset
 inset=$(adb shell dumpsys display 2>/dev/null | grep -o -m1 'DisplayCutout{insets=Rect([0-9]*, [0-9]* - [0-9]*, [0-9]*)' | grep -o '[0-9]*' | sort -n | tail -1)
 log "camera cut-out depth: ${inset:-unknown} px"
 if [ -n "${inset:-}" ] && [ "$inset" -gt 0 ]; then
-  set -- $(python3 ci/ui.py edges 02_land_digital); land_left=$1
-  set -- $(python3 ci/ui.py edges 12_port_digital); port_top=$2
+  set -- $(python3 .github/scripts/ui.py edges 02_land_digital); land_left=$1
+  set -- $(python3 .github/scripts/ui.py edges 12_port_digital); port_top=$2
   result "cutout_kept_clear: cutout=$inset sideways_left=$land_left upright_top=$port_top"
 else
   result "cutout_kept_clear: skipped, this emulator has no camera cut-out"
@@ -651,10 +651,10 @@ if [ -z "$missing" ]; then result "screens_rendered: ok"; else result "screens_r
 result "old_cards_and_charging_text_gone: $old"
 # Where things are: NOW above MAIL above UP NEXT, all on the lists side; the button row centred
 # under the clock; the clock as wide as its side; the dial large when it is the only clock.
-result "layout_sideways: $(python3 ci/ui.py layout 02_land_digital)"
-result "layout_upright: $(python3 ci/ui.py layout 12_port_digital)"
-result "layout_sideways_dial: $(python3 ci/ui.py layout 04_land_analog)"
-result "layout_upright_dial: $(python3 ci/ui.py layout 15_port_analog)"
+result "layout_sideways: $(python3 .github/scripts/ui.py layout 02_land_digital)"
+result "layout_upright: $(python3 .github/scripts/ui.py layout 12_port_digital)"
+result "layout_sideways_dial: $(python3 .github/scripts/ui.py layout 04_land_analog)"
+result "layout_upright_dial: $(python3 .github/scripts/ui.py layout 15_port_analog)"
 
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
 # Only crashes of Cues itself count; the emulator's own system apps sometimes crash too
@@ -692,6 +692,6 @@ prompt=$(awk '
 ' "$OUT/cues_log.txt")
 result "unlock_prompt_not_power_button: $prompt"
 gzip -9 "$OUT/logcat.txt"
-python3 ci/check-results.py "$OUT/results.txt" | tee "$OUT/verdict.txt"
+python3 .github/scripts/check-results.py "$OUT/results.txt" | tee "$OUT/verdict.txt"
 log "done"
 exit 0

@@ -47,7 +47,8 @@ For guides such as `templateguide.md`:
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
 - `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
   a notification is `item_line` or, tapped open, `item_line_open`.
-- `ci/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `check-results.py` (pass/fail gate).
+- `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `check-results.py`
+  (pass/fail gate). Used only by the workflows.
 - `PRIVACY.md`: the privacy policy, linked from the setup screen.
 - `store/`: Google Play. `GOOGLE-PLAY.md` (the owner's steps, listing text, form answers), `images/`
   (icon, feature graphic, screenshots) and `make-images.py`, which remakes them from the emulator screenshots.
@@ -56,12 +57,20 @@ For guides such as `templateguide.md`:
 
 - Kotlin, plain Views, no androidx or other libraries. minSdk 31, target and compile SDK 36.
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
-- Every push to `main` runs `ci-build.yml`: build, unit tests, lint, then the emulator walkthrough on Android 14
-  and Android 16. It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
+- Every push to `main` runs `ci-build.yml` in three jobs: `build` (build, unit tests, lint), `walkthrough`
+  (the emulator walkthrough on Android 14 and Android 16, side by side) and `publish`. A run takes about 30
+  minutes. It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
 - Risky changes: push a branch and run `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes.
   Fast-forward `main` once both walkthroughs pass.
+- Spend runs with care, each is half an hour of waiting:
+  - Put logic in pure functions and unit tests first; a walkthrough is for what only a phone can show.
+  - Finish a group of related changes, re-read them for compile errors, then run once. Not one run per edit.
+  - While iterating on a branch, run one Android version: `-f android=16` (or `14`). Android 16 is the owner's.
+    Run both before `main`; a run with one version never publishes.
+  - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
+  - Wait for a run with one long `sleep` between checks, not a tight loop.
 - Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
   Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
@@ -145,8 +154,8 @@ For guides such as `templateguide.md`:
 
 ## Tests
 
-- Every behaviour change gets a line in `ci/emulator-test.sh` (`result "<name>: ..."`) and a check in
-  `ci/check-results.py`; pure logic gets a unit test.
+- Every behaviour change gets a line in `.github/scripts/emulator-test.sh` (`result "<name>: ..."`) and a
+  check in `.github/scripts/check-results.py`; pure logic gets a unit test.
 - Drive the app with `am start ... --es cues_test "<tokens>"` (tokens are listed in `TestHook`).
 - Count only Cues's own crashes: the Android 16 emulator's system UI crashes on its low-battery warning.
 - The emulated phone has a 128 px camera cut-out at the top; the emulator's cut-out overlays do not change it.
@@ -169,6 +178,9 @@ For guides such as `templateguide.md`:
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
+- Latest release: `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with
+  the battery circle; the buttons and apps choosers; "Last time it did not open"; reopening after the screen goes
+  off at the unlock prompt). The owner has yet to try it.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
 - Lying flat opens without a charger too when both options are on (the owner asked for it).
 - By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
