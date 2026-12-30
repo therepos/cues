@@ -1,6 +1,6 @@
 # Cues privacy policy
 
-Last updated: 25 December 2026
+Last updated: 30 December 2026
 
 Cues is an Android app that shows a clock, your next calendar events and the
 notifications that need your attention while your phone rests on a charger or stand.
@@ -14,16 +14,21 @@ Cues only gets access to the things below after you switch each one on yourself.
 
 | What | Why Cues uses it | Where it goes |
 | --- | --- | --- |
-| **Your notifications** (which app sent each one, the sender or title, and the message text) | To show the ones that need you on the charging screen, and to open or clear a notification when you tap or swipe it | Shown on your screen only. Not saved, not shared, not sent anywhere |
-| **Your calendar** (title and start time of upcoming events) | To show your next three events under the clock | Shown on your screen only. Not saved, not shared, not sent anywhere |
-| **The list of apps on your phone** (names and icons) | So you can choose which apps count as "needs attention" | Only the apps you tick are remembered, on your phone |
+| **Your notifications** (which app sent each one, the sender or title, and the message text) | To show the ones that need you on the charging screen, to show the whole message when you tap a line, and to open or clear a notification when you ask | Shown on your screen only. Not saved, not shared, not sent anywhere |
+| **Which apps send messages, email or calls** (the app's package name, noted when such a notification arrives) | So those apps count as "needs attention" without you having to pick them | Only the package names are remembered, on your phone. No message is kept |
+| **Your calendar** (title and start time of upcoming events) | To show your next events on the charging screen | Shown on your screen only. Not saved, not shared, not sent anywhere |
+| **The list of apps on your phone** (names and icons) | So you can choose which apps count as "needs attention" | Only the apps you tick or untick are remembered, on your phone |
+| **Whether music or other audio is playing** (playing or paused, not the song, artist or app) | For the Music button: to show play or pause, and to send play, pause, previous, next and volume to the app that is playing | Used at that moment only. Not saved |
+| **The phone's sound mode, do not disturb and camera light** (whether each is on) | For the Sound mode, Do not disturb and Torch buttons, which switch them when you tap | Used at that moment only. Not saved |
 | **Charging state, battery level, whether the phone is locked and has a screen lock set, whether a call is ringing or in progress (not who is calling), and the tilt and proximity sensors** | To know when the phone is resting on a charger or stand, so the screen can open and close by itself, to wait until the phone has locked before opening, and to stay out of the way of a call | Used at that moment only. Not saved |
 
 ## What Cues stores
 
-Only your settings (for example the clock style, your second city, the apps you ticked and
-the state of the pomodoro timer). They are kept in the app's private storage on your phone
-and are removed when you uninstall Cues.
+Only your settings (for example the clock style, your second city, the buttons you chose, the
+apps you ticked or unticked and the state of the pomodoro timer), the package names of apps
+that have sent a message, email or call notification, and the time and reason the screen last
+did not open by itself (for example "switched off with the power button"). They are kept in
+the app's private storage on your phone and are removed when you uninstall Cues.
 
 ## What Cues does not do
 
@@ -34,12 +39,15 @@ and are removed when you uninstall Cues.
 
 ## Permissions
 
-- **Notification access**: reads your notifications as described above.
+- **Notification access**: reads your notifications as described above. Android gives an app
+  with this access two more abilities, which Cues uses only for its buttons: seeing whether
+  music is playing and controlling it, and switching do not disturb and the sound mode.
 - **Appear on top**: lets the charging screen open by itself over the lock screen.
 - **Calendar** (optional): reads upcoming events as described above.
 - **Notifications** (optional): lets the pomodoro timer tell you when time is up while Cues is closed.
 - **Alarms and reminders** (optional): lets the pomodoro timer ring exactly on time.
 - **Vibrate and keep awake**: for the timer alert, and to notice when the phone is put on its stand.
+- The Torch button needs no permission: it switches the camera light without using the camera.
 
 You can switch any of these off again in your phone's settings at any time.
 

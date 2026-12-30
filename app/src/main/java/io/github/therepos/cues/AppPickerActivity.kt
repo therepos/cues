@@ -6,10 +6,14 @@ import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.ListView
 
-/** Lets the user tick which apps count as needing attention. */
+/**
+ * Lets the user choose which apps count as needing attention. Apps that Cues covers by itself
+ * (chat and mail apps, and apps seen sending a message, email or call) start ticked; unticking
+ * one leaves it out, and ticking any other app adds it.
+ */
 class AppPickerActivity : Activity() {
 
-    private data class Entry(val pkg: String, val label: String) {
+    private data class Entry(val pkg: String, val label: String, val covered: Boolean) {
         override fun toString() = label
     }
 
@@ -21,30 +25,52 @@ class AppPickerActivity : Activity() {
         setContentView(R.layout.activity_picker)
         list = findViewById(R.id.list)
 
+        val seen = Prefs.seenApps(this)
+        val added = Prefs.addedApps(this)
+        val removed = Prefs.removedApps(this)
+        fun covered(pkg: String) = DockListenerService.coveredByDefault(pkg) || pkg in seen
+
+        val labels = LinkedHashMap<String, String>()
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        entries = packageManager.queryIntentActivities(launcher, 0)
-            .mapNotNull { info ->
-                val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
-                if (pkg == packageName) null else Entry(pkg, info.loadLabel(packageManager).toString())
+        for (info in packageManager.queryIntentActivities(launcher, 0)) {
+            val pkg = info.activityInfo?.packageName ?: continue
+            if (pkg != packageName && pkg !in labels) labels[pkg] = info.loadLabel(packageManager).toString()
+        }
+        // Apps that count already are listed even when they have no icon on the home screen.
+        for (pkg in seen + added) {
+            if (pkg == packageName || pkg in labels) continue
+            try {
+                val info = packageManager.getApplicationInfo(pkg, 0)
+                labels[pkg] = packageManager.getApplicationLabel(info).toString()
+            } catch (_: Exception) {
+                // No longer installed.
             }
-            .distinctBy { it.pkg }
-            .sortedBy { it.label.lowercase() }
+        }
+
+        fun ticked(e: Entry) = AttentionApps.counts(e.covered, e.pkg in added, e.pkg in removed)
+        entries = labels.map { (pkg, label) -> Entry(pkg, label, covered(pkg)) }
+            .sortedWith(compareByDescending<Entry> { ticked(it) }.thenBy { it.label.lowercase() })
 
         list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_multiple_choice, entries)
-        val chosen = Prefs.attentionApps(this)
         for ((index, entry) in entries.withIndex()) {
-            if (entry.pkg in chosen) list.setItemChecked(index, true)
+            if (ticked(entry)) list.setItemChecked(index, true)
         }
     }
 
     override fun onPause() {
         super.onPause()
         val checked = list.checkedItemPositions
-        val chosen = HashSet<String>()
-        for (index in entries.indices) {
-            if (checked.get(index)) chosen.add(entries[index].pkg)
+        val listed = entries.map { it.pkg }.toSet()
+        // Choices about apps that are not in the list (no longer installed) are kept as they are.
+        val added = HashSet(Prefs.addedApps(this).filter { it !in listed })
+        val removed = HashSet(Prefs.removedApps(this).filter { it !in listed })
+        for ((index, entry) in entries.withIndex()) {
+            val on = checked.get(index)
+            if (entry.covered && !on) removed.add(entry.pkg)
+            if (!entry.covered && on) added.add(entry.pkg)
         }
-        Prefs.setAttentionApps(this, chosen)
+        Prefs.setAddedApps(this, added)
+        Prefs.setRemovedApps(this, removed)
         DockState.requestRefresh?.run()
     }
 }

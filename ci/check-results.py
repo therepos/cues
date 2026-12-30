@@ -20,6 +20,11 @@ OPEN = [
     "flat_battery_open_when_still",
     "opens_with_screen_lock_pin",
     "reopen_after_unlock_prompt_screen_off",
+    # Still on the charging screen after using what is on it.
+    "line_opens_in_place",
+    "music_strip_stays_while_used",
+    "buttons_keep_cues_open",
+    "locked_tap_does_nothing",
 ]
 SHUT = [
     "after_home_screen_closed",
@@ -48,8 +53,18 @@ def main():
         results[name.strip()] = detail.strip()
 
     failures = []
+    checked = []
+
+    def nums(detail):
+        """The "key=123" pairs of a result line, as a dict of numbers."""
+        return {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)(?!\S)", detail)}
+
+    def want(**expected):
+        """A check that the named numbers are exactly these."""
+        return lambda d: all(nums(d).get(k) == v for k, v in expected.items())
 
     def check(name, ok, why):
+        checked.append(name)
         if name not in results:
             failures.append(f"{name}: missing")
         elif not ok(results[name]):
@@ -88,14 +103,93 @@ def main():
           "the screen going off at the unlock prompt should not count as the power button")
     check("app_not_responding", lambda d: d == "0", "Cues should never stop responding")
     check("fatal_exceptions_in_log", lambda d: d == "0", "there should be no crashes")
-    check("screens_rendered", lambda d: d == "ok", "every screen should show its clock and cards")
+    check("screens_rendered", lambda d: d == "ok",
+          "every screen should show NOW, MAIL, UP NEXT, a line and the battery circle")
+    check("old_cards_and_charging_text_gone", lambda d: d == "0",
+          "the NEEDS ATTENTION cards and the charging text line should be gone")
+
+    # Lines: a tap opens one up in place, one at a time; a second tap closes it; a swipe clears it.
+    check("line_opens_in_place", want(open_app=1, whole_text=1),
+          "a tapped line should open up with the whole message and an Open app button")
+    check("one_line_open_at_a_time", want(open_app=1, first_still_open=0),
+          "opening another line should close the first")
+    check("line_closes_on_second_tap", want(open_app=0), "a second tap should close the line")
+    check("locked_tap_does_nothing", want(open_app=0), "with touches locked a tap should not open a line")
+    check("swipe_clears_sample_line", want(jia_hui=0, marcus=1),
+          "a swipe should clear that line and leave the others")
+    check("no_message_text_tap_opens_app", lambda d: want(text_shown=0)(d) and "MainActivity" in d,
+          "with message text off a tap should go to the app and show no text")
+
+    # The button row and its strips.
+    check("default_buttons", want(battery=1, music=1, sound=1, dnd=1),
+          "the battery circle, Music, Sound mode and Do not disturb should be under the clock")
+    check("music_hold_shows_strip", want(previous=1, play=1, next=1, quieter=1, louder=1, close=1, battery=0),
+          "holding Music should turn the button row into the music strip")
+    check("music_strip_stays_while_used", want(louder=1), "the music strip should stay open while it is used")
+    check("music_strip_close_restores_row", want(louder=0, battery=1), "Close should bring the button row back")
+    check("music_strip_closes_on_tap_elsewhere", want(louder=0, battery=1),
+          "a tap elsewhere should bring the button row back")
+    check("music_strip_times_out", want(louder=0, battery=1),
+          "a strip left alone should go back to the button row")
+    check("timer_button_shows_timer", want(pomodoro=1, button=1), "the Timer button should show the timer")
+    check("timer_button_hides_timer", want(pomodoro=0, button=1),
+          "the Timer button should hide a timer that is not running")
+    check("timer_running_asks_first", want(question=1, cancel=1, stop=1, pomodoro=1, battery=0),
+          "with a session running the Timer button should ask Stop timer? in place of the row")
+    check("timer_cancel_keeps_timer", want(question=0, pomodoro=1, battery=1),
+          "Cancel should keep the timer and bring the button row back")
+    check("timer_stop_hides_timer", want(question=0, pomodoro=0, button=1), "Stop should hide the timer")
+
+    # Options: the buttons chooser, the apps chooser and the reason it last stayed shut.
+    check("buttons_fourth_is_refused", lambda d: "music=true" in d and "torch=false" in d,
+          "a fourth button should be refused")
+    check("buttons_swap_one", lambda d: "dnd=false" in d and "torch=true" in d,
+          "after unticking one button another can be ticked")
+    check("buttons_summary", lambda d: d == "Music, Sound mode, Torch",
+          "the options screen should name the chosen buttons")
+    check("apps_covered_app_ticked", lambda d: d == "shell=true",
+          "an app covered automatically should be listed ticked")
+    check("apps_summary_after_untick", lambda d: d.endswith("1 removed"),
+          "the options screen should say that one app was removed")
+    check("apps_untick_removes_its_lines", lambda d: want(now=0, marcus=0)(d) and nums(d).get("other_apps", 0) >= 1,
+          "an unticked app's lines should leave NOW and count as other apps")
+    check("last_time_it_did_not_open", lambda d: d.startswith("Today ") and "power button" in d,
+          "the options screen should say it was switched off with the power button")
+
+    # Where things are on the screen, in pixels. The layout shifts by a few pixels against
+    # burn-in, the same for everything on it, so only differences are compared.
+    def sections(d, sideways):
+        n = nums(d)
+        if any(k not in n for k in ("now_top", "mail_top", "next_top", "lists_left", "panel_right", "panel_bottom")):
+            return False
+        ordered = n["now_top"] < n["mail_top"] < n["next_top"]
+        return ordered and (n["lists_left"] > n["panel_right"] if sideways else n["now_top"] >= n["panel_bottom"])
+
+    def row_centred(d):
+        n = nums(d)
+        return "row_centre" in n and "panel_centre" in n and abs(n["row_centre"] - n["panel_centre"]) <= 12
+
+    def clock_fills(d):
+        n = nums(d)
+        return "clock_width" in n and "panel_width" in n and 0.85 * n["panel_width"] <= n["clock_width"] <= n["panel_width"]
+
+    for name, sideways in (("layout_sideways", True), ("layout_upright", False)):
+        check(name, lambda d, s=sideways: sections(d, s) and row_centred(d) and clock_fills(d),
+              "NOW, MAIL and UP NEXT in that order on the lists side, the button row centred, "
+              "the clock as wide as its side")
+    check("layout_sideways_dial", lambda d: sections(d, True) and row_centred(d)
+          and nums(d).get("dial_size", 0) >= 0.6 * nums(d).get("panel_height", 10 ** 6),
+          "the dial alone should be large, with the button row centred under it")
+    check("layout_upright_dial", lambda d: sections(d, False) and row_centred(d)
+          and nums(d).get("dial_size", 0) >= 0.55 * nums(d).get("panel_width", 10 ** 6),
+          "the dial alone should be large, with the button row centred under it")
 
     if failures:
         print("FAIL")
         for f in failures:
             print("  " + f)
         return 1
-    print(f"PASS {len(OPEN) + len(SHUT) + 14} checks")
+    print(f"PASS {len(set(checked))} checks")
     return 0
 
 

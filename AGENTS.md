@@ -18,13 +18,21 @@ Google Play is planned (see Status).
   - `DockListenerService.kt`: notification listener; gathers the facts and opens the screen (`evaluate()`).
   - `OpenRules.kt`: the decision itself as a pure function (`OpenRules.blocked`, unit-tested), and
     `ScreenOffWatch`.
-  - `StandbyActivity.kt`: the charging screen (clock, events, cards, pomodoro, touch lock, rotate button).
+  - `StandbyActivity.kt`: the charging screen. Clock side: clock, pomodoro, and the button row (battery
+    circle plus up to three chosen buttons). Lists side: NOW, MAIL and UP NEXT, one line each. Also the
+    touch lock and the rotate button.
+  - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
+    `AttentionApps` (which apps count), `Sections` (the split into NOW, MAIL and others, and the caps).
+  - `Controls.kt`: `MusicControl` (the playing app's media session, through notification access) and `Torch`.
+  - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise.
   - `MainActivity.kt`: setup steps and options; `TestHook` (debug builds only) for the emulator tests.
+  - `ButtonsActivity.kt`, `AppPickerActivity.kt`: the choosers for the buttons and for the apps that need attention.
   - `DockState.kt`: shared state, `DockLog` (logcat tag `Cues`), `Prefs`.
   - `PomodoroEngine.kt` (pure state machine, unit-tested), `Pomodoro.kt` (storage, alarm, alert).
   - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, formatting.
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
-- `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`.
+- `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
+  a notification is `item_line` or, tapped open, `item_line_open`.
 - `ci/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `check-results.py` (pass/fail gate).
 - `PRIVACY.md`: the privacy policy, linked from the setup screen.
 - `store/`: Google Play. `GOOGLE-PLAY.md` (the owner's steps, listing text, form answers), `images/`
@@ -100,6 +108,24 @@ Google Play is planned (see Status).
 - The layout shifts by up to 3 dp every minute against burn-in, so position checks need that tolerance.
 - Every text uses the phone's own font (`sans-serif-medium`): the owner found a separate clock font looked odd
   next to the second clock. Space Grotesk in `store/fonts/` is only for the store banner's title.
+- Lists side: NOW is every attention item that is not mail, MAIL the rest, UP NEXT the calendar; an empty section
+  is hidden. Each section shows up to its cap (`Sections.caps`) and an "N more" row. A tap opens a line in place
+  (whole text, "Open app") and never asks for the unlock; only "Open app" does (`open(item)`). With message text
+  switched off a tap goes straight to `open(item)`, so no text is revealed on a locked phone.
+- An app needs attention when (covered and not unticked) or ticked. Covered: the built-in chat and mail lists in
+  `DockListenerService`, or seen sending a notification with category message, email, call or missed call
+  (`Prefs.seenApps`, package names only). The old `attention_apps` set is carried over as ticked apps.
+- Buttons: Music, Sound mode, Do not disturb, Torch, Timer, at most 3, in that order (`ButtonChoice`). None needs
+  a permission: music and do not disturb ride on notification access (hooks in `DockState`, like
+  `cancelNotification`), the torch uses `CameraManager.setTorchMode`. A button whose permission would have to be
+  added is left out instead. Every call is wrapped: a refusal shows "The phone did not allow that".
+- No song, artist or player name is read or shown: `PRIVACY.md` says so.
+- A strip (music controls, "Stop timer?") replaces the button row in place; nothing floats over other content.
+  It goes back on a choice, on Close, on a touch elsewhere, or after `DockState.stripMs` without a touch.
+- The Timer button never stops a running session without asking ("Stop timer?", Cancel, Stop).
+- "Last time it did not open" on the options screen comes from `Blocked.note`: give every new reason in
+  `OpenRules.blocked` either a note in plain words that says what to do, or none when it is only a short wait
+  or a phone in use. It is recorded only when the phone was locked or its screen off (`OpenRules.noteFor`).
 - The sample content (`DemoData.kt`) uses generic app names (Messages, Mail): it becomes the Google Play
   screenshots, where other companies' app names are not allowed.
 
@@ -111,6 +137,12 @@ Google Play is planned (see Status).
 - Count only Cues's own crashes: the Android 16 emulator's system UI crashes on its low-battery warning.
 - The emulated phone has a 128 px camera cut-out at the top; the emulator's cut-out overlays do not change it.
 - Tap dialog buttons with `tap_exact`: `tap_on` matches the first text that contains the words.
+- Capitals do not count for `tap_on` and `tap_exact`, so the heading "NOW" and the age "now" are the same to
+  them: count headings in a saved dump with `label`. `ui.py layout` gives positions; compare differences only.
+- A strip closes itself after 6 seconds, sooner than a screenshot and dump take: open with `longstrips` to look
+  at one, and `shortstrips` to test the timeout.
+- `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
+  and Torch buttons do.
 
 ## Installing outside Google Play (Singapore)
 
@@ -131,7 +163,9 @@ Google Play is planned (see Status).
 - Known limit: on a charger the phone is kept awake to watch the tilt sensor for 10 minutes after the screen
   goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
   the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
-- Checked only in the emulator, not yet on the owner's phone: lying flat with the
+- Checked only in the emulator, not yet on the owner's phone: the lists (NOW, MAIL, UP NEXT), lines opening in
+  place, the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
+  Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone. Also lying flat with the
   rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
   steps 4 and 5.
 - Decided by the owner: the analog hands stay drawn over the date and second-city windows. With the windows on

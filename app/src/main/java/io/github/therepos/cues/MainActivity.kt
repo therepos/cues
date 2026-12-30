@@ -13,11 +13,16 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.format.DateFormat
 import android.widget.Button
 import android.widget.NumberPicker
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /** Setup and options. */
 class MainActivity : Activity() {
@@ -95,6 +100,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.button_apps).setOnClickListener {
             startActivity(Intent(this, AppPickerActivity::class.java))
         }
+        findViewById<Button>(R.id.button_buttons).setOnClickListener {
+            startActivity(Intent(this, ButtonsActivity::class.java))
+        }
         findViewById<Button>(R.id.button_focus).setOnClickListener {
             pickNumber("Focus length (minutes)", 1, 120, Prefs.focusMin(this)) { Prefs.setFocusMin(this, it) }
         }
@@ -144,10 +152,28 @@ class MainActivity : Activity() {
         refreshStatus()
     }
 
+    /** True while a switch is only being brought in line with a setting changed elsewhere. */
+    private var syncing = false
+
     private fun bindSwitch(id: Int, value: Boolean, onChange: (Boolean) -> Unit) {
         val view = findViewById<Switch>(id)
         view.isChecked = value
-        view.setOnCheckedChangeListener { _, checked -> onChange(checked) }
+        view.setOnCheckedChangeListener { _, checked -> if (!syncing) onChange(checked) }
+    }
+
+    /** "Today 9:42 pm", "Yesterday 21:42" or "Mon 28 Dec 21:42", in the phone's own time style. */
+    private fun whenText(at: Long): String {
+        val now = System.currentTimeMillis()
+        val zone = TimeZone.getDefault()
+        val offsetNow = zone.getOffset(now)
+        val offsetAt = zone.getOffset(at)
+        val days = Math.floorDiv(now + offsetNow, 86_400_000L) - Math.floorDiv(at + offsetAt, 86_400_000L)
+        val day = when (days) {
+            0L -> "Today"
+            1L -> "Yesterday"
+            else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(at))
+        }
+        return "$day ${DateFormat.getTimeFormat(this).format(Date(at))}"
     }
 
     private fun preview(demo: Boolean) {
@@ -173,7 +199,9 @@ class MainActivity : Activity() {
             .setMessage(
                 "Cues reads the notifications on this phone: which app sent each one, the sender " +
                     "or title, and the message text. It uses them only to show the ones that need " +
-                    "you on the charging screen, and to open or clear one when you tap or swipe it." +
+                    "you on the charging screen, and to open or clear one when you tap or swipe it. " +
+                    "The same access lets the buttons under the clock play or pause your music " +
+                    "and switch do not disturb on or off." +
                     "\n\nThis stays on your phone. Cues has no internet access, and it does not " +
                     "store, share or send your notifications anywhere." +
                     "\n\nTap Agree to open the Android setting where you switch notification " +
@@ -246,12 +274,22 @@ class MainActivity : Activity() {
         setStatus(R.id.batt_status, pm?.isIgnoringBatteryOptimizations(packageName) == true)
         setStatus(R.id.alarm_status, Pomodoro.exactAlarmsAllowed(this))
 
-        val chosen = Prefs.attentionApps(this).size
-        findViewById<TextView>(R.id.apps_summary).text = if (chosen == 0) {
-            "Automatic: messages, email and missed calls"
+        findViewById<TextView>(R.id.apps_summary).text =
+            AttentionApps.summary(Prefs.addedApps(this).size, Prefs.removedApps(this).size)
+        findViewById<TextView>(R.id.buttons_summary).text = ButtonChoice.summary(Prefs.buttons(this))
+
+        val blockedAt = Prefs.lastBlockedAt(this)
+        val blockedText = Prefs.lastBlockedText(this)
+        findViewById<TextView>(R.id.last_blocked).text = if (blockedAt == 0L || blockedText.isEmpty()) {
+            "Nothing yet"
         } else {
-            "$chosen app${if (chosen == 1) "" else "s"} chosen"
+            "${whenText(blockedAt)}: $blockedText"
         }
+
+        // The timer can also be shown or hidden with its button on the charging screen.
+        syncing = true
+        findViewById<Switch>(R.id.switch_pomo).isChecked = Prefs.pomodoroShown(this)
+        syncing = false
 
         val zone = Prefs.secondZone(this)
         findViewById<Button>(R.id.button_city).text =
@@ -295,8 +333,20 @@ object TestHook {
                 "nocity" -> Prefs.setSecondZone(activity, null)
                 "previews" -> Prefs.setShowPreviews(activity, true)
                 "nopreviews" -> Prefs.setShowPreviews(activity, false)
-                "shellapps" -> Prefs.setAttentionApps(activity, setOf("com.android.shell"))
-                "autoapps" -> Prefs.setAttentionApps(activity, emptySet())
+                "shellapps" -> {
+                    Prefs.setAddedApps(activity, setOf("com.android.shell"))
+                    Prefs.setRemovedApps(activity, emptySet())
+                }
+                "autoapps" -> {
+                    Prefs.setAddedApps(activity, emptySet())
+                    Prefs.setRemovedApps(activity, emptySet())
+                }
+                // As if the shell had been seen sending a message notification.
+                "seenshell" -> Prefs.setSeenApps(activity, Prefs.seenApps(activity) + "com.android.shell")
+                "noseen" -> Prefs.setSeenApps(activity, emptySet())
+                "defaultbuttons" -> Prefs.clearButtons(activity)
+                "longstrips" -> DockState.stripMs = 60_000L
+                "shortstrips" -> DockState.stripMs = 6000L
                 "onbattery" -> Prefs.setOpenOnBattery(activity, true)
                 "nobattery" -> Prefs.setOpenOnBattery(activity, false)
                 "flat" -> Prefs.setOpenFlat(activity, true)
@@ -319,6 +369,10 @@ object TestHook {
                 "focus25" -> {
                     Prefs.setFocusMin(activity, 25)
                     Pomodoro.resetAll(activity)
+                }
+                // "buttons=music+torch+timer", or "buttons=" for none.
+                else -> if (t.startsWith("buttons=")) {
+                    Prefs.setButtons(activity, t.substringAfter('=').split('+'))
                 }
             }
         }

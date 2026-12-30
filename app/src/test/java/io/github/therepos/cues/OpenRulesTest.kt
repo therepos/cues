@@ -151,4 +151,69 @@ class OpenRulesTest {
         assertFalse(watch.gaveUp)
         assertTrue(watch.switchingOff(false, 21_000))
     }
+
+    private fun note(i: OpenInputs) = OpenRules.blocked(i)?.note
+
+    @Test
+    fun reasonsWorthTellingTheUserArePutInPlainWords() {
+        assertEquals("closed by you, opens again after the next lock", note(ready.copy(dismissed = true)))
+        assertEquals(
+            "switched off with the power button, waits for the next unlock",
+            note(ready.copy(suppressed = true))
+        )
+        assertEquals(
+            "it did not appear after 3 tries: lock the phone again",
+            note(ready.copy(failedLaunches = 3))
+        )
+        assertEquals(
+            "the phone was not standing the right way or not on a charger",
+            note(ready.copy(mayShow = false))
+        )
+        assertEquals("a call was ringing or in progress", note(ready.copy(inCall = true)))
+        assertEquals("the top of the screen was covered", note(ready.copy(covered = true)))
+        assertEquals(
+            "the battery was below 20%: charge the phone",
+            note(ready.copy(charging = false, stillMs = 3000, batteryPercent = 19))
+        )
+        // Says what to do: the step on the options screen that grants the permission.
+        assertEquals(
+            "the appear-on-top permission is off: switch it on in step 2",
+            note(ready.copy(overlayAllowed = false))
+        )
+    }
+
+    @Test
+    fun shortWaitsAndAPhoneInUseAreNotWorthTelling() {
+        assertNull(note(ready.copy(autoLaunch = false)))
+        assertNull(note(ready.copy(showing = true)))
+        assertNull(note(ready.copy(sinceLaunchMs = 100)))
+        assertNull(note(ready.copy(charging = false, stillMs = 100, batteryPercent = 80)))
+        assertNull(note(ready.copy(stillMs = 100)))
+        assertNull(note(ready.copy(screenOn = true, locked = false)))
+        assertNull(note(ready.copy(switchingOff = true)))
+        assertNull(note(ready.copy(screenOn = false, locked = false, secure = true)))
+        // Each of these is a reason all the same, only not one to show.
+        assertEquals("the screen is still switching off", reason(ready.copy(switchingOff = true)))
+        // Nothing to tell when the screen may open.
+        assertNull(OpenRules.noteFor(null, locked = true, screenOn = false))
+    }
+
+    @Test
+    fun aReasonIsOnlyKeptWhenThePhoneWasLockedOrItsScreenOff() {
+        val covered = OpenRules.blocked(ready.copy(covered = true))
+        assertEquals("the top of the screen was covered", OpenRules.noteFor(covered, locked = true, screenOn = true))
+        assertEquals("the top of the screen was covered", OpenRules.noteFor(covered, locked = false, screenOn = false))
+        // Unlocked with the screen on: the phone is in use, nobody expects the charging screen.
+        assertNull(OpenRules.noteFor(covered, locked = false, screenOn = true))
+        val wait = OpenRules.blocked(ready.copy(stillMs = 100))
+        assertNull(OpenRules.noteFor(wait, locked = true, screenOn = false))
+    }
+
+    @Test
+    fun theReasonIsWrittenWhenItChangesOrAfterAMinute() {
+        assertTrue(OpenRules.worthWriting("covered", "", Long.MAX_VALUE))
+        assertTrue(OpenRules.worthWriting("covered", "a call", 1000))
+        assertFalse(OpenRules.worthWriting("covered", "covered", 59_999))
+        assertTrue(OpenRules.worthWriting("covered", "covered", 60_000))
+    }
 }

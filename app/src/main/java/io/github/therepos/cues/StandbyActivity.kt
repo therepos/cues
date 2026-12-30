@@ -12,8 +12,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Typeface
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +26,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.CalendarContract
 import android.text.SpannableStringBuilder
+import android.text.TextPaint
 import android.text.Spanned
 import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
@@ -34,12 +38,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.window.OnBackInvokedDispatcher
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.ScrollView
 import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,14 +53,17 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The charging screen: time (digital or analog, with an optional pomodoro) and the
- * notifications that need attention. Lays out side by side in landscape and stacked in portrait.
+ * The charging screen. Clock side: time (digital or analog, with an optional pomodoro) and a row
+ * with the battery circle and the chosen buttons. Lists side: the notifications that need
+ * attention (NOW, MAIL) and the next calendar events (UP NEXT), one line each.
+ * Lays out side by side in landscape and stacked in portrait.
  */
 class StandbyActivity : Activity() {
 
     private class Event(val begin: Long, val title: String)
 
     private lateinit var content: View
+    private lateinit var panelTime: LinearLayout
     private lateinit var dateRow: View
     private lateinit var dateView: TextView
     private lateinit var secondCityView: TextView
@@ -73,16 +80,23 @@ class StandbyActivity : Activity() {
     private lateinit var pomoProgress: ProgressBar
     private lateinit var pomoDots: LinearLayout
     private lateinit var timeSpacer: View
-    private lateinit var agenda: View
+    private lateinit var buttonRow: LinearLayout
+    private lateinit var batteryRing: BatteryRingView
+    private lateinit var strip: LinearLayout
+    private lateinit var lists: LinearLayout
+    private lateinit var secNow: View
+    private lateinit var nowCount: TextView
+    private lateinit var nowRows: LinearLayout
+    private lateinit var secMail: View
+    private lateinit var mailCount: TextView
+    private lateinit var mailRows: LinearLayout
+    private lateinit var otherRows: LinearLayout
+    private lateinit var secNext: View
     private lateinit var eventsBox: LinearLayout
-    private lateinit var batteryView: TextView
-    private lateinit var countView: TextView
     private lateinit var emptyView: TextView
-    private lateinit var cards: LinearLayout
     private lateinit var moreRow: View
     private lateinit var moreText: TextView
     private lateinit var moreChevron: ImageView
-    private lateinit var scroll: ScrollView
     private lateinit var touchShield: View
     private lateinit var lockHint: TextView
     private lateinit var lockButton: ImageView
@@ -99,6 +113,15 @@ class StandbyActivity : Activity() {
     }
     private val autoLockRunnable = Runnable { if (Prefs.autoLock(this) && !locked) setLocked(true) }
     private val hideHint = Runnable { lockHint.visibility = View.GONE }
+
+    /** A strip left alone goes back to the button row. */
+    private val stripTimeout = Runnable { hideStrip() }
+
+    /** A moment after asking for do not disturb: say so if the phone did not follow. */
+    private val dndCheck = Runnable {
+        if (DockState.readDnd?.invoke() != dndWanted) showHint(HINT_REFUSED)
+        renderButtons()
+    }
     private val batteryTimeout = Runnable {
         // Off the charger the screen only stays open for the time chosen in the options.
         DockLog.say("screen: battery time limit reached, closing")
@@ -132,7 +155,29 @@ class StandbyActivity : Activity() {
 
     private var auto = false
     private var demo = false
-    private var expanded = false
+    private var nowExpanded = false
+    private var mailExpanded = false
+    private var otherExpanded = false
+
+    /** Key of the line that is opened up in place, or null. */
+    private var openKey: String? = null
+    private var stripMode = STRIP_NONE
+    private var stripPlay: ImageView? = null
+    private val buttonViews = LinkedHashMap<String, ImageView>()
+    private var builtButtons: List<String>? = null
+    private var dndWanted = false
+    private var clockDigits = 0
+    private lateinit var music: MusicControl
+    private var torchId: String? = null
+    private var torchOn = false
+    private var torchWatched = false
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (cameraId != torchId) return
+            torchOn = enabled
+            if (!isFinishing && !isDestroyed) renderButtons()
+        }
+    }
     private var locked = false
     private var landscape = true
     private var shiftIndex = 0
@@ -159,8 +204,9 @@ class StandbyActivity : Activity() {
                     updateClock()
                     loadEvents()
                     shiftPixels()
-                    renderCards()
+                    renderLists()
                 }
+                AudioManager.RINGER_MODE_CHANGED_ACTION -> renderButtons()
                 Intent.ACTION_BATTERY_CHANGED -> {
                     lastBattery = intent
                     updateBattery(intent)
@@ -197,6 +243,8 @@ class StandbyActivity : Activity() {
         super.onCreate(savedInstanceState)
         readIntent(intent)
         DockState.standbyAlive = true
+        music = MusicControl(this) { if (!isFinishing && !isDestroyed) renderButtons() }
+        torchId = Torch.cameraId(this)
 
         setShowWhenLocked(true)
         setTurnScreenOn(true)
@@ -209,6 +257,7 @@ class StandbyActivity : Activity() {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -290,6 +339,8 @@ class StandbyActivity : Activity() {
         handler.postDelayed(darkCheck, LINGER_MS)
         handler.removeCallbacks(tick)
         handler.post(tick)
+        music.start()
+        watchTorch(true)
     }
 
     override fun onResume() {
@@ -339,6 +390,8 @@ class StandbyActivity : Activity() {
         // The battery time limit only runs while this is on the display.
         handler.removeCallbacks(batteryTimeout)
         onBatteryTimer = false
+        music.stop()
+        watchTorch(false)
         super.onStop()
     }
 
@@ -360,7 +413,13 @@ class StandbyActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) armAutoLock()
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            armAutoLock()
+            if (stripMode != STRIP_NONE) {
+                // A touch on the strip keeps it open; a touch anywhere else puts the buttons back.
+                if (inside(strip, ev)) armStrip() else hideStrip()
+            }
+        }
         return super.dispatchTouchEvent(ev)
     }
 
@@ -369,6 +428,8 @@ class StandbyActivity : Activity() {
         DockState.standbyVisible = false
         DockState.removeListener(stateListener)
         handler.removeCallbacksAndMessages(null)
+        music.stop()
+        watchTorch(false)
         // Lets the listener service stop the tilt sensor if it was only running for this screen.
         DockState.notifyChanged()
         if (receiverRegistered) {
@@ -430,6 +491,7 @@ class StandbyActivity : Activity() {
         keepClearOfCameraCutout(findViewById(R.id.root))
 
         content = findViewById(R.id.content)
+        panelTime = findViewById(R.id.panel_time)
         dateRow = findViewById(R.id.date_row)
         dateView = findViewById(R.id.date)
         secondCityView = findViewById(R.id.second_city)
@@ -446,16 +508,32 @@ class StandbyActivity : Activity() {
         pomoProgress = findViewById(R.id.pomo_progress)
         pomoDots = findViewById(R.id.pomo_dots)
         timeSpacer = findViewById(R.id.time_spacer)
-        agenda = findViewById(R.id.agenda)
+        buttonRow = findViewById(R.id.button_row)
+        batteryRing = findViewById(R.id.battery_ring)
+        strip = findViewById(R.id.strip)
+        lists = findViewById(R.id.lists)
+        secNow = findViewById(R.id.sec_now)
+        nowCount = findViewById(R.id.now_count)
+        nowRows = findViewById(R.id.now_rows)
+        secMail = findViewById(R.id.sec_mail)
+        mailCount = findViewById(R.id.mail_count)
+        mailRows = findViewById(R.id.mail_rows)
+        otherRows = findViewById(R.id.other_rows)
+        secNext = findViewById(R.id.sec_next)
         eventsBox = findViewById(R.id.events)
-        batteryView = findViewById(R.id.battery)
-        countView = findViewById(R.id.count)
         emptyView = findViewById(R.id.empty)
-        cards = findViewById(R.id.cards)
         moreRow = findViewById(R.id.more_row)
         moreText = findViewById(R.id.more_text)
         moreChevron = findViewById(R.id.more_chevron)
-        scroll = findViewById(R.id.scroll)
+        // A new layout has new views: the buttons are built again and any strip is gone.
+        builtButtons = null
+        buttonViews.clear()
+        stripMode = STRIP_NONE
+        stripPlay = null
+        handler.removeCallbacks(stripTimeout)
+        // Sideways the clock side and the lists sit in the middle of the height.
+        panelTime.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
+        lists.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
         touchShield = findViewById(R.id.touch_shield)
         lockHint = findViewById(R.id.lock_hint)
         lockButton = findViewById(R.id.lock_button)
@@ -475,22 +553,21 @@ class StandbyActivity : Activity() {
         }
 
         moreRow.setOnClickListener {
-            expanded = !expanded
-            renderCards()
-            if (!expanded) scroll.scrollTo(0, 0)
+            otherExpanded = !otherExpanded
+            renderLists()
         }
 
         attachPomodoroGestures(pomoRing)
         attachPomodoroGestures(pomoReadout)
 
         lockButton.setOnClickListener {
-            if (locked) showLockHint() else setLocked(true)
+            if (locked) showHint(HINT_LOCKED) else setLocked(true)
         }
         lockButton.setOnLongClickListener {
             if (locked) setLocked(false)
             true
         }
-        touchShield.setOnClickListener { showLockHint() }
+        touchShield.setOnClickListener { showHint(HINT_LOCKED) }
         setLocked(locked)
 
         shiftIndex = 0
@@ -503,50 +580,69 @@ class StandbyActivity : Activity() {
         val analog = Prefs.analogClock(this)
         val pomodoro = Prefs.pomodoroShown(this)
         val zone = Prefs.secondZone(this)
-        val (widthDp, heightDp) = usableSizeDp()
+        val widthDp = usableSizeDp().first
 
         dateRow.visibility = if (analog) View.GONE else View.VISIBLE
         clockView.visibility = if (analog) View.GONE else View.VISIBLE
         dialRow.visibility = if (analog) View.VISIBLE else View.GONE
         pomoRing.visibility = if (analog && pomodoro) View.VISIBLE else View.GONE
-        dialCaptionRow.visibility = if (analog && pomodoro) View.VISIBLE else View.GONE
+        // The city under the dial; with the timer its session buttons sit next to it.
+        dialCaptionRow.visibility = if (analog) View.VISIBLE else View.GONE
+        pillsRing.visibility = if (pomodoro) View.VISIBLE else View.GONE
         pomoCard.visibility = if (!analog && pomodoro) View.VISIBLE else View.GONE
         analogClock.secondZoneId = zone
 
-        // Digital clock size follows the screen so it fits small and large displays.
-        val clockDp = if (landscape) {
-            (heightDp * (if (pomodoro) 0.25f else 0.29f)).coerceIn(64f, 132f)
-        } else {
-            (widthDp * (if (pomodoro) 0.27f else 0.30f)).coerceIn(64f, 132f)
-        }
-        clockView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp)
+        clockDigits = 0
+        sizeClock()
 
         // In landscape the dial takes whatever height is left; in portrait it has a set height.
         val dialParams = dialRow.layoutParams as LinearLayout.LayoutParams
-        val spacerParams = timeSpacer.layoutParams as LinearLayout.LayoutParams
         if (landscape) {
-            if (analog) {
-                dialParams.height = 0
-                dialParams.weight = 1f
-                spacerParams.height = dp(12f)
-                spacerParams.weight = 0f
-            } else {
-                spacerParams.height = 0
-                spacerParams.weight = 1f
-            }
+            dialParams.height = if (analog) 0 else dp(200f)
+            dialParams.weight = if (analog) 1f else 0f
         } else {
-            val side = if (pomodoro) (widthDp - 56f - 16f) / 2f else (widthDp * 0.62f)
+            val side = if (pomodoro) (widthDp - 56f - 16f) / 2f else (widthDp * 0.64f)
             dialParams.height = dp(side.coerceIn(120f, 300f))
             dialParams.weight = 0f
-            spacerParams.height = dp(20f)
-            spacerParams.weight = 0f
         }
         dialRow.layoutParams = dialParams
-        timeSpacer.layoutParams = spacerParams
+        timeSpacer.visibility = if (analog && !pomodoro) View.GONE else View.VISIBLE
 
         localCity.text = TimeUtil.cityLabel(TimeZone.getDefault().id)
         buildPills(pillsRing, true)
         buildPills(pillsCard, false)
+
+        val buttons = Prefs.buttons(this)
+        if (buttons != builtButtons) buildButtons(buttons)
+        renderButtons()
+    }
+
+    private fun clockText(): String =
+        SimpleDateFormat(timePattern(false), Locale.getDefault()).format(Date())
+
+    /**
+     * The digital clock is as wide as its column: the whole width upright, the clock side
+     * sideways, where the height of the screen also limits it.
+     */
+    private fun sizeClock() {
+        val digits = clockText().length
+        if (digits == clockDigits) return
+        clockDigits = digits
+        val (widthDp, heightDp) = usableSizeDp()
+        val pomodoro = Prefs.pomodoroShown(this)
+        val columnDp = if (landscape) (widthDp - 64f - 28f) * 0.46f else widthDp - 56f
+        // Sized for the widest digits, so the clock does not change size from minute to minute.
+        val probe = TextPaint(clockView.paint)
+        probe.textSize = 100f
+        val per100 = probe.measureText(if (digits <= 4) "0:00" else "00:00")
+        var clockDp = if (per100 > 0f) columnDp * 100f / per100 * 0.97f else 120f
+        if (landscape) {
+            val others = 48f + 28f + 60f + (if (pomodoro) 86f else 0f)
+            clockDp = minOf(clockDp, (heightDp - others) / 1.14f)
+        } else {
+            clockDp = minOf(clockDp, heightDp * 0.24f)
+        }
+        clockView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp.coerceIn(56f, 220f))
     }
 
     /** The rotate button only shows when the tilt sensor cannot tell how the phone is turned. */
@@ -578,8 +674,9 @@ class StandbyActivity : Activity() {
         updateClock()
         lastBattery?.let { updateBattery(it) }
         loadEvents()
-        renderCards()
+        renderLists()
         renderPomodoro()
+        renderButtons()
     }
 
     private fun onStateChanged() {
@@ -597,8 +694,10 @@ class StandbyActivity : Activity() {
         }
         updateRotateButton()
         updateBatteryTimer()
-        renderCards()
+        if (!music.allowed && DockState.listenerConnected && started) music.start()
+        renderLists()
         renderPomodoro()
+        renderButtons()
     }
 
     // ---- Time, date, second city ----
@@ -614,7 +713,8 @@ class StandbyActivity : Activity() {
 
     private fun updateClock() {
         val now = Date()
-        clockView.text = SimpleDateFormat(timePattern(false), Locale.getDefault()).format(now)
+        clockView.text = clockText()
+        sizeClock()
         dateView.text = SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(now)
         val zoneId = Prefs.secondZone(this)
         if (zoneId == null) {
@@ -637,7 +737,6 @@ class StandbyActivity : Activity() {
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
         val pct = if (level >= 0 && scale > 0) level * 100 / scale else -1
         val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         if (auto && !plugged && pct in 0 until DockListenerService.MIN_BATTERY_PERCENT) {
             // Too little battery left to keep the screen on.
             DockLog.say("screen: battery below the limit, closing")
@@ -645,23 +744,7 @@ class StandbyActivity : Activity() {
             finish()
             return
         }
-        batteryView.text = when {
-            pct < 0 -> ""
-            !plugged -> "On battery $pct%"
-            status == BatteryManager.BATTERY_STATUS_FULL || pct >= 100 -> "Fully charged"
-            else -> {
-                val remaining = try {
-                    getSystemService(BatteryManager::class.java)?.computeChargeTimeRemaining() ?: -1L
-                } catch (_: Exception) {
-                    -1L
-                }
-                if (remaining > 0) {
-                    "Charging $pct%, full by ${timeOf(System.currentTimeMillis() + remaining)}"
-                } else {
-                    "Charging $pct%"
-                }
-            }
-        }
+        batteryRing.set(pct, plugged)
     }
 
     // ---- Up next ----
@@ -715,13 +798,14 @@ class StandbyActivity : Activity() {
     private fun renderEvents() {
         eventsBox.removeAllViews()
         if (events.isEmpty()) {
-            agenda.visibility = View.GONE
+            secNext.visibility = View.GONE
             return
         }
-        agenda.visibility = View.VISIBLE
+        secNext.visibility = View.VISIBLE
         val inflater = LayoutInflater.from(this)
         val now = System.currentTimeMillis()
-        for ((index, event) in events.take(MAX_EVENTS).withIndex()) {
+        val shown = events.take(Sections.caps(landscape, roomy()).events)
+        for ((index, event) in shown.withIndex()) {
             val row = inflater.inflate(R.layout.item_event, eventsBox, false)
             val time = row.findViewById<TextView>(R.id.event_time)
             val title = row.findViewById<TextView>(R.id.event_title)
@@ -738,11 +822,10 @@ class StandbyActivity : Activity() {
                 title.text = text
             }
             if (index == 0) {
-                time.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
-                title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
                 time.setTextColor(getColor(R.color.accent))
                 title.setTextColor(getColor(R.color.text))
             }
+            if (index == shown.size - 1) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
             eventsBox.addView(row)
         }
     }
@@ -892,7 +975,9 @@ class StandbyActivity : Activity() {
         }
     }
 
-    private fun showLockHint() {
+    /** A short message next to the padlock: how to unlock, or that the phone refused a button. */
+    private fun showHint(text: String) {
+        lockHint.text = text
         lockHint.visibility = View.VISIBLE
         handler.removeCallbacks(hideHint)
         handler.postDelayed(hideHint, 2000)
@@ -903,81 +988,320 @@ class StandbyActivity : Activity() {
         if (Prefs.autoLock(this) && !locked) handler.postDelayed(autoLockRunnable, AUTO_LOCK_MS)
     }
 
-    // ---- Needs attention ----
+    // ---- Buttons under the clock ----
+
+    private fun buildButtons(chosen: List<String>) {
+        hideStrip()
+        // The battery circle comes first and stays; the chosen buttons follow it.
+        while (buttonRow.childCount > 1) buttonRow.removeViewAt(buttonRow.childCount - 1)
+        buttonViews.clear()
+        for (id in chosen) {
+            val button = ImageView(this)
+            button.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val pad = dp(14f)
+            button.setPadding(pad, pad, pad, pad)
+            button.isClickable = true
+            button.setOnClickListener { onButton(id) }
+            if (id == ButtonChoice.MUSIC) {
+                button.setOnLongClickListener {
+                    showStrip(STRIP_MUSIC)
+                    true
+                }
+            }
+            val params = LinearLayout.LayoutParams(dp(48f), dp(48f))
+            params.marginStart = dp(6f)
+            buttonRow.addView(button, params)
+            buttonViews[id] = button
+        }
+        builtButtons = chosen
+    }
+
+    private fun styleButton(view: ImageView, icon: Int, on: Boolean, enabled: Boolean, description: String) {
+        view.setImageResource(icon)
+        view.setBackgroundResource(if (on) R.drawable.btn_on else R.drawable.btn_off)
+        view.imageTintList = ColorStateList.valueOf(if (on) 0xFF000000.toInt() else getColor(R.color.text))
+        view.alpha = if (enabled) 1f else 0.4f
+        view.contentDescription = description
+    }
+
+    private fun ringerMode(): Int = try {
+        getSystemService(AudioManager::class.java)?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
+    } catch (_: Exception) {
+        AudioManager.RINGER_MODE_NORMAL
+    }
+
+    /** Brings every button in line with what it controls. */
+    private fun renderButtons() {
+        for ((id, view) in buttonViews) {
+            when (id) {
+                ButtonChoice.MUSIC -> {
+                    val playing = music.playing
+                    styleButton(
+                        view, if (playing) R.drawable.ic_pause else R.drawable.ic_play, playing, music.allowed,
+                        if (playing) "Music, playing. Hold for more" else "Music, paused. Hold for more"
+                    )
+                }
+                ButtonChoice.SOUND -> when (ringerMode()) {
+                    AudioManager.RINGER_MODE_VIBRATE ->
+                        styleButton(view, R.drawable.ic_vibrate, false, true, "Sound mode: vibrate")
+                    AudioManager.RINGER_MODE_SILENT ->
+                        styleButton(view, R.drawable.ic_mute, false, true, "Sound mode: mute")
+                    else -> styleButton(view, R.drawable.ic_sound, false, true, "Sound mode: sound")
+                }
+                ButtonChoice.DND -> {
+                    val on = DockState.readDnd?.invoke() == true
+                    styleButton(
+                        view, R.drawable.ic_dnd, on, DockState.setDnd != null,
+                        if (on) "Do not disturb, on" else "Do not disturb, off"
+                    )
+                }
+                ButtonChoice.TORCH -> styleButton(
+                    view, R.drawable.ic_torch, torchOn, torchId != null,
+                    if (torchOn) "Torch, on" else "Torch, off"
+                )
+                ButtonChoice.TIMER -> {
+                    val shown = Prefs.pomodoroShown(this)
+                    styleButton(view, R.drawable.ic_timer, shown, true, if (shown) "Timer, shown" else "Timer, hidden")
+                }
+            }
+        }
+        stripPlay?.let {
+            val playing = music.playing
+            it.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+            it.contentDescription = if (playing) "Pause" else "Play"
+        }
+    }
+
+    private fun onButton(id: String) {
+        when (id) {
+            ButtonChoice.MUSIC -> music.playPause()
+            ButtonChoice.SOUND -> stepSoundMode()
+            ButtonChoice.DND -> toggleDnd()
+            ButtonChoice.TORCH -> {
+                val camera = torchId
+                if (camera == null || !Torch.set(this, camera, !torchOn)) showHint(HINT_REFUSED)
+            }
+            ButtonChoice.TIMER -> onTimerButton()
+        }
+        renderButtons()
+    }
+
+    /** Sound, then vibrate, then mute, then sound again. */
+    private fun stepSoundMode() {
+        try {
+            val audio = getSystemService(AudioManager::class.java)
+            if (audio == null) {
+                showHint(HINT_REFUSED)
+                return
+            }
+            val before = audio.ringerMode
+            audio.ringerMode = when (before) {
+                AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+                AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                else -> AudioManager.RINGER_MODE_NORMAL
+            }
+            val after = audio.ringerMode
+            DockLog.say("button: sound mode $before -> $after")
+            if (after == before) showHint(HINT_REFUSED)
+        } catch (e: Exception) {
+            DockLog.say("button: sound mode refused, $e")
+            showHint(HINT_REFUSED)
+        }
+    }
+
+    private fun toggleDnd() {
+        val set = DockState.setDnd
+        if (set == null) {
+            showHint("Switch on notification access first")
+            return
+        }
+        dndWanted = DockState.readDnd?.invoke() != true
+        val accepted = set(dndWanted)
+        DockLog.say("button: do not disturb asked ${if (dndWanted) "on" else "off"}, accepted=$accepted")
+        if (!accepted) {
+            showHint(HINT_REFUSED)
+            return
+        }
+        handler.removeCallbacks(dndCheck)
+        handler.postDelayed(dndCheck, 1500)
+    }
+
+    /** Shows the timer, or hides it. A running session is only stopped after asking. */
+    private fun onTimerButton() {
+        when {
+            !Prefs.pomodoroShown(this) -> {
+                Prefs.setPomodoroShown(this, true)
+                applyOptions()
+                renderAll()
+            }
+            Pomodoro.sync(this).running -> showStrip(STRIP_CONFIRM)
+            else -> hideTimer()
+        }
+    }
+
+    private fun hideTimer() {
+        Prefs.setPomodoroShown(this, false)
+        Pomodoro.resetAll(this)
+        applyOptions()
+        renderAll()
+    }
+
+    private fun watchTorch(on: Boolean) {
+        if (on == torchWatched) return
+        try {
+            val manager = getSystemService(CameraManager::class.java) ?: return
+            if (on) manager.registerTorchCallback(torchCallback, handler) else manager.unregisterTorchCallback(torchCallback)
+            torchWatched = on
+        } catch (_: Exception) {
+        }
+    }
+
+    // ---- Strips: the button row turned into music controls or a question ----
+
+    private fun inside(view: View, ev: MotionEvent): Boolean {
+        val at = IntArray(2)
+        view.getLocationOnScreen(at)
+        return ev.rawX >= at[0] && ev.rawX < at[0] + view.width &&
+            ev.rawY >= at[1] && ev.rawY < at[1] + view.height
+    }
+
+    private fun armStrip() {
+        handler.removeCallbacks(stripTimeout)
+        handler.postDelayed(stripTimeout, DockState.stripMs)
+    }
+
+    private fun hideStrip() {
+        handler.removeCallbacks(stripTimeout)
+        stripMode = STRIP_NONE
+        stripPlay = null
+        strip.visibility = View.GONE
+        strip.removeAllViews()
+        buttonRow.visibility = View.VISIBLE
+    }
+
+    private fun showStrip(mode: Int) {
+        strip.removeAllViews()
+        stripPlay = null
+        if (mode == STRIP_MUSIC) {
+            stripIcon(R.drawable.ic_prev, "Previous") { music.previous() }
+            val play = stripIcon(R.drawable.ic_play, "Play") { music.playPause() }
+            play.setBackgroundResource(R.drawable.btn_on)
+            play.imageTintList = ColorStateList.valueOf(0xFF000000.toInt())
+            stripPlay = play
+            stripIcon(R.drawable.ic_next, "Next") { music.next() }
+            stripDivider()
+            stripIcon(R.drawable.ic_vol_down, "Quieter") { music.volume(false) }
+            stripIcon(R.drawable.ic_vol_up, "Louder") { music.volume(true) }
+            stripDivider()
+            stripIcon(R.drawable.ic_close, "Close") { hideStrip() }
+        } else {
+            val question = TextView(this)
+            question.text = "Stop timer?"
+            question.typeface = displayFace
+            question.setTextColor(getColor(R.color.text))
+            question.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            params.marginStart = dp(12f)
+            params.marginEnd = dp(12f)
+            strip.addView(question, params)
+            stripWord("Cancel", false) { hideStrip() }
+            stripWord("Stop", true) {
+                hideStrip()
+                hideTimer()
+            }
+        }
+        stripMode = mode
+        buttonRow.visibility = View.INVISIBLE
+        strip.visibility = View.VISIBLE
+        armStrip()
+        renderButtons()
+    }
+
+    private fun stripIcon(icon: Int, description: String, onTap: () -> Unit): ImageView {
+        val view = ImageView(this)
+        view.setImageResource(icon)
+        view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val pad = dp(11f)
+        view.setPadding(pad, pad, pad, pad)
+        view.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+        view.contentDescription = description
+        view.isClickable = true
+        view.setOnClickListener {
+            onTap()
+            renderButtons()
+        }
+        strip.addView(view, LinearLayout.LayoutParams(dp(42f), dp(42f)))
+        return view
+    }
+
+    private fun stripDivider() {
+        val line = View(this)
+        line.setBackgroundColor(0xFF55555A.toInt())
+        val params = LinearLayout.LayoutParams(dp(1f), dp(20f))
+        params.marginStart = dp(5f)
+        params.marginEnd = dp(5f)
+        strip.addView(line, params)
+    }
+
+    private fun stripWord(word: String, strong: Boolean, onTap: () -> Unit) {
+        val view = TextView(this)
+        view.text = word
+        view.typeface = displayFace
+        view.gravity = Gravity.CENTER
+        view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+        view.setTextColor(if (strong) 0xFF000000.toInt() else getColor(R.color.text))
+        view.setBackgroundResource(if (strong) R.drawable.strip_pill_on else R.drawable.strip_pill)
+        view.setPadding(dp(16f), 0, dp(16f), 0)
+        view.minWidth = dp(64f)
+        view.isClickable = true
+        view.setOnClickListener { onTap() }
+        val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36f))
+        params.marginStart = dp(4f)
+        strip.addView(view, params)
+    }
+
+    // ---- Now, mail and other notifications ----
 
     private fun currentItems(): List<DockItem> = if (demo) DemoData.items() else DockState.items
 
-    private fun renderCards() {
+    /** Upright under the plain digital clock there is room for more lines. */
+    private fun roomy(): Boolean = !landscape && !Prefs.analogClock(this) && !Prefs.pomodoroShown(this)
+
+    private fun renderLists() {
         val all = currentItems()
-        val priority = all.filter { it.priority }
-        val rest = all.filter { !it.priority }
+        val split = Sections.split(all)
         val showPreviews = Prefs.showPreviews(this)
         val now = System.currentTimeMillis()
+        val caps = Sections.caps(landscape, roomy())
+        if (openKey != null && all.none { it.key == openKey }) openKey = null
 
-        if (priority.isEmpty()) {
-            countView.visibility = View.GONE
+        fillSection(secNow, nowCount, nowRows, split.now, caps.now, nowExpanded, showPreviews, now) {
+            nowExpanded = !nowExpanded
+        }
+        fillSection(secMail, mailCount, mailRows, split.mail, caps.mail, mailExpanded, showPreviews, now) {
+            mailExpanded = !mailExpanded
+        }
+
+        otherRows.removeAllViews()
+        if (split.other.isEmpty()) {
+            moreRow.visibility = View.GONE
         } else {
-            countView.text = priority.size.toString()
-            countView.visibility = View.VISIBLE
-        }
-
-        // Portrait fits four cards under the plain digital clock; the dial and the timer leave room for three.
-        val roomy = !landscape && !Prefs.analogClock(this) && !Prefs.pomodoroShown(this)
-        val maxCards = if (roomy) 4 else 3
-        val shown = if (expanded) priority + rest else priority.take(maxCards)
-        cards.removeAllViews()
-        val inflater = LayoutInflater.from(this)
-        for ((index, item) in shown.withIndex()) {
-            val card = inflater.inflate(R.layout.item_card, cards, false)
-            card.findViewById<ImageView>(R.id.icon).setImageResource(
-                when (item.kind) {
-                    DockItem.KIND_MAIL -> R.drawable.ic_mail
-                    DockItem.KIND_CHAT -> R.drawable.ic_chat
-                    else -> R.drawable.ic_bell
-                }
-            )
-            card.findViewById<View>(R.id.dot).visibility = if (item.priority) View.VISIBLE else View.GONE
-            card.findViewById<TextView>(R.id.sender).text = item.title
-            card.findViewById<TextView>(R.id.app).text = item.appLabel
-            card.findViewById<TextView>(R.id.time).text = TimeUtil.ago(now, item.postTime)
-            val preview = card.findViewById<TextView>(R.id.preview)
-            if (showPreviews && item.text.isNotEmpty()) {
-                preview.text = item.text
-                preview.visibility = View.VISIBLE
-            } else {
-                preview.visibility = View.GONE
-            }
-            card.contentDescription = "${item.title}, ${item.appLabel}"
-            card.setOnTouchListener(
-                SwipeDismissTouchListener(
-                    card,
-                    canDismiss = item.clearable,
-                    onClick = { open(item) },
-                    onDismiss = { clear(item) }
-                )
-            )
-            if (index > 0) {
-                (card.layoutParams as LinearLayout.LayoutParams).topMargin = dp(8f)
-            }
-            cards.addView(card)
-        }
-
-        val hidden = all.size - shown.size
-        when {
-            expanded -> {
+            moreRow.visibility = View.VISIBLE
+            if (otherExpanded) {
                 moreText.text = "Show less"
                 moreChevron.rotation = 180f
-                moreRow.visibility = View.VISIBLE
-            }
-            hidden > 0 -> {
-                moreText.text = if (priority.size > maxCards) "$hidden more" else "$hidden more from other apps"
+                for ((index, item) in split.other.withIndex()) {
+                    otherRows.addView(lineFor(item, otherRows, showPreviews, now, index == split.other.size - 1))
+                }
+            } else {
+                moreText.text = "${split.other.size} more from other apps"
                 moreChevron.rotation = 0f
-                moreRow.visibility = View.VISIBLE
             }
-            else -> moreRow.visibility = View.GONE
         }
 
-        if (shown.isEmpty()) {
+        if (split.now.isEmpty() && split.mail.isEmpty()) {
             emptyView.text = if (demo || DockState.listenerConnected) {
                 "Nothing needs your attention"
             } else {
@@ -989,6 +1313,94 @@ class StandbyActivity : Activity() {
         }
     }
 
+    private fun fillSection(
+        section: View,
+        badge: TextView,
+        rows: LinearLayout,
+        items: List<DockItem>,
+        cap: Int,
+        expanded: Boolean,
+        showPreviews: Boolean,
+        now: Long,
+        toggle: () -> Unit
+    ) {
+        rows.removeAllViews()
+        if (items.isEmpty()) {
+            section.visibility = View.GONE
+            return
+        }
+        section.visibility = View.VISIBLE
+        badge.text = items.size.toString()
+        val shown = Sections.shown(items, cap, expanded)
+        val more = Sections.moreLabel(items.size, cap, expanded)
+        for ((index, item) in shown.withIndex()) {
+            rows.addView(lineFor(item, rows, showPreviews, now, more == null && index == shown.size - 1))
+        }
+        if (more != null) {
+            val row = LayoutInflater.from(this).inflate(R.layout.item_more, rows, false) as TextView
+            row.text = more
+            row.setOnClickListener {
+                toggle()
+                renderLists()
+            }
+            rows.addView(row)
+        }
+    }
+
+    /** One notification as a line, or opened up in place with its whole text. */
+    private fun lineFor(item: DockItem, parent: ViewGroup, showPreviews: Boolean, now: Long, last: Boolean): View {
+        val opened = showPreviews && item.key == openKey
+        val row = LayoutInflater.from(this).inflate(
+            if (opened) R.layout.item_line_open else R.layout.item_line, parent, false
+        )
+        row.findViewById<ImageView>(R.id.icon).setImageResource(
+            when (item.kind) {
+                DockItem.KIND_MAIL -> R.drawable.ic_mail
+                DockItem.KIND_CHAT -> R.drawable.ic_chat
+                else -> R.drawable.ic_bell
+            }
+        )
+        row.findViewById<TextView>(R.id.time).text = TimeUtil.ago(now, item.postTime)
+        val sender = row.findViewById<TextView>(R.id.sender)
+        if (opened) {
+            sender.text = if (item.title == item.appLabel) item.title else "${item.title} · ${item.appLabel}"
+            val full = row.findViewById<TextView>(R.id.full)
+            val text = item.fullText.ifEmpty { item.text }
+            full.text = text
+            full.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            row.findViewById<View>(R.id.open_app).setOnClickListener { open(item) }
+        } else {
+            sender.text = item.title
+            val preview = row.findViewById<TextView>(R.id.preview)
+            if (showPreviews && item.text.isNotEmpty()) {
+                preview.text = item.text
+                preview.visibility = View.VISIBLE
+            } else {
+                preview.visibility = View.GONE
+            }
+            if (last) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+        }
+        row.contentDescription = "${item.title}, ${item.appLabel}"
+        row.setOnTouchListener(
+            SwipeDismissTouchListener(
+                row,
+                canDismiss = item.clearable,
+                onClick = {
+                    if (showPreviews) {
+                        // Opens the line up where it is; a second tap closes it again.
+                        openKey = if (opened) null else item.key
+                        renderLists()
+                    } else {
+                        // With message text hidden nothing is revealed here: go to the app.
+                        open(item)
+                    }
+                },
+                onDismiss = { clear(item) }
+            )
+        )
+        return row
+    }
+
     private fun clear(item: DockItem) {
         if (demo) {
             DemoData.remove(item.key)
@@ -997,7 +1409,7 @@ class StandbyActivity : Activity() {
             DockState.items = DockState.items.filter { it.key != item.key }
             DockState.cancelNotification?.invoke(item.key)
         }
-        renderCards()
+        renderLists()
     }
 
     private fun open(item: DockItem) {
@@ -1049,6 +1461,11 @@ class StandbyActivity : Activity() {
         const val EXTRA_ORIENT = "orient"
         private const val MAX_EVENTS = 3
         private const val AUTO_LOCK_MS = 10_000L
+        private const val STRIP_NONE = 0
+        private const val STRIP_MUSIC = 1
+        private const val STRIP_CONFIRM = 2
+        private const val HINT_LOCKED = "Hold the padlock to unlock"
+        private const val HINT_REFUSED = "The phone did not allow that"
 
         /** Leaving the display sooner than this after opening is part of the phone waking up. */
         private const val SETTLE_MS = 2000L
