@@ -12,6 +12,20 @@ Google Play is planned (see Status).
 - Say what was verified and what was not. Nothing here can be tested on his phone: name what he should try.
 - Interface text is for non-technical users: short labels, no jargon, errors that say what to do.
 
+## Writing guides
+
+For guides such as `templateguide.md`:
+
+- One guide, one subject.
+- Show, do not explain: a tree, a table or an example before a sentence.
+- One section per thing, titled with its name.
+- A note only where the name does not explain itself, and as a label, not a sentence: `button: type /name`.
+- One word for one thing, everywhere.
+- Mark what works with one tool only: `(Claude Code only)`.
+- Order by use: what every repo needs first, special cases last.
+- No history, no reasons, no plans: those stay in this file.
+- If a line can go without loss, it goes.
+
 ## Layout
 
 - `app/src/main/java/io/github/therepos/cues/`
