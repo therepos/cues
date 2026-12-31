@@ -547,6 +547,12 @@ adb shell "cmd notification post -S media -t 'The Dream of sample songs' n9 'Bea
 sleep 2
 before=$(count_notifs)
 open "digital,nocity,shellapps,landscape,standby"
+# The lines arrive a moment after the screen: a dump taken too soon held the clock side only, and the
+# check below then read "no other lines" off a screen that showed them (build 56, Android 14).
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  if python3 .github/scripts/ui.py center "Marcus" > /dev/null; then break; fi
+  sleep 1
+done
 shot 16_real_notifications
 result "media_player_left_out: on_phone=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "MediaStyle" || true) listed=$(has 16_real_notifications "Bear McSample") title_listed=$(has 16_real_notifications "The Dream of") others=$(has 16_real_notifications "Marcus")"
 if xy=$(python3 .github/scripts/ui.py center "Out for delivery today"); then
