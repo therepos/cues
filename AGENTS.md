@@ -382,6 +382,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   in three): `strip: shown` and `strip: hidden` in the Cues log say whether a strip opened.
 - Being carried is acted out with tilt readings that keep changing; one reading held still in a position Cues
   shows for is a turn, not a pick-up.
+- Lines reach the charging screen a moment after it opens: before reading a dump for a real notification,
+  wait until one of its lines is on the screen (build 56 published nothing because a dump was taken too soon).
 - `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
   and Torch buttons do.
 
@@ -401,9 +403,11 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.49` (NOW, MAIL and UP NEXT always on the screen together, each scrolling inside itself;
-  "N more" in the headings; other apps in grey; the amber opened line), the first through the three-part
-  walkthrough. Before it, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
+- Latest release: `v1.0.57` (the whole plan of 31 Dec 2026: Up next under the clock with its day bar, NOW and
+  MAIL filling the lists side, fixed places, the timer in its button, Pause, the padlock and the eye in the
+  button row, the reading PIN, the log, the lock screen rule). Before it, `v1.0.49` (NOW, MAIL and UP NEXT
+  always on the screen together, each scrolling inside itself; "N more" in the headings; other apps in grey;
+  the amber opened line), the first through the three-part walkthrough. Before that, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
   choosers; "Last time it did not open"; reopening after the screen goes off at the unlock prompt). The owner
   has yet to try either.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
