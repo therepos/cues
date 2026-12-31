@@ -8,8 +8,14 @@
     <color name="text">#F2F2F2</color>
     <color name="text_2">#B8B8B8</color>
     <color name="text_3">#9A9A9A</color>
+    <color name="text_4">#777777</color>
     <color name="accent">#F2B544</color>
     <color name="dash">#3A3A3A</color>
     <color name="strip">#26262A</color>
     <color name="line">#1F1F1F</color>
+    <!-- The opened line: amber at 40% over the black screen, as solid colours. -->
+    <color name="open_panel">#61481B</color>
+    <color name="open_age">#E3CFA0</color>
+    <color name="open_button">#C9963A</color>
+    <color name="open_button_text">#FFD98A</color>
 </resources>

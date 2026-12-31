@@ -69,34 +69,86 @@ object AttentionApps {
     }
 }
 
-/** How the notifications are split into the sections of the charging screen. */
+/** How the lists side of the charging screen is split into NOW, MAIL and UP NEXT, and how they share its room. */
 object Sections {
-    class Split(val now: List<DockItem>, val mail: List<DockItem>, val other: List<DockItem>)
+    /**
+     * [now] and [mail] list the items that need attention first, then the ones from other apps
+     * (shown in grey). The badges count only the ones that need attention.
+     */
+    class Split(val now: List<DockItem>, val mail: List<DockItem>, val nowBadge: Int, val mailBadge: Int)
 
-    /** Rows shown per section before its "N more" row. */
-    class Caps(val now: Int, val mail: Int, val events: Int)
-
-    /** Keeps the order of [items] (newest first) inside each section. */
-    fun split(items: List<DockItem>): Split = Split(
-        now = items.filter { it.priority && it.kind != DockItem.KIND_MAIL },
-        mail = items.filter { it.priority && it.kind == DockItem.KIND_MAIL },
-        other = items.filter { !it.priority }
-    )
-
-    /** Sideways the three sections share the height of the phone; upright there is more room. */
-    fun caps(landscape: Boolean, roomy: Boolean): Caps = when {
-        landscape -> Caps(3, 2, 2)
-        roomy -> Caps(5, 3, 3)
-        else -> Caps(4, 2, 3)
+    /** Keeps the order of [items] (newest first) inside each group. */
+    fun split(items: List<DockItem>): Split {
+        val now = items.filter { it.kind != DockItem.KIND_MAIL }
+        val mail = items.filter { it.kind == DockItem.KIND_MAIL }
+        return Split(
+            now = now.filter { it.priority } + now.filter { !it.priority },
+            mail = mail.filter { it.priority } + mail.filter { !it.priority },
+            nowBadge = now.count { it.priority },
+            mailBadge = mail.count { it.priority }
+        )
     }
 
-    fun <T> shown(items: List<T>, cap: Int, expanded: Boolean): List<T> =
-        if (expanded) items else items.take(cap.coerceAtLeast(0))
-
-    /** Text of the row under a section, or null when the section needs none. */
-    fun moreLabel(total: Int, cap: Int, expanded: Boolean): String? = when {
-        total <= cap -> null
-        expanded -> "Show less"
-        else -> "${total - cap} more"
+    /**
+     * The height each section's rows get, so that every section stays on the screen.
+     *
+     * [room] is the height left for rows once the headings are taken off, [row] the height of one
+     * row and [counts] the rows in each section; a section with none is hidden and gets 0.
+     * The sections share the room equally; one that needs less than its share gives the rest to
+     * the others, and every shown section gets at least one row, even when that is more than
+     * the room.
+     *
+     * [open] is the section with the opened line (or -1), which is [openExtra] taller than a row.
+     * That section gets room for the opened line whole, as far as the others can spare it while
+     * keeping one row each. With [sideways] it gets all it needs before the others get more than
+     * their one row.
+     */
+    fun share(
+        room: Int,
+        row: Int,
+        counts: List<Int>,
+        open: Int = -1,
+        openExtra: Int = 0,
+        sideways: Boolean = false
+    ): List<Int> {
+        if (row <= 0) return counts.map { 0 }
+        val extra = openExtra.coerceAtLeast(0)
+        val need = IntArray(counts.size) { i ->
+            if (counts[i] <= 0) 0 else counts[i] * row + (if (i == open) extra else 0)
+        }
+        val shown = need.count { it > 0 }
+        val least = IntArray(counts.size) { i -> if (need[i] > 0) row else 0 }
+        if (shown == 0 || room <= shown * row) return least.toList()
+        if (open in counts.indices && need[open] > 0) {
+            val most = room - (shown - 1) * row
+            val wanted = if (sideways) need[open] else row + extra
+            least[open] = wanted.coerceIn(row, most)
+        }
+        // The highest level at which the sections, each kept between its least and its need, still fit.
+        fun total(level: Int): Int {
+            var sum = 0
+            for (i in need.indices) if (need[i] > 0) sum += level.coerceIn(least[i], need[i])
+            return sum
+        }
+        var low = 0
+        var high = room
+        while (low < high) {
+            val mid = (low + high + 1) / 2
+            if (total(mid) <= room) low = mid else high = mid - 1
+        }
+        return need.indices.map { i -> if (need[i] > 0) low.coerceIn(least[i], need[i]) else 0 }
     }
+
+    /**
+     * How many of a section's [count] rows are out of sight in [height] before any scrolling.
+     * A row counts as seen once three quarters of it shows; the opened line counts as one row.
+     */
+    fun hidden(count: Int, row: Int, height: Int, openExtra: Int = 0): Int {
+        if (count <= 0 || row <= 0) return 0
+        val seen = ((height - openExtra.coerceAtLeast(0) + row / 4) / row).coerceIn(1, count)
+        return count - seen
+    }
+
+    /** Text beside a section's heading, empty when every row is in sight. */
+    fun moreLabel(hidden: Int): String = if (hidden > 0) "$hidden more" else ""
 }

@@ -60,10 +60,12 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `OpenRules.kt`: the decision itself as a pure function (`OpenRules.blocked`, unit-tested), and
     `ScreenOffWatch`.
   - `StandbyActivity.kt`: the charging screen. Clock side: clock, pomodoro, and the button row (battery
-    circle plus up to three chosen buttons). Lists side: NOW, MAIL and UP NEXT, one line each. Also the
-    touch lock and the rotate button.
+    circle plus up to three chosen buttons). Lists side: NOW, MAIL and UP NEXT, one line each, sized by
+    `sizeSections()`. Also the touch lock and the rotate button.
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
-    `AttentionApps` (which apps count), `Sections` (the split into NOW, MAIL and others, and the caps).
+    `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
+    `share`: the height each section gets, `hidden`: the "N more" count).
+  - `SectionScrollView.kt`: the scrolling rows of one section; fades at its bottom edge only.
   - `Controls.kt`: `MusicControl` (the playing app's media session, through notification access) and `Torch`.
   - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise.
   - `MainActivity.kt`: setup steps and options; `TestHook` (debug builds only) for the emulator tests.
@@ -73,7 +75,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, formatting.
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
 - `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
-  a notification is `item_line` or, tapped open, `item_line_open`.
+  a notification is `item_line` or, tapped open, `item_line_open`; a calendar event is `item_event`.
+  `panel_attention` is one file for both orientations.
 - `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `merge-parts.py` (joins
   the walkthrough's three parts), `check-results.py` (pass/fail gate). Used only by the workflows.
 - `PRIVACY.md`: the privacy policy, linked from the setup screen.
@@ -164,10 +167,27 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The layout shifts by up to 3 dp every minute against burn-in, so position checks need that tolerance.
 - Every text uses the phone's own font (`sans-serif-medium`): the owner found a separate clock font looked odd
   next to the second clock. Space Grotesk in `store/fonts/` is only for the store banner's title.
-- Lists side: NOW is every attention item that is not mail, MAIL the rest, UP NEXT the calendar; an empty section
-  is hidden. Each section shows up to its cap (`Sections.caps`) and an "N more" row. A tap opens a line in place
-  (whole text, "Open app") and never asks for the unlock; only "Open app" does (`open(item)`). With message text
-  switched off a tap goes straight to `open(item)`, so no text is revealed on a locked phone.
+- Lists side, decided by the owner after UP NEXT was pushed off the bottom of his phone sideways:
+  - NOW, MAIL and UP NEXT are always on the screen together. The lists side as a whole never scrolls: each
+    section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge while there is
+    more below. An empty section is hidden and the others share its room; a short one gives its spare room away;
+    every shown section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it
+    before each draw, as the room is only known after layout).
+  - "N more" sits in each heading, right-aligned and grey: the rows out of sight before any scrolling
+    (`Sections.hidden`). There are no "N more" rows, no "more from other apps" row and nothing to expand.
+  - Other apps are folded in, in grey: NOW lists the attention items that are not mail, then the other apps'
+    notifications that are not mail; MAIL lists attention mail, then other mail. Newest first inside each
+    group. The amber badge counts only the attention items and is hidden at 0. UP NEXT loads up to 10 events.
+  - A tap opens a line in place (whole text, "Open app") and never asks for the unlock; only "Open app" does
+    (`open(item)`). With message text switched off a tap goes straight to `open(item)`, so no text is revealed
+    on a locked phone. The opened line is amber at 40% over black with light text, as solid colours
+    (`open_panel` and the other `open_` colours), 12dp corners.
+  - Sideways the section with the opened line takes the room it needs and the other two shrink to one row
+    each; upright it grows only as far as the opened line needs. Everything returns when the line closes.
+  - The heights of a heading (24dp) and a line (35dp plus a 1dp divider) are fixed in the layouts and repeated
+    in `StandbyActivity` (`HEADING_DP`, `LINE_DP`): change both together.
+  - A mostly sideways drag on a line clears it, a mostly vertical one scrolls its section
+    (`SwipeDismissTouchListener` gives way past the touch slop).
 - An app needs attention when (covered and not unticked) or ticked. Covered: the built-in chat and mail lists in
   `DockListenerService`, or seen sending a notification with category message, email, call or missed call
   (`Prefs.seenApps`, package names only). The old `attention_apps` set is carried over as ticked apps.
@@ -215,6 +235,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   them: count headings in a saved dump with `label`. `ui.py layout` gives positions; compare differences only.
 - A strip closes itself after 6 seconds, sooner than a screenshot and dump take: open with `longstrips` to look
   at one, and `shortstrips` to test the timeout.
+- The sample content has too few lines to make every section scroll: the `busy` token adds more lines and
+  events (`notbusy` takes them away again). Lines scrolled out of a section are not in a screen dump.
 - `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
   and Torch buttons do.
 

@@ -345,6 +345,9 @@ object TestHook {
                 "seenshell" -> Prefs.setSeenApps(activity, Prefs.seenApps(activity) + "com.android.shell")
                 "noseen" -> Prefs.setSeenApps(activity, emptySet())
                 "defaultbuttons" -> Prefs.clearButtons(activity)
+                // Sample content with more lines and events than fit, so the sections scroll.
+                "busy" -> DemoData.busy = true
+                "notbusy" -> DemoData.busy = false
                 "longstrips" -> DockState.stripMs = 60_000L
                 "shortstrips" -> DockState.stripMs = 6000L
                 "onbattery" -> Prefs.setOpenOnBattery(activity, true)

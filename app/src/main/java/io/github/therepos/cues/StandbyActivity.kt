@@ -39,11 +39,13 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.window.OnBackInvokedDispatcher
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -55,7 +57,9 @@ import java.util.concurrent.Executors
 /**
  * The charging screen. Clock side: time (digital or analog, with an optional pomodoro) and a row
  * with the battery circle and the chosen buttons. Lists side: the notifications that need
- * attention (NOW, MAIL) and the next calendar events (UP NEXT), one line each.
+ * attention (NOW, MAIL) and the next calendar events (UP NEXT), one line each. The three
+ * sections are always on the screen together: each has a share of the height and scrolls
+ * inside itself.
  * Lays out side by side in landscape and stacked in portrait.
  */
 class StandbyActivity : Activity() {
@@ -86,17 +90,19 @@ class StandbyActivity : Activity() {
     private lateinit var lists: LinearLayout
     private lateinit var secNow: View
     private lateinit var nowCount: TextView
+    private lateinit var nowMore: TextView
+    private lateinit var nowScroll: ScrollView
     private lateinit var nowRows: LinearLayout
     private lateinit var secMail: View
     private lateinit var mailCount: TextView
+    private lateinit var mailMore: TextView
+    private lateinit var mailScroll: ScrollView
     private lateinit var mailRows: LinearLayout
-    private lateinit var otherRows: LinearLayout
     private lateinit var secNext: View
+    private lateinit var nextMore: TextView
+    private lateinit var nextScroll: ScrollView
     private lateinit var eventsBox: LinearLayout
     private lateinit var emptyView: TextView
-    private lateinit var moreRow: View
-    private lateinit var moreText: TextView
-    private lateinit var moreChevron: ImageView
     private lateinit var touchShield: View
     private lateinit var lockHint: TextView
     private lateinit var lockButton: ImageView
@@ -155,12 +161,40 @@ class StandbyActivity : Activity() {
 
     private var auto = false
     private var demo = false
-    private var nowExpanded = false
-    private var mailExpanded = false
-    private var otherExpanded = false
 
     /** Key of the line that is opened up in place, or null. */
     private var openKey: String? = null
+
+    /** Rows in NOW, MAIL and UP NEXT as last drawn. */
+    private val sectionCounts = intArrayOf(0, 0, 0)
+
+    /** The opened line's view and its section (SEC_NOW or SEC_MAIL), or null and -1. */
+    private var openRow: View? = null
+    private var openSection = -1
+
+    /** A line was just opened: bring it into sight once the sections have their new heights. */
+    private var revealOpen = false
+
+    /** The size of the lists side that the sections were last sized for. */
+    private var sizedWidth = -1
+    private var sizedHeight = -1
+
+    /**
+     * The room for the lists is only known once the screen is laid out, and changes with the
+     * clock style and the timer. Sizes the sections before they are drawn.
+     */
+    private val sizeBeforeDraw = ViewTreeObserver.OnPreDrawListener {
+        var draw = true
+        if (lists.width != sizedWidth || lists.height != sizedHeight) {
+            // Heights changed: lay out again before drawing.
+            if (sizeSections()) draw = false
+        }
+        if (draw && revealOpen && lists.height > 0) {
+            revealOpen = false
+            showOpenRow()
+        }
+        draw
+    }
     private var stripMode = STRIP_NONE
     private var stripPlay: ImageView? = null
     private val buttonViews = LinkedHashMap<String, ImageView>()
@@ -250,6 +284,7 @@ class StandbyActivity : Activity() {
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         bindLayout()
+        window.decorView.viewTreeObserver.addOnPreDrawListener(sizeBeforeDraw)
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
@@ -428,6 +463,7 @@ class StandbyActivity : Activity() {
         DockState.standbyVisible = false
         DockState.removeListener(stateListener)
         handler.removeCallbacksAndMessages(null)
+        window.decorView.viewTreeObserver.let { if (it.isAlive) it.removeOnPreDrawListener(sizeBeforeDraw) }
         music.stop()
         watchTorch(false)
         // Lets the listener service stop the tilt sensor if it was only running for this screen.
@@ -514,17 +550,25 @@ class StandbyActivity : Activity() {
         lists = findViewById(R.id.lists)
         secNow = findViewById(R.id.sec_now)
         nowCount = findViewById(R.id.now_count)
+        nowMore = findViewById(R.id.now_more)
+        nowScroll = findViewById(R.id.now_scroll)
         nowRows = findViewById(R.id.now_rows)
         secMail = findViewById(R.id.sec_mail)
         mailCount = findViewById(R.id.mail_count)
+        mailMore = findViewById(R.id.mail_more)
+        mailScroll = findViewById(R.id.mail_scroll)
         mailRows = findViewById(R.id.mail_rows)
-        otherRows = findViewById(R.id.other_rows)
         secNext = findViewById(R.id.sec_next)
+        nextMore = findViewById(R.id.next_more)
+        nextScroll = findViewById(R.id.next_scroll)
         eventsBox = findViewById(R.id.events)
         emptyView = findViewById(R.id.empty)
-        moreRow = findViewById(R.id.more_row)
-        moreText = findViewById(R.id.more_text)
-        moreChevron = findViewById(R.id.more_chevron)
+        // New views: nothing is sized or opened in them yet.
+        sizedWidth = -1
+        sizedHeight = -1
+        openRow = null
+        openSection = -1
+        revealOpen = openKey != null
         // A new layout has new views: the buttons are built again and any strip is gone.
         builtButtons = null
         buttonViews.clear()
@@ -550,11 +594,6 @@ class StandbyActivity : Activity() {
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
-        }
-
-        moreRow.setOnClickListener {
-            otherExpanded = !otherExpanded
-            renderLists()
         }
 
         attachPomodoroGestures(pomoRing)
@@ -758,11 +797,19 @@ class StandbyActivity : Activity() {
     private fun loadEvents() {
         if (demo) {
             val now = System.currentTimeMillis()
-            events = listOf(
+            val sample = arrayListOf(
                 Event(now + 94 * 60_000L, "Dinner with family"),
                 Event(now + 244 * 60_000L, "Badminton with Marcus"),
                 Event(now + 17 * 3_600_000L, "Team stand-up")
             )
+            if (DemoData.busy) {
+                sample.add(Event(now + 19 * 3_600_000L, "Call with the accountant"))
+                sample.add(Event(now + 22 * 3_600_000L, "Dentist"))
+                sample.add(Event(now + 26 * 3_600_000L, "Lunch with Wei Ling"))
+                sample.add(Event(now + 41 * 3_600_000L, "Car servicing"))
+                sample.add(Event(now + 46 * 3_600_000L, "Parents visiting"))
+            }
+            events = sample
             renderEvents()
             return
         }
@@ -803,15 +850,16 @@ class StandbyActivity : Activity() {
 
     private fun renderEvents() {
         eventsBox.removeAllViews()
+        sectionCounts[SEC_NEXT] = events.size
         if (events.isEmpty()) {
             secNext.visibility = View.GONE
+            sizeSections()
             return
         }
         secNext.visibility = View.VISIBLE
         val inflater = LayoutInflater.from(this)
         val now = System.currentTimeMillis()
-        val shown = events.take(Sections.caps(landscape, roomy()).events)
-        for ((index, event) in shown.withIndex()) {
+        for ((index, event) in events.withIndex()) {
             val row = inflater.inflate(R.layout.item_event, eventsBox, false)
             val time = row.findViewById<TextView>(R.id.event_time)
             val title = row.findViewById<TextView>(R.id.event_title)
@@ -831,9 +879,10 @@ class StandbyActivity : Activity() {
                 time.setTextColor(getColor(R.color.accent))
                 title.setTextColor(getColor(R.color.text))
             }
-            if (index == shown.size - 1) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+            if (index == events.size - 1) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
             eventsBox.addView(row)
         }
+        sizeSections()
     }
 
     /** Nudges the layout a few pixels each minute so a static image does not rest on the same OLED pixels. */
@@ -1272,40 +1321,17 @@ class StandbyActivity : Activity() {
 
     private fun currentItems(): List<DockItem> = if (demo) DemoData.items() else DockState.items
 
-    /** Upright under the plain digital clock there is room for more lines. */
-    private fun roomy(): Boolean = !landscape && !Prefs.analogClock(this) && !Prefs.pomodoroShown(this)
-
     private fun renderLists() {
         val all = currentItems()
         val split = Sections.split(all)
         val showPreviews = Prefs.showPreviews(this)
         val now = System.currentTimeMillis()
-        val caps = Sections.caps(landscape, roomy())
         if (openKey != null && all.none { it.key == openKey }) openKey = null
+        openRow = null
+        openSection = -1
 
-        fillSection(secNow, nowCount, nowRows, split.now, caps.now, nowExpanded, showPreviews, now) {
-            nowExpanded = !nowExpanded
-        }
-        fillSection(secMail, mailCount, mailRows, split.mail, caps.mail, mailExpanded, showPreviews, now) {
-            mailExpanded = !mailExpanded
-        }
-
-        otherRows.removeAllViews()
-        if (split.other.isEmpty()) {
-            moreRow.visibility = View.GONE
-        } else {
-            moreRow.visibility = View.VISIBLE
-            if (otherExpanded) {
-                moreText.text = "Show less"
-                moreChevron.rotation = 180f
-                for ((index, item) in split.other.withIndex()) {
-                    otherRows.addView(lineFor(item, otherRows, showPreviews, now, index == split.other.size - 1))
-                }
-            } else {
-                moreText.text = "${split.other.size} more from other apps"
-                moreChevron.rotation = 0f
-            }
-        }
+        fillSection(SEC_NOW, secNow, nowCount, nowRows, split.now, split.nowBadge, showPreviews, now)
+        fillSection(SEC_MAIL, secMail, mailCount, mailRows, split.mail, split.mailBadge, showPreviews, now)
 
         if (split.now.isEmpty() && split.mail.isEmpty()) {
             emptyView.text = if (demo || DockState.listenerConnected) {
@@ -1317,40 +1343,109 @@ class StandbyActivity : Activity() {
         } else {
             emptyView.visibility = View.GONE
         }
+        sizeSections()
     }
 
+    /** Every row of a section; the section's scrolling area decides how many are in sight. */
     private fun fillSection(
+        index: Int,
         section: View,
         badge: TextView,
         rows: LinearLayout,
         items: List<DockItem>,
-        cap: Int,
-        expanded: Boolean,
+        attention: Int,
         showPreviews: Boolean,
-        now: Long,
-        toggle: () -> Unit
+        now: Long
     ) {
         rows.removeAllViews()
+        sectionCounts[index] = items.size
         if (items.isEmpty()) {
             section.visibility = View.GONE
             return
         }
         section.visibility = View.VISIBLE
-        badge.text = items.size.toString()
-        val shown = Sections.shown(items, cap, expanded)
-        val more = Sections.moreLabel(items.size, cap, expanded)
-        for ((index, item) in shown.withIndex()) {
-            rows.addView(lineFor(item, rows, showPreviews, now, more == null && index == shown.size - 1))
-        }
-        if (more != null) {
-            val row = LayoutInflater.from(this).inflate(R.layout.item_more, rows, false) as TextView
-            row.text = more
-            row.setOnClickListener {
-                toggle()
-                renderLists()
+        // The badge counts what needs attention, not the grey lines from other apps.
+        badge.text = attention.toString()
+        badge.visibility = if (attention > 0) View.VISIBLE else View.GONE
+        for ((position, item) in items.withIndex()) {
+            val row = lineFor(item, rows, showPreviews, now, position == items.size - 1)
+            if (showPreviews && item.key == openKey) {
+                openRow = row
+                openSection = index
             }
             rows.addView(row)
         }
+    }
+
+    /**
+     * Gives NOW, MAIL and UP NEXT their share of the lists side (Sections.share) and writes
+     * "N more" beside each heading. True when a height changed. Does nothing before the first layout.
+     */
+    private fun sizeSections(): Boolean {
+        val width = lists.width - lists.paddingLeft - lists.paddingRight
+        val height = lists.height - lists.paddingTop - lists.paddingBottom
+        if (width <= 0 || height <= 0) return false
+        sizedWidth = lists.width
+        sizedHeight = lists.height
+
+        val sections = arrayOf(secNow, secMail, secNext)
+        val scrolls = arrayOf(nowScroll, mailScroll, nextScroll)
+        val mores = arrayOf(nowMore, mailMore, nextMore)
+        val row = rowHeight()
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
+        val anyHeight = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+
+        // What is left for rows once the headings, the gaps between sections and the note are taken off.
+        var room = height
+        for (i in sections.indices) {
+            if (sectionCounts[i] <= 0) continue
+            val params = sections[i].layoutParams as ViewGroup.MarginLayoutParams
+            room -= dp(HEADING_DP) + params.topMargin + params.bottomMargin
+        }
+        if (emptyView.visibility == View.VISIBLE) {
+            emptyView.measure(widthSpec, anyHeight)
+            room -= emptyView.measuredHeight
+        }
+
+        // How much taller than a plain row the opened line is.
+        var openExtra = 0
+        val opened = openRow
+        if (opened != null && openSection >= 0) {
+            opened.measure(widthSpec, anyHeight)
+            val params = opened.layoutParams as ViewGroup.MarginLayoutParams
+            openExtra = (opened.measuredHeight + params.topMargin + params.bottomMargin - row).coerceAtLeast(0)
+        }
+
+        val heights = Sections.share(room, row, sectionCounts.toList(), openSection, openExtra, landscape)
+        var changed = false
+        for (i in sections.indices) {
+            val params = scrolls[i].layoutParams
+            if (params.height != heights[i]) {
+                params.height = heights[i]
+                scrolls[i].layoutParams = params
+                changed = true
+            }
+            val extra = if (i == openSection) openExtra else 0
+            mores[i].text = Sections.moreLabel(Sections.hidden(sectionCounts[i], row, heights[i], extra))
+            // No fade over a section that is down to its one row.
+            scrolls[i].isVerticalFadingEdgeEnabled = heights[i] >= row * 3 / 2
+        }
+        return changed
+    }
+
+    /** One line with its divider, in pixels, rounded as the layouts round it. */
+    private fun rowHeight(): Int = dp(LINE_DP) + dp(1f)
+
+    /** Scrolls the section with the opened line so that the line is in sight, from its top. */
+    private fun showOpenRow() {
+        val row = openRow ?: return
+        val scroll = when (openSection) {
+            SEC_NOW -> nowScroll
+            SEC_MAIL -> mailScroll
+            else -> return
+        }
+        val top = (row.top - dp(3f)).coerceAtLeast(0)
+        if (top < scroll.scrollY || row.bottom > scroll.scrollY + scroll.height) scroll.scrollTo(0, top)
     }
 
     /** One notification as a line, or opened up in place with its whole text. */
@@ -1385,6 +1480,14 @@ class StandbyActivity : Activity() {
                 preview.visibility = View.GONE
             }
             if (last) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+            if (!item.priority) {
+                // From an app that does not need attention: the same line, in grey.
+                sender.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                sender.setTextColor(getColor(R.color.text_3))
+                preview.setTextColor(getColor(R.color.text_4))
+                val badge = row.findViewById<View>(R.id.icon).parent as View
+                badge.alpha = 0.6f
+            }
         }
         row.contentDescription = "${item.title}, ${item.appLabel}"
         row.setOnTouchListener(
@@ -1395,6 +1498,7 @@ class StandbyActivity : Activity() {
                     if (showPreviews) {
                         // Opens the line up where it is; a second tap closes it again.
                         openKey = if (opened) null else item.key
+                        revealOpen = openKey != null
                         renderLists()
                     } else {
                         // With message text hidden nothing is revealed here: go to the app.
@@ -1465,7 +1569,16 @@ class StandbyActivity : Activity() {
         const val EXTRA_AUTO = "auto"
         const val EXTRA_DEMO = "demo"
         const val EXTRA_ORIENT = "orient"
-        private const val MAX_EVENTS = 3
+
+        /** Enough calendar events for scrolling UP NEXT to be of use. */
+        private const val MAX_EVENTS = 10
+
+        /** Heights the layouts give a section heading and one line (item_line, item_event), in dp. */
+        private const val HEADING_DP = 24f
+        private const val LINE_DP = 35f
+        private const val SEC_NOW = 0
+        private const val SEC_MAIL = 1
+        private const val SEC_NEXT = 2
         private const val AUTO_LOCK_MS = 10_000L
         private const val STRIP_NONE = 0
         private const val STRIP_MUSIC = 1

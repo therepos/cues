@@ -41,7 +41,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:textColor="@color/text"
+            android:textColor="#FFFFFF"
             android:textSize="14dp" />
 
         <TextView
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:maxLines="1"
-            android:textColor="@color/text_3"
+            android:textColor="@color/open_age"
             android:textSize="11.5dp" />
     </LinearLayout>
 
@@ -63,7 +63,7 @@
         android:ellipsize="end"
         android:lineSpacingExtra="2dp"
         android:maxLines="12"
-        android:textColor="@color/text"
+        android:textColor="#FFFFFF"
         android:textSize="14dp" />
 
     <TextView
@@ -80,6 +80,6 @@
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:text="Open app"
-        android:textColor="@color/accent"
+        android:textColor="@color/open_button_text"
         android:textSize="13dp" />
 </LinearLayout>

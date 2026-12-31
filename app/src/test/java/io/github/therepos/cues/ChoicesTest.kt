@@ -93,42 +93,107 @@ class ChoicesTest {
     }
 
     @Test
-    fun notificationsSplitIntoNowMailAndOthers() {
+    fun otherAppsFollowTheAttentionItemsInNowAndMail() {
         val items = listOf(
-            item("chat", true, DockItem.KIND_CHAT, 1),
-            item("mail1", true, DockItem.KIND_MAIL, 2),
-            item("ticked", true, DockItem.KIND_OTHER, 3),
-            item("mail2", true, DockItem.KIND_MAIL, 4),
-            item("news", false, DockItem.KIND_OTHER, 5),
-            item("promo", false, DockItem.KIND_MAIL, 6)
+            item("news", false, DockItem.KIND_OTHER, 1),
+            item("chat", true, DockItem.KIND_CHAT, 2),
+            item("promo", false, DockItem.KIND_MAIL, 3),
+            item("mail1", true, DockItem.KIND_MAIL, 4),
+            item("ticked", true, DockItem.KIND_OTHER, 5),
+            item("mail2", true, DockItem.KIND_MAIL, 6),
+            item("parcel", false, DockItem.KIND_OTHER, 7),
+            item("quietchat", false, DockItem.KIND_CHAT, 8)
         )
         val split = Sections.split(items)
-        // Chat, calls and other ticked apps are "now"; the order (newest first) is kept.
-        assertEquals(listOf("chat", "ticked"), split.now.map { it.key })
-        assertEquals(listOf("mail1", "mail2"), split.mail.map { it.key })
-        // Mail from an app that does not count stays with the others.
-        assertEquals(listOf("news", "promo"), split.other.map { it.key })
+        // Attention first, then the other apps; newest first inside each group.
+        assertEquals(listOf("chat", "ticked", "news", "parcel", "quietchat"), split.now.map { it.key })
+        assertEquals(listOf("mail1", "mail2", "promo"), split.mail.map { it.key })
+        // The badges count only what needs attention.
+        assertEquals(2, split.nowBadge)
+        assertEquals(2, split.mailBadge)
     }
 
     @Test
-    fun sectionsShowUpToTheirCapUntilExpanded() {
-        val five = listOf(1, 2, 3, 4, 5)
-        assertEquals(listOf(1, 2, 3), Sections.shown(five, 3, false))
-        assertEquals(five, Sections.shown(five, 3, true))
-        assertEquals(listOf(1, 2), Sections.shown(listOf(1, 2), 3, false))
-        assertEquals("2 more", Sections.moreLabel(5, 3, false))
-        assertEquals("Show less", Sections.moreLabel(5, 3, true))
-        assertNull(Sections.moreLabel(3, 3, false))
-        assertNull(Sections.moreLabel(3, 3, true))
+    fun sectionsWithOnlyOtherAppsHaveNoBadgeCount() {
+        val split = Sections.split(listOf(item("news", false, DockItem.KIND_OTHER, 1)))
+        assertEquals(listOf("news"), split.now.map { it.key })
+        assertEquals(0, split.nowBadge)
+        assertTrue(split.mail.isEmpty())
+        assertEquals(0, split.mailBadge)
     }
 
     @Test
-    fun sidewaysTheSectionsAreShorterThanUpright() {
-        val sideways = Sections.caps(landscape = true, roomy = false)
-        assertEquals(listOf(3, 2, 2), listOf(sideways.now, sideways.mail, sideways.events))
-        val upright = Sections.caps(landscape = false, roomy = false)
-        val roomy = Sections.caps(landscape = false, roomy = true)
-        assertTrue(upright.now > sideways.now)
-        assertTrue(roomy.now > upright.now && roomy.mail > upright.mail)
+    fun fullSectionsShareTheRoomEqually() {
+        assertEquals(listOf(100, 100, 100), Sections.share(300, 36, listOf(10, 10, 10)))
+        // Never more than the room.
+        assertTrue(Sections.share(301, 36, listOf(10, 10, 10)).sum() <= 301)
+    }
+
+    @Test
+    fun sectionsThatFitTakeOnlyWhatTheyNeed() {
+        assertEquals(listOf(72, 36, 108), Sections.share(600, 36, listOf(2, 1, 3)))
+    }
+
+    @Test
+    fun aShortSectionGivesItsSpareRoomToTheOthers() {
+        assertEquals(listOf(36, 132, 132), Sections.share(300, 36, listOf(1, 10, 10)))
+        assertEquals(listOf(156, 72, 72), Sections.share(300, 36, listOf(10, 2, 2)))
+    }
+
+    @Test
+    fun anEmptySectionIsHiddenAndTheOthersShareItsRoom() {
+        assertEquals(listOf(0, 150, 150), Sections.share(300, 36, listOf(0, 10, 10)))
+        assertEquals(listOf(300, 0, 0), Sections.share(300, 36, listOf(10, 0, 0)))
+        assertEquals(listOf(0, 0, 0), Sections.share(300, 36, listOf(0, 0, 0)))
+    }
+
+    @Test
+    fun everyShownSectionKeepsOneRowEvenWithoutRoom() {
+        assertEquals(listOf(36, 36, 36), Sections.share(80, 36, listOf(10, 10, 10)))
+        assertEquals(listOf(36, 0, 36), Sections.share(0, 36, listOf(4, 0, 1)))
+    }
+
+    @Test
+    fun sidewaysTheOpenedLineTakesTheRoomAndTheOthersKeepOneRow() {
+        // The section needs 5 rows and 80 more for the opened line: more than is left.
+        assertEquals(listOf(228, 36, 36), Sections.share(300, 36, listOf(5, 10, 10), open = 0, openExtra = 80, sideways = true))
+        assertEquals(listOf(36, 36, 228), Sections.share(300, 36, listOf(10, 10, 5), open = 2, openExtra = 80, sideways = true))
+        // A short section with the opened line takes what it needs; the others share the rest.
+        assertEquals(listOf(116, 92, 92), Sections.share(300, 36, listOf(1, 10, 10), open = 0, openExtra = 80, sideways = true))
+        // An opened line taller than the room: the others still keep their row.
+        assertEquals(listOf(36, 228, 36), Sections.share(300, 36, listOf(10, 1, 10), open = 1, openExtra = 400, sideways = true))
+    }
+
+    @Test
+    fun uprightTheOpenedLineGrowsItsSectionOnlyAsFarAsNeeded() {
+        // Enough room already: nothing changes.
+        assertEquals(listOf(200, 200, 200), Sections.share(600, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
+        // Tight: the section grows to the opened line, the others share what is left.
+        assertEquals(listOf(82, 136, 82), Sections.share(300, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
+        // Very tight: the others are never below one row.
+        assertEquals(listOf(36, 78, 36), Sections.share(150, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
+    }
+
+    @Test
+    fun anOpenedLineInAHiddenSectionChangesNothing() {
+        assertEquals(listOf(0, 150, 150), Sections.share(300, 36, listOf(0, 10, 10), open = 0, openExtra = 100, sideways = true))
+        assertEquals(listOf(100, 100, 100), Sections.share(300, 36, listOf(10, 10, 10), open = 7, openExtra = 100))
+    }
+
+    @Test
+    fun theHeadingCountsTheRowsOutOfSight() {
+        assertEquals(0, Sections.hidden(3, 36, 108))
+        assertEquals(8, Sections.hidden(10, 36, 72))
+        // A row that mostly shows counts as seen, a sliver does not.
+        assertEquals(7, Sections.hidden(10, 36, 100))
+        assertEquals(8, Sections.hidden(10, 36, 90))
+        // At least one row is always seen.
+        assertEquals(9, Sections.hidden(10, 36, 10))
+        assertEquals(0, Sections.hidden(0, 36, 0))
+        // The opened line counts as one row, however tall.
+        assertEquals(8, Sections.hidden(10, 36, 152, openExtra = 80))
+        assertEquals(9, Sections.hidden(10, 36, 60, openExtra = 80))
+        assertEquals("8 more", Sections.moreLabel(8))
+        assertEquals("", Sections.moreLabel(0))
     }
 }
