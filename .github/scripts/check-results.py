@@ -181,10 +181,12 @@ def main():
           "the timer block and its three lengths should be gone from the charging screen")
     check("timer_hold_shows_strip", want(time=1, round=1, skip=1, reset=1, close=1, battery=0),
           "holding the Timer button should turn the row into a strip with the time left, the round, Skip and Reset")
-    check("timer_skip_goes_to_the_break", lambda d: want(time=1, round=1)(d)
-          and "button=Timer, break, 5 minutes left" in d,
-          "Skip should go on to the break, which the button then shows")
-    check("timer_reset_returns_to_idle", lambda d: d.startswith("Timer, not running") and want(battery=1)(d),
+    check("timer_skip_goes_to_the_break", want(time=1, round=1),
+          "Skip should go on to the break, with its time in the strip")
+    check("timer_button_shows_the_break", lambda d: d.startswith("Timer, break, 5 minutes left"),
+          "on a break the button should say so, with the minutes left")
+    check("timer_reset_returns_to_idle", lambda d: d.startswith("Timer, not running")
+          and want(battery=1, strip_shown=1)(d),
           "Reset should stop the session and put the button back as it was")
     check("timer_stage_ends", lambda d: chain(d, "Timer, work, 1 minute left", "Timer, break, 5 minutes left"),
           "when the work time is up the button should go on to the break")
@@ -209,9 +211,10 @@ def main():
     # Options: the buttons chooser, the apps chooser and the reason it last stayed shut.
     check("buttons_fourth_is_refused", lambda d: "music=true" in d and "torch=false" in d,
           "a fourth button should be refused")
-    check("buttons_swap_one", lambda d: "timer=false" in d and "torch=true" in d and "dnd_offered=yes" in d,
-          "after unticking one button another can be ticked, and Do not disturb is still offered")
-    check("pause_is_offered", lambda d: "pause_offered=yes" in d, "the buttons chooser should offer Pause")
+    check("buttons_swap_one", lambda d: "timer=false" in d and "torch=true" in d and "dnd_offered=yes" in d
+          and "pause_offered=yes" in d,
+          "after unticking one button another can be ticked, and Do not disturb and Pause are offered")
+
     check("buttons_summary", lambda d: d == "Music, Sound mode, Torch",
           "the options screen should name the chosen buttons")
     check("apps_covered_app_ticked", lambda d: d == "shell=true",
@@ -336,7 +339,8 @@ def main():
         check(name, lambda d: 0 <= nums(d).get("most_moved", 999) <= 2 * TOL and nums(d).get("row_top", 0) > 0,
               "the button row and Up next should sit at the same place in every clock style, timer running or not")
     for name in ("event_under_way_first_sideways", "event_under_way_first_upright"):
-        check(name, lambda d: want(left=1)(d) and 0 < nums(d).get("under_way_top", 0) < nums(d).get("coming_top", 0),
+        check(name, lambda d: nums(d).get("left", 0) >= 1
+              and 0 < nums(d).get("under_way_top", 0) < nums(d).get("coming_top", 0),
               "the event under way should come first in Up next, with the time it has left")
 
     # The lists side: NOW and MAIL fill it from top to bottom, each scrolling inside itself.
@@ -380,7 +384,7 @@ def main():
                                                    mail_line=1)(d)
           and 0 <= nums(d).get("mail_moved", 99) <= TOL,
           "a drag inside NOW should scroll NOW alone and leave MAIL where it is")
-    check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0, now_line=1),
+    check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0, mail_line=1),
           "a drag inside UP NEXT should bring a later event into sight and leave the lists alone")
     check("vertical_drag_does_not_clear", want(jia_hui=1, marcus=1, open_app=0, now_count=5),
           "dragging a section up and down should neither clear nor open a line")

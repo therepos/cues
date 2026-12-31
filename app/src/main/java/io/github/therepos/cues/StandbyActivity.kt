@@ -191,6 +191,7 @@ class StandbyActivity : Activity() {
     private var revealOpen = false
 
     /** The size of the lists side that the sections were last sized for. */
+    private var sizedBlock = -1
     private var sizedWidth = -1
     private var sizedHeight = -1
 
@@ -200,6 +201,13 @@ class StandbyActivity : Activity() {
      */
     private val sizeBeforeDraw = ViewTreeObserver.OnPreDrawListener {
         var draw = true
+        if (clockBlock.height != sizedBlock) {
+            // The block for the clock has its height: the digits are sized to it.
+            sizedBlock = clockBlock.height
+            clockDigits = 0
+            sizeClock()
+            draw = false
+        }
         if (lists.width != sizedWidth || lists.height != sizedHeight) {
             // Heights changed: lay out again before drawing.
             if (sizeSections()) draw = false
@@ -663,6 +671,7 @@ class StandbyActivity : Activity() {
         eventsBox = findViewById(R.id.events)
         emptyView = findViewById(R.id.empty)
         // New views: nothing is sized or opened in them yet.
+        sizedBlock = -1
         sizedWidth = -1
         sizedHeight = -1
         openRow = null
@@ -730,21 +739,24 @@ class StandbyActivity : Activity() {
      * timer, so the button row and Up next under it never move.
      */
     private fun clockBlockDp(): Float {
+        // Once laid out, the block says how tall it is.
+        if (clockBlock.height > 0) return clockBlock.height / resources.displayMetrics.density
         val heightDp = usableSizeDp().second
         return if (landscape) {
-            // The whole height, less the padding of the screen, the button row and Up next.
+            // About the whole height, less the padding of the screen, the button row and Up next.
             (heightDp - 48f - BUTTON_AREA_DP - upNextDp()).coerceAtLeast(90f)
         } else {
-            (heightDp * 0.27f).coerceIn(150f, 260f)
+            uprightBlockDp()
         }
     }
+
+    /** Upright the clock block has a set share of the height. */
+    private fun uprightBlockDp(): Float = (usableSizeDp().second * 0.27f).coerceIn(150f, 260f)
 
     /** Shows the pieces that match the chosen clock style and gives each block its height. */
     private fun applyOptions() {
         val analog = Prefs.analogClock(this)
         val zone = Prefs.secondZone(this)
-        val blockDp = clockBlockDp()
-
         dateRow.visibility = if (analog) View.GONE else View.VISIBLE
         clockView.visibility = if (analog) View.GONE else View.VISIBLE
         dialRow.visibility = if (analog) View.VISIBLE else View.GONE
@@ -752,16 +764,21 @@ class StandbyActivity : Activity() {
         localCity.visibility = if (analog) View.VISIBLE else View.GONE
         analogClock.secondZoneId = zone
 
-        val blockParams = clockBlock.layoutParams
-        if (blockParams.height != dp(blockDp)) {
-            blockParams.height = dp(blockDp)
+        // Sideways the block takes what the button row and Up next, at the bottom, leave of the
+        // height; upright it has a set height. Either way it does not depend on the clock style.
+        val blockParams = clockBlock.layoutParams as LinearLayout.LayoutParams
+        val blockHeight = if (landscape) 0 else dp(uprightBlockDp())
+        val blockWeight = if (landscape) 1f else 0f
+        if (blockParams.height != blockHeight || blockParams.weight != blockWeight) {
+            blockParams.height = blockHeight
+            blockParams.weight = blockWeight
             clockBlock.layoutParams = blockParams
         }
         // The dial takes the block, less its caption.
-        val dialParams = dialRow.layoutParams
-        val dialHeight = dp((blockDp - DIAL_CAPTION_DP).coerceAtLeast(60f))
-        if (dialParams.height != dialHeight) {
-            dialParams.height = dialHeight
+        val dialParams = dialRow.layoutParams as LinearLayout.LayoutParams
+        if (dialParams.height != 0 || dialParams.weight != 1f) {
+            dialParams.height = 0
+            dialParams.weight = 1f
             dialRow.layoutParams = dialParams
         }
         secNext.visibility = if (planShown) View.VISIBLE else View.GONE
@@ -1098,10 +1115,7 @@ class StandbyActivity : Activity() {
             mode, PomodoroEngine.fraction(state, cfg, now), PomodoroEngine.minutesLeft(state, now),
             state.mode != PomodoroEngine.FOCUS
         )
-        stripTime?.let {
-            it.text = TimeUtil.mmss(PomodoroEngine.remaining(state, now))
-            it.contentDescription = "Time left ${it.text}"
-        }
+        stripTime?.text = TimeUtil.mmss(PomodoroEngine.remaining(state, now))
         stripRound?.text = "Round ${PomodoroEngine.round(state, cfg)} of ${cfg.rounds.coerceAtLeast(1)}"
 
         // The button pulses once when a stage has just ended.
@@ -1396,6 +1410,7 @@ class StandbyActivity : Activity() {
     }
 
     private fun hideStrip() {
+        if (stripMode != STRIP_NONE) DockLog.say("strip: hidden")
         handler.removeCallbacks(stripTimeout)
         stripMode = STRIP_NONE
         stripPlay = null
@@ -1444,6 +1459,7 @@ class StandbyActivity : Activity() {
             if (buttonArea.width in 1 until strip.measuredWidth) label.visibility = View.GONE
         }
         stripMode = mode
+        DockLog.say("strip: shown, $mode")
         buttonRow.visibility = View.INVISIBLE
         strip.visibility = View.VISIBLE
         armStrip()
@@ -2106,7 +2122,6 @@ class StandbyActivity : Activity() {
 
         /** The date row over the digital clock, and the city under the dial. */
         private const val DATE_ROW_DP = 28f
-        private const val DIAL_CAPTION_DP = 24f
 
         /** Calendar entries read for the day bar and Up next together. */
         private const val MAX_INSTANCES = 200

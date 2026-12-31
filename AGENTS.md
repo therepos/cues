@@ -59,15 +59,17 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `DockListenerService.kt`: notification listener; gathers the facts and opens the screen (`evaluate()`).
   - `OpenRules.kt`: the decision itself as a pure function (`OpenRules.blocked`, unit-tested), and
     `ScreenOffWatch`.
-  - `StandbyActivity.kt`: the charging screen. Clock side: clock, pomodoro, and the button row (battery
-    circle, up to three chosen buttons, the eye when something is hidden, the padlock). Lists side: UP NEXT,
-    NOW and MAIL, one line each, sized by `sizeSections()`. Also the touch lock, the hint above the button row,
-    the keypad for the reading PIN and the rotate button.
+  - `StandbyActivity.kt`: the charging screen. Clock side, top to bottom: the clock block, the button row
+    (battery circle, up to three chosen buttons, the eye when something is hidden, the padlock) and Up next
+    (the day bar and the events). Lists side: NOW and MAIL, one line each, sized by `sizeSections()`. Also the
+    touch lock, the hint above the button row, the strips, the keypad for the reading PIN and the rotate button.
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
     `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
     `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
     handed back, `hidden`: the "N more" count), `MediaNotice` (which notifications are a player's) and
     `LockScreen.decide` (what a locked phone may show: in full, hidden, or left out).
+  - `DayPlan.kt`: pure and unit-tested. `DayPlan` (the rows of Up next, and what the day bar covers and
+    marks) and `PauseRules` (how long a pause lasts and how it is said). `DayBarView.kt` draws the bar.
   - `LogBook.kt`: the log, pure and unit-tested (`LogBook`: adding, the limit of 60, no repeats, day
     headings, the text for Copy), and `CueLog`, which keeps it in the app's own storage. `LogActivity.kt`
     shows it.
@@ -75,14 +77,17 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     `PinTries` (the wait after wrong tries).
   - `SectionScrollView.kt`: the scrolling rows of one section; fades at its bottom edge only.
   - `Controls.kt`: `MusicControl` (the playing app's media session, through notification access) and `Torch`.
-  - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise.
+  - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise. `TimerRingView.kt`:
+    the Timer button, an outline at rest and a draining ring with the minutes left while a session runs.
   - `MainActivity.kt`: setup steps and options; `TestHook` (debug builds only) for the emulator tests.
   - `ButtonsActivity.kt`, `AppPickerActivity.kt`: the choosers for the buttons and for the apps that need attention.
   - `DockState.kt`: shared state, `DockLog` (logcat tag `Cues`), `Prefs`.
-  - `PomodoroEngine.kt` (pure state machine, unit-tested), `Pomodoro.kt` (storage, alarm, alert).
+  - `PomodoroEngine.kt` (the timer's cycle of work and breaks, a pure state machine, unit-tested),
+    `Pomodoro.kt` (storage, alarm, alert).
   - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, `PickUpWatch` (picked up, or only turned), formatting.
-  - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
-- `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
+  - `AnalogClockView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
+- `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` (the clock side)
+  and `panel_attention` (the lists side);
   a notification is `item_line` or, tapped open, `item_line_open`; a calendar event is `item_event`.
   `panel_attention` is one file for both orientations.
 - `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `merge-parts.py` (joins
@@ -182,25 +187,40 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The layout shifts by up to 3 dp every minute against burn-in, so position checks need that tolerance.
 - Every text uses the phone's own font (`sans-serif-medium`): the owner found a separate clock font looked odd
   next to the second clock. Space Grotesk in `store/fonts/` is only for the store banner's title.
-- Lists side, decided by the owner after UP NEXT was pushed off the bottom of his phone sideways:
-  - The order is UP NEXT, NOW, MAIL, in both orientations (the owner, 31 Dec 2026): the everyday use is keeping
-    an eye on what is next in the calendar while working, without opening the calendar; notifications come
-    second, as some need a decision; mail can wait. The order lives in `panel_attention.xml` and in the `SEC_`
-    numbers of `StandbyActivity`; `Sections` works on the sections in the order it is given them.
-  - UP NEXT, NOW and MAIL are always on the screen together. The lists side as a whole never scrolls: each
-    section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that edge
-    cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on a
-    sliver of a row (under half of it), which showed the edge of an icon and no text (`Sections.tidy`). An
-    empty section is hidden and the others share its room; a short one gives its spare room away;
-    every shown section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it
-    before each draw, as the room is only known after layout). Room for whole rows that tidying leaves over
-    goes back to the sections that still have rows out of sight, in screen order: UP NEXT, NOW, MAIL
-    (`Sections.fill`); on the owner's phone sideways a row's worth sat unused at the bottom.
+- The whole plan of the screen, decided by the owner on 31 Dec 2026 (mock 24):
+  - Clock side, top to bottom: the clock block, the button row, Up next. Lists side: NOW, then MAIL.
+    Up next is back under the clock because the everyday use is watching the day while working, without
+    opening the calendar, and there was no room for a bar for the current event on the lists side.
+  - Positions are fixed so that nothing jumps between clock styles: the clock block and Up next get their
+    heights in code (`clockBlockDp`, `upNextDp`, repeated from `panel_time.xml` as `UP_NEXT_DP` and
+    `BUTTON_AREA_DP`), whatever the clock style and whether the timer runs. Only the clock itself (the digits,
+    or the dial) is sized to fit its block. The digital clock is centred in its block; the date row (date
+    left, second city right) stays above the digits; the dial keeps its windows and its city caption.
+    Emulator checks `fixed_positions_sideways` and `fixed_positions_upright`.
+  - Up next: the heading with "N more", a thin day bar, then the events, scrolling inside themselves: 2 rows
+    sideways, 2 or 3 upright. The event under way comes first, bold, with "24 min left" in soft amber and no
+    time of its own; then today's all-day events ("All day"); then the coming ones, the first of them with its
+    time in amber. Up to 10. Without calendar access Up next is left out and the clock block takes its room;
+    with no events it keeps its place and says "Nothing in the next 7 days".
+  - The day bar (`DayBarView`, 8dp, rounded) is an overview only and deliberately not tappable: amber from the
+    left for the part of the day used, marks for today's timed events (past ones dark on the amber, later ones
+    grey, the one under way split at now), a white line a little taller than the bar at the exact time. It
+    covers from the earlier of 07:00 and the first event (down to the hour) to the later of 23:00 and the last
+    one (up to the hour); all-day events are not marked (`DayPlan`, unit-tested). It moves each minute.
+  - NOW and MAIL fill the lists side from top to bottom, level with the top and the bottom of the clock
+    side. Each has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that
+    edge cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on
+    a sliver of a row (under half of it), which showed the edge of an icon and no text (`Sections.tidy`). An
+    empty section is hidden and the other takes its room; a short one gives its spare room away; every shown
+    section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it before each
+    draw, as the room is only known after layout). Room for whole rows that tidying leaves over goes to NOW
+    first, then MAIL (`Sections.fill`); what is then left, less than a row, goes between the two, so that
+    MAIL ends at the very bottom.
   - "N more" sits in each heading, right-aligned and grey: the rows out of sight before any scrolling
     (`Sections.hidden`). There are no "N more" rows, no "more from other apps" row and nothing to expand.
-    Sideways the rotate button, when it shows, sits over the right end of the top heading (UP NEXT, or the
-    first one shown), so that heading's "N more" stops short of it (emulator check
-    `more_clear_of_rotate_button`). Otherwise every "N more" reaches the edge (`more_reaches_the_edge`).
+    Sideways the rotate button, when it shows, sits over the right end of the top heading of the lists side,
+    so that heading's "N more" stops short of it (emulator check `more_clear_of_rotate_button`). Otherwise
+    every "N more" reaches the edge of its side (`more_reaches_the_edge`).
   - Other apps are folded in, in grey: NOW lists the attention items that are not mail, then the other apps'
     notifications that are not mail; MAIL lists attention mail, then other mail. Newest first inside each
     group. The amber badge counts only the attention items and is hidden at 0. UP NEXT loads up to 10 events.
@@ -213,8 +233,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     (`open(item)`). With message text switched off a tap goes straight to `open(item)`, so no text is revealed
     on a locked phone. The opened line is amber at 40% over black with light text, as solid colours
     (`open_panel` and the other `open_` colours), 12dp corners.
-  - Sideways the section with the opened line takes the room it needs and the other two shrink to one row
-    each; upright it grows only as far as the opened line and the row after it need. Everything returns when
+  - Sideways the section with the opened line takes the room it needs and the other shrinks to one row;
+    upright it grows only as far as the opened line and the row after it need. Everything returns when
     the line closes. An opened line stays open when the screen is opened again (it is the same screen).
   - The heights of a heading (24dp) and a line (35dp plus a 1dp divider) are fixed in the layouts and repeated
     in `StandbyActivity` (`HEADING_DP`, `LINE_DP`): change both together.
@@ -223,7 +243,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - An app needs attention when (covered and not unticked) or ticked. Covered: the built-in chat and mail lists in
   `DockListenerService`, or seen sending a notification with category message, email, call or missed call
   (`Prefs.seenApps`, package names only). The old `attention_apps` set is carried over as ticked apps.
-- Buttons: Music, Sound mode, Do not disturb, Torch, Timer, at most 3, in that order (`ButtonChoice`). None needs
+- Buttons: Music, Sound mode, Do not disturb, Torch, Timer, Pause, at most 3, in that order (`ButtonChoice`).
+  The row is the battery circle, the chosen buttons, the eye (only when needed), the padlock. None needs
   a permission: music and do not disturb ride on notification access (hooks in `DockState`, like
   `cancelNotification`), the torch uses `CameraManager.setTorchMode`. A button whose permission would have to be
   added is left out instead. Every call is wrapped: a refusal shows "The phone did not allow that" and goes
@@ -242,9 +263,23 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The hint (`lock_hint`) is placed in code just above the button row (`placeHint`); it is invisible, not gone,
   between hints, so that it can be placed before it shows.
 - No song, artist or player name is read or shown: `PRIVACY.md` says so.
-- A strip (music controls, "Stop timer?") replaces the button row in place; nothing floats over other content.
-  It goes back on a choice, on Close, on a touch elsewhere, or after `DockState.stripMs` without a touch.
-- The Timer button never stops a running session without asking ("Stop timer?", Cancel, Stop).
+- A strip (music controls, the timer's details, the pause choices) replaces the button row in place; nothing
+  floats over other content. It goes back on a choice, on Close, on a touch elsewhere, or after
+  `DockState.stripMs` without a touch.
+- The timer lives in its button; there is no timer block on the screen (the ring beside the dial, the card
+  under the digital clock and the 25/5/15 pills were removed: they crowded the clock side, and the button can
+  show it). Idle: an outline with the stopwatch. Running: a ring that drains with the stage, the minutes left
+  inside (rounded up), amber during work and white during a break. Paused: the same, still, in grey
+  (`TimerRingView`). A tap starts, pauses or resumes; a hold opens the strip: the exact time left, "Round 2
+  of 4", Skip (next stage), Reset (back to idle), close. No "Focus", "Short" or "Long" on the charging
+  screen; the options call the lengths Work, Break and Long break. The cycle itself is `PomodoroEngine` as
+  before. The timer exists when its button is chosen: there is no "show timer" switch, and unticking the
+  button resets a session. The pulse at the end of a stage is on the button.
+- Pause (a button to choose) keeps Cues from opening by itself for 1 h, 3 h, until tomorrow (06:00 the next
+  morning) or until Resume: for times such as a social event when the reminders are not wanted, with an end
+  so that it is not forgotten. Choosing closes Cues. `OpenRules.blocked` says "paused until <time>" (or
+  "paused"); the log gets "Paused until ..." and "Resumed"; while paused the setup screen says so at its top,
+  with a Resume button. The preview from the setup screen still works. The end is kept in `Prefs.pausedUntil`.
 - The log ("Review log" on the setup screen, under the first switch) replaced the single line "Last time it did
   not open": the owner wanted to look back over more than the last reason. It keeps the last 60 entries, on the
   phone only: "Opened: <how it rested>, <charging or not>", "Closed: <why>", "Did not open: <why>", and a
@@ -300,7 +335,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   check in `.github/scripts/check-results.py`; pure logic gets a unit test.
 - The walkthrough runs in three parts, each on a fresh emulator (`PART=1|2|3`; unset runs all in order on one).
   The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which:
-  part 1 the sample screens, lines, button row and strips, and the lists sideways (`stretch_lists_sideways`);
+  part 1 the sample screens, lines, button row and strips, the lists sideways (`stretch_lists_sideways`) and
+  Pause (`stretch_pause`);
   part 2 setup, the lists upright (`stretch_lists_upright`), real notifications, the choosers and the pomodoro;
   part 3 opening and closing by itself, the PIN and the call.
 - A part starts from nothing: it sets the options, notification access and notifications it needs in its own
@@ -326,6 +362,12 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   as short or missing, never as overflowing: `ui.py sections` gives each section's shown height and one row's
   height, and the checks ask for at least one whole row under each heading. `drag_inside <id> <pixels>` scrolls
   a section; `ui.py idtext` reads the number beside a heading (`none` when it is hidden).
+- The sample content has an event under way ("Budget review with finance", 24 minutes left) ahead of the
+  coming ones, and always the Timer button among the default buttons. `pomostart` starts a session, `pomoreset`
+  puts the timer back to idle, `short1` makes the work one minute long.
+- `ui.py layout` gives the clock side (the block, the button row, Up next's heading, bar and events) and the
+  headings of the lists side; `ui.py sections` the lists side (`unused`: its room above NOW and below MAIL).
+- `stretch_pause` (in part 1) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
   from a saved dump with `idtext <name> lock_hint`.
 - The keypad's digits are called "Digit 1" and so on (`tap_exact "Digit 1"`): a bare "1" is also what a count
@@ -377,7 +419,10 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone (in the emulator "Mute" also
   switches do not disturb on, and from Android 15 a request for do not disturb from an app becomes a mode of
   that app's own rather than the phone's main switch: on Samsung neither is known). Also everything built on
-  31 Dec 2026: the order UP NEXT, NOW, MAIL; the padlock and the eye in the button row; the new icons and the
+  31 Dec 2026: Up next under the clock with its day bar, read from his real calendar (events under way,
+  all-day events, the bar's range); the fixed places of the button row and Up next on his screen; NOW and
+  MAIL filling the lists side; the timer in its button and its strip; Pause and Resume; the padlock and the
+  eye in the button row; the new icons and the
   hints; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
   music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
   settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and

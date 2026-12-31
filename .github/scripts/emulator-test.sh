@@ -372,17 +372,19 @@ result "timer_button_steps: $b0 -> $b1 -> $b2 -> $(desc "Timer, ")"
 result "timer_block_gone: old_timer=$(hasx 02l_timer_running "Pomodoro timer") pills=$(( $(hasx 02l_timer_running "Short break") + $(hasx 02l_timer_running "Focus, ") )) $(focus)"
 hold_on "Timer, " && sleep 1
 shot 02n_timer_strip
-result "timer_hold_shows_strip: time=$(hasx 02n_timer_strip "Time left 2[0-9]:[0-9][0-9]") round=$(label 02n_timer_strip "Round 1 of 4") skip=$(label 02n_timer_strip Skip) reset=$(label 02n_timer_strip Reset) close=$(label 02n_timer_strip Close) battery=$(has 02n_timer_strip "Battery ")"
+result "timer_hold_shows_strip: time=$(grep -c "\] 2[0-9]:[0-9][0-9]$" "$OUT/02n_timer_strip.txt") round=$(label 02n_timer_strip "Round 1 of 4") skip=$(label 02n_timer_strip Skip) reset=$(label 02n_timer_strip Reset) close=$(label 02n_timer_strip Close) battery=$(has 02n_timer_strip "Battery ")"
 tap_exact "Skip" && sleep 2
 shot 02o_timer_strip_after_skip
+result "timer_skip_goes_to_the_break: time=$(grep -c "\] [0-4]:[0-9][0-9]$" "$OUT/02o_timer_strip_after_skip.txt") round=$(label 02o_timer_strip_after_skip "Round 1 of 4")"
 tap_exact "Close" && sleep 1
-result "timer_skip_goes_to_the_break: time=$(hasx 02o_timer_strip_after_skip "Time left [0-4]:[0-9][0-9]") round=$(label 02o_timer_strip_after_skip "Round 1 of 4") button=$(desc "Timer, ")"
 shot 02p_timer_on_a_break
+result "timer_button_shows_the_break: $(desc "Timer, ")"
 hold_on "Timer, " && sleep 1
+shot 02p1_timer_strip_on_a_break
 tap_exact "Reset" && sleep 2
 tap_exact "Close" && sleep 1
 shot 02p2_timer_reset
-result "timer_reset_returns_to_idle: $(desc "Timer, ") battery=$(has 02p2_timer_reset "Battery ")"
+result "timer_reset_returns_to_idle: $(desc "Timer, ") battery=$(has 02p2_timer_reset "Battery ") strip_shown=$(label 02p1_timer_strip_on_a_break Reset)"
 
 # 2g. With message text switched off nothing is opened up in place: a tap goes to the app.
 # The sample lines open nothing by themselves, so "tapopens" lends them something to open.
@@ -477,7 +479,7 @@ result "section_scrolls_inside: later_line_before=$(has 40_land_busy "Daniel, Me
 # 40c. UP NEXT scrolls the same way.
 drag_inside next_scroll 300 && sleep 2
 shot 40c_land_busy_next_scrolled
-result "up_next_scrolls: later_event_before=$(has 40_land_busy "Call with the accountant") later_event_after=$(has 40c_land_busy_next_scrolled "Call with the accountant") first_event_after=$(has 40c_land_busy_next_scrolled "Budget review with finance") now_line=$(has 40c_land_busy_next_scrolled "Jia Hui, Messages")"
+result "up_next_scrolls: later_event_before=$(has 40_land_busy "Call with the accountant") later_event_after=$(has 40c_land_busy_next_scrolled "Call with the accountant") first_event_after=$(has 40c_land_busy_next_scrolled "Budget review with finance") mail_line=$(has 40c_land_busy_next_scrolled "Client finance team, Work mail")"
 
 # 40d. Dragging back down brings the first lines back. Neither drag, both begun on a line, may
 # clear a line or open one.
