@@ -271,6 +271,7 @@ class StandbyActivity : Activity() {
      */
     private var reading = false
     private var keypadOpen = false
+    private var keypadForTest = false
     private val pinEntry = StringBuilder()
     private var pinChecking = false
     private var keypadDots: TextView? = null
@@ -474,6 +475,12 @@ class StandbyActivity : Activity() {
         applyOptions()
         renderAll()
         armAutoLock()
+        if (DockState.testShowKeypad) {
+            // Debug builds only (TestHook): the keypad on a screen with nothing hidden.
+            DockState.testShowKeypad = false
+            keypadForTest = true
+            handler.postDelayed({ if (started && ReadingPin.isSet(Prefs.readPin(this))) openKeypad() }, 600)
+        }
     }
 
     override fun onStop() {
@@ -1551,7 +1558,7 @@ class StandbyActivity : Activity() {
         }
         hiddenKeys = hidden
         concealed = hidden.size + leftOut
-        if (concealed == 0 && keypadOpen) closeKeypad()
+        if (concealed == 0 && keypadOpen && !keypadForTest) closeKeypad()
         updateEye()
         val split = Sections.split(all)
         val showPreviews = Prefs.showPreviews(this)

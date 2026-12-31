@@ -333,6 +333,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The part with the PIN locks the phone three times (no reading PIN; a reading PIN; the option off), as
   options can only be set on an unlocked phone: `locksettings clear`, `wake`, the tokens, `set-pin`, sleep.
   `readpin=2580` and `noreadpin` set and remove the reading PIN; `followlock` and `nofollowlock` the option.
+- `showkeypad` shows the keypad on the next charging screen although nothing is hidden (`keypad_upright`).
 - `clearlog` empties the log; part 3 starts with it, so the log screen shows only what that part did.
 - Being carried is acted out with tilt readings that keep changing; one reading held still in a position Cues
   shows for is a turn, not a pick-up.

@@ -76,6 +76,12 @@ object DockState {
     /** How long a hint ("Vibrate", "Hold the padlock to unlock") stays. Changed only by TestHook. */
     @Volatile var hintMs = 2000L
 
+    /**
+     * Set only by TestHook in debug builds: the next charging screen shows the keypad for the
+     * reading PIN as it comes up, although nothing is hidden, so that it can be looked at upright.
+     */
+    @Volatile var testShowKeypad = false
+
     /** The phone was picked up during a session that is running on battery. */
     @Volatile var pickedUp = false
 

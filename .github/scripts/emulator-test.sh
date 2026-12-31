@@ -437,7 +437,13 @@ shot 12c_port_locked_after_tap
 hold_on "Touches locked" && sleep 1
 shot 12d_port_unlocked
 result "padlock_locks_upright: locked=$(has 12b_port_locked "Touches locked") open_app=$(label 12c_port_locked_after_tap "Open app") still_locked=$(has 12c_port_locked_after_tap "Touches locked") unlocked=$(has 12d_port_unlocked "Lock touches") hint=$(idtext 12c_port_locked_after_tap lock_hint)"
-open "shorthints" 2
+# 12e. The keypad for the reading PIN upright, where the clock side is at its smallest: every
+# key is there and nothing of the lists is covered. ("showkeypad" shows it with nothing hidden.)
+open "shorthints,readpin=2580,showkeypad,digital,nopomo,city,portrait,demo,standby"
+shot 12e_port_keypad
+result "keypad_upright: title=$(label 12e_port_keypad "Reading PIN") cancel=$(label 12e_port_keypad Cancel) delete=$(label 12e_port_keypad Delete) digits=$(grep -o 'content-desc="Digit [0-9]"' "$OUT/12e_port_keypad.xml" | sort -u | wc -l | tr -d ' ') $(python3 .github/scripts/ui.py clear 12e_port_keypad keypad lists 0) up_next=$(label 12e_port_keypad "UP NEXT")"
+tap_exact "Cancel" && sleep 1
+open "noreadpin" 2
 open "digital,pomo,city,pomoreset,portrait,demo,standby"
 shot 13_port_digital_pomodoro
 open "analog,pomo,city,portrait,demo,standby"

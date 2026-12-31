@@ -418,6 +418,7 @@ object TestHook {
                 "nofollowlock" -> Prefs.setFollowLockScreen(activity, false)
                 "clearlog" -> CueLog.clear(activity)
                 "noreadpin" -> Prefs.setReadPin(activity, null)
+                "showkeypad" -> DockState.testShowKeypad = true
                 "onbattery" -> Prefs.setOpenOnBattery(activity, true)
                 "nobattery" -> Prefs.setOpenOnBattery(activity, false)
                 "flat" -> Prefs.setOpenFlat(activity, true)

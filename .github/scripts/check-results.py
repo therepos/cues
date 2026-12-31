@@ -256,6 +256,8 @@ def main():
     check("wrong_tries_make_keypad_wait", lambda d: want(wait=1, text=0, text_after=0, eye_on_after=0)(d)
           and at_least(d, wrong_logged=1),
           "after five wrong reading PINs the keypad should make you wait and take no PIN until then")
+    check("keypad_upright", lambda d: want(title=1, cancel=1, delete=1, digits=10, overlap=0, up_next=1)(d),
+          "upright the keypad should show every key and cover nothing of the lists")
     check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "second=none" not in d
           and d.count("overlap=0") >= 2,
           "the N more beside the top heading should stay out of the rotate button")
