@@ -64,7 +64,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     `sizeSections()`. Also the touch lock and the rotate button.
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
     `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
-    `share`: the height each section gets, `hidden`: the "N more" count).
+    `share`: the height each section gets, `tidy`: no sliver of a row at its end, `hidden`: the "N more" count).
   - `SectionScrollView.kt`: the scrolling rows of one section; fades at its bottom edge only.
   - `Controls.kt`: `MusicControl` (the playing app's media session, through notification access) and `Torch`.
   - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise.
