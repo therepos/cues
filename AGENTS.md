@@ -74,8 +74,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
 - `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
   a notification is `item_line` or, tapped open, `item_line_open`.
-- `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `check-results.py`
-  (pass/fail gate). Used only by the workflows.
+- `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `merge-parts.py` (joins
+  the walkthrough's three parts), `check-results.py` (pass/fail gate). Used only by the workflows.
 - `PRIVACY.md`: the privacy policy, linked from the setup screen.
 - `store/`: Google Play. `GOOGLE-PLAY.md` (the owner's steps, listing text, form answers), `images/`
   (icon, feature graphic, screenshots) and `make-images.py`, which remakes them from the emulator screenshots.
@@ -85,17 +85,18 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Kotlin, plain Views, no androidx or other libraries. minSdk 31, target and compile SDK 36.
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
 - Every push to `main` runs `ci-build.yml` in three jobs: `build` (build, unit tests, lint), `walkthrough`
-  (the emulator walkthrough on Android 14 and Android 16, side by side) and `publish`. A run takes about 30
+  (the emulator walkthrough on Android 14 and Android 16, each cut into three parts on three emulators, six
+  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 12
   minutes. It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
 - Risky changes: push a branch and run `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes.
   Fast-forward `main` once both walkthroughs pass.
-- Spend runs with care, each is half an hour of waiting:
+- Spend runs with care, each is a quarter of an hour of waiting:
   - Put logic in pure functions and unit tests first; a walkthrough is for what only a phone can show.
   - Finish a group of related changes, re-read them for compile errors, then run once. Not one run per edit.
-  - While iterating on a branch, run one Android version: `-f android=16` (or `14`). Android 16 is the owner's.
-    Run both before `main`; a run with one version never publishes.
+  - While iterating on a branch, run one Android version (all three parts of it): `-f android=16` (or `14`).
+    Android 16 is the owner's. Run both before `main`; a run with one version never publishes.
   - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
 - A release fails at the last step with `HTTP 403: Resource not accessible by integration` when `main` receives a
@@ -104,6 +105,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   it ends. Seen once, with build 42.
 - Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
+  Those are the three parts joined; each part's own `results-N.txt`, `steps-N.txt` and `cues_log-N.txt` are there too.
   Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
   `aab_signature.txt` and `aab_check.txt` (Google's bundletool check and the bundle's manifest).
 - `ci-cleanup.yml` deletes branches already merged into `main`; `ci-build-output` is kept.
@@ -192,7 +194,20 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 
 - Every behaviour change gets a line in `.github/scripts/emulator-test.sh` (`result "<name>: ..."`) and a
   check in `.github/scripts/check-results.py`; pure logic gets a unit test.
+- The walkthrough runs in three parts, each on a fresh emulator (`PART=1|2|3`; unset runs all in order on one).
+  The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which:
+  part 1 the sample screens, lines, button row and strips; part 2 setup, real notifications, the choosers and
+  the pomodoro; part 3 opening and closing by itself, the PIN and the call.
+- A part starts from nothing: it sets the options, notification access and notifications it needs in its own
+  block at the end of the script. A new step goes into the stretch it belongs with; if it relies on state from
+  another part, set that state in the part's block. A new stretch goes into the shortest part (about 7 minutes each).
+- A part writes `results-N.txt`, `steps-N.txt`, `cues_log-N.txt`; screenshots and dumps keep their names, so no
+  two parts may use the same name. Checks on saved dumps (`checks_screens`) run in the part that saved them.
+- `merge-parts.py` joins the parts and runs `check-results.py`. A check with no result line fails, so a part that
+  crashed or left nothing fails the verdict. Counts taken from the log (crashes, not responding, opened while
+  switching off) are made per part and added up: a new one goes in `SUMMED` in `merge-parts.py`.
 - Drive the app with `am start ... --es cues_test "<tokens>"` (tokens are listed in `TestHook`).
+- `open` waits for the screen it asked for to be in front, then 3 seconds; give a number to wait just that long.
 - Count only Cues's own crashes: the Android 16 emulator's system UI crashes on its low-battery warning.
 - The emulated phone has a 128 px camera cut-out at the top; the emulator's cut-out overlays do not change it.
 - Tap dialog buttons with `tap_exact`: `tap_on` matches the first text that contains the words.
