@@ -262,6 +262,11 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The phone must be authorised in the owner's Android Developer Console account (free tier, 20 devices).
 - Play Protect blocks the install because the app reads notifications: pause "Scan apps with Play Protect",
   install, switch it back on. Samsung Auto Blocker must be off while installing.
+- That switch cannot be changed during a call, a voice chat in an app included: end the call first.
+- `v1.0.49` installed on the owner's phone with scanning left on (31 Dec 2026); `v1.0.43`, hours earlier, was
+  blocked. Nothing in the app's permissions changed between them, so the cause is on Google's side and unknown:
+  perhaps the package registered in his Android Developer Console taking effect. Keep the steps above for when
+  it is blocked again.
 
 ## Status
 
