@@ -450,7 +450,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   `line=red` or `line=white` at the end of the `bar: now=...` line. `ui.py liveline` reads the live line.
 - `cmd notification post` cannot post an ongoing notification, so the live line's checks use the sample
   line (`live`). `info_live_line_real_notification` tries a real one, the Clock app's stopwatch started by
-  hand, where the emulator has it; it is not part of the verdict.
+  hand, where the emulator has it; it is not part of the verdict. It got no line (build 64): that
+  notification is not flagged as ongoing (`flags=LOCAL_ONLY`), so not every app's activity in progress is
+  an ongoing notification. The path from a real ongoing notification to a line has only unit tests.
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
@@ -521,7 +523,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   happening now (the event under way, the line on the day bar: whether the red line reads well against the
   amber on his screen); the live line, above all whether Samsung's Voice Recorder posts an ongoing
   notification while recording and whether it carries a stopwatch (without one the time counts from when
-  Cues first saw it), whether the line goes when the recording ends or is paused, and the "Show as"
+  Cues first saw it; if it is not flagged ongoing there is no line at all, and it shows as an ordinary
+  line with the app's own name, as before), whether the line goes when the recording ends or is paused, and the "Show as"
   dialog with Samsung's keyboard; the live line on a locked phone was not walked through at all; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
   music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
   settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and
