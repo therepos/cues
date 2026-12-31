@@ -1725,7 +1725,10 @@ class StandbyActivity : Activity() {
             val text = if (hidden) LockScreen.HIDDEN_TEXT else item.text
             if (showPreviews && text.isNotEmpty()) {
                 preview.text = text
-                if (hidden) preview.setTextColor(getColor(R.color.text_4))
+                if (hidden) {
+                    preview.setTextColor(getColor(R.color.text_4))
+                    preview.letterSpacing = 0.3f
+                }
                 preview.visibility = View.VISIBLE
             } else {
                 preview.visibility = View.GONE

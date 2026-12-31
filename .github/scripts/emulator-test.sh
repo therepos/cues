@@ -120,6 +120,8 @@ count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c
 result() { echo "$1" | tee -a "$RESULTS"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
 # How many lines of a saved screen dump contain the words.
 has() { local n; n=$(grep -c -- "$2" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
+# The same without regard to capitals: the phone writes the words on buttons in capitals.
+labeli() { local n; n=$(grep -ci -- "\] $2\$" "$OUT/$1.txt" 2>/dev/null); echo "${n:-0}"; }
 # The same, counting what a view is called as well as its text (the timer shows "25:00" and is
 # called "Pomodoro timer, ..."). Counts whole dumps, so the answer is 0 or 1.
 hasx() { local n; n=$(grep -c -- "$2" "$OUT/$1.xml" 2>/dev/null); echo "${n:-0}"; }
@@ -224,7 +226,7 @@ shot 01f_setup_review_log
 result "review_log_button: present=$(on_screen "Review log") old_line=$(on_screen "Last time it did not open")"
 tap_exact "Review log" && front LogActivity 6 && sleep 1
 shot 01g_log_screen_empty
-result "review_log_opens_log_screen: $(focus) title=$(label 01g_log_screen_empty Log) newest_first=$(has 01g_log_screen_empty "Newest first") copy=$(label 01g_log_screen_empty Copy)"
+result "review_log_opens_log_screen: $(focus) title=$(label 01g_log_screen_empty Log) newest_first=$(has 01g_log_screen_empty "Newest first") copy=$(labeli 01g_log_screen_empty Copy)"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 find_scroll "hide what the lock screen hides"
@@ -252,8 +254,6 @@ adb shell input keyevent KEYCODE_DEL
 adb shell input text 0
 sleep 1
 tap_exact "Save" && sleep 3
-adb shell input keyevent KEYCODE_BACK
-sleep 1
 find_scroll "Reading PIN"
 shot 01k_setup_reading_pin_set
 pin_after=$(idtext 01k_setup_reading_pin_set read_pin_summary)
@@ -261,7 +261,7 @@ tap_exact "Reading PIN" && sleep 2
 shot 01l_reading_pin_change_or_remove
 tap_exact "Remove" && sleep 2
 shot 01m_setup_reading_pin_removed
-result "reading_pin_option: before=$pin_before dialog=$pin_dialog mismatch_keeps_dialog=$pin_mismatch after=$pin_after change_offered=$(label 01l_reading_pin_change_or_remove Change) removed=$(idtext 01m_setup_reading_pin_removed read_pin_summary)"
+result "reading_pin_option: before=$pin_before dialog=$pin_dialog mismatch_keeps_dialog=$pin_mismatch after=$pin_after change_offered=$(labeli 01l_reading_pin_change_or_remove Change) removed=$(idtext 01m_setup_reading_pin_removed read_pin_summary)"
 find_scroll "Read the privacy policy"
 result "privacy_link_present: $(on_screen "Read the privacy policy")"
 shot 01e_setup_privacy
@@ -943,11 +943,19 @@ sleep 12
 result "reopen_after_unlock_prompt_screen_off: $(focus) screen_off_by=$off_by"
 shot 30b3_after_unlock_prompt_screen_off
 result "reading_off_after_screen_off: $(hidden_lines 30b3_after_unlock_prompt_screen_off)"
+# 30b3b. Five wrong PINs in a row: the keypad says to try again later and takes nothing until
+# then, not even the right PIN.
+tap_on "Show hidden messages" && sleep 2
+for try in 1 2 3 4 5; do type_pin 1 1 1 1; done
+shot 30b3b_keypad_waits
+type_pin 2 5 8 0
+shot 30b3c_right_pin_while_waiting
+result "wrong_tries_make_keypad_wait: wait=$(has 30b3b_keypad_waits "Try again in") text=$(has 30b3b_keypad_waits "badminton") text_after=$(has 30b3c_right_pin_while_waiting "badminton") eye_on_after=$(has 30b3c_right_pin_while_waiting "Hide messages") wrong_logged=$(logged "keypad: wrong PIN, 5 in a row")"
 adb shell locksettings clear --old 1234 >> "$STEPS" 2>&1
 wake
 # 30b4. With the option switched off Cues shows the text on the locked phone whatever the phone's
 # own lock screen hides, as it did before, and there is no eye.
-open "nofollowlock" 2
+open "nofollowlock,noreadpin" 2
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234 >> "$STEPS" 2>&1
 sleep 3

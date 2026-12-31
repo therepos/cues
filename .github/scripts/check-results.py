@@ -198,16 +198,15 @@ def main():
           "the setup screen should have a Review log button in place of the Last time it did not open line")
     check("review_log_opens_log_screen", lambda d: "LogActivity" in d and want(title=1, newest_first=1, copy=1)(d),
           "Review log should open the log screen, with its title, its sub-line and a Copy button")
-    check("log_screen_shows_why", lambda d: "LogActivity" in d and want(today=1, not_opened=1, opened=1,
-                                                                       closed_by_you=0)(d)
-          and nums(d).get("closed", 0) >= 1,
+    check("log_screen_shows_why", lambda d: "LogActivity" in d and want(today=1, not_opened=1, closed_by_you=0)(d)
+          and nums(d).get("closed", 0) >= 1 and nums(d).get("opened", 0) >= 1,
           "the log should say it opened, was switched off with the power button, and then did not open")
     check("log_newest_first", want(in_order=1), "the log should list the newest entry first")
     check("log_copy_says_copied", lambda d: d == "yes", "Copy should say Copied")
     check("lock_screen_option", lambda d: d == "present=yes on=true note=yes",
           "the option that follows the phone's lock screen setting should be on the setup screen, switched on")
     check("reading_pin_option", lambda d: d.startswith("before=Not set dialog=yes mismatch_keeps_dialog=yes after=Set ")
-          and d.endswith("removed=Not set"),
+          and d.endswith("removed=Not set") and want(change_offered=1)(d),
           "the options should let a reading PIN be set (typed twice), say Set, and let it be removed")
 
     # A turn on the stand, off the charger, is not a pick-up; being carried is.
@@ -254,7 +253,11 @@ def main():
           "a tap on the amber eye should hide the text again")
     check("reading_off_after_screen_off", lambda d: want(text=0, eye=1, eye_on=0)(d) and at_least(d, hidden=1),
           "after the screen went off and Cues came back, reading should be off again")
-    check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "=none" not in d and "overlap=0" in d,
+    check("wrong_tries_make_keypad_wait", lambda d: want(wait=1, text=0, text_after=0, eye_on_after=0)(d)
+          and at_least(d, wrong_logged=1),
+          "after five wrong reading PINs the keypad should make you wait and take no PIN until then")
+    check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "second=none" not in d
+          and d.count("overlap=0") >= 2,
           "the N more beside the top heading should stay out of the rotate button")
 
     # Where things are on the screen, in pixels. The layout shifts by a few pixels against
