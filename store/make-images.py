@@ -47,40 +47,30 @@ def font(size, weight):
     return f
 
 
+MARK = [(0xF2, 0xB5, 0x44), (0xB9, 0x8A, 0x33), (0x7D, 0x5D, 0x22), (0x46, 0x34, 0x13)]  # top, right, bottom, left
+
+
 def draw_mark(img, cx, cy, unit):
     """Draws the launcher artwork (res/drawable/ic_launcher_fg.xml) centred on cx, cy.
 
-    unit is the size in pixels of one unit of the drawable's 108-unit canvas, after the
-    drawable's own 0.667 scale.
+    unit is the size in pixels of one unit of the drawable's 108-unit canvas. The numbers are
+    the drawable's own, which is drawn on a 24-unit grid at twice the size.
     """
     d = ImageDraw.Draw(img)
-
-    def p(x, y):
-        return cx + (x - 54) * unit, cy + (y - 54) * unit
-
-    def line(x1, y1, x2, y2, width, colour):
-        w = width * unit
-        a, b = p(x1, y1), p(x2, y2)
-        d.line([a, b], fill=colour, width=round(w))
-        for x, y in (a, b):
-            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=colour)
-
-    # Rounded frame: path from (22,34) to (86,74), corner radius 8, stroke 5 centred on the path.
-    sw = 5 * unit
-    x0, y0 = p(22, 34)
-    x1, y1 = p(86, 74)
-    d.rounded_rectangle([x0 - sw / 2, y0 - sw / 2, x1 + sw / 2, y1 + sw / 2],
-                        radius=8 * unit + sw / 2, outline=ACCENT, width=round(sw))
-    line(31, 54, 46, 54, 7, (255, 255, 255))
-    line(57, 47, 76, 47, 4, GREY)
-    line(57, 61, 76, 61, 4, GREY)
+    radius, width, apart, dot = 8.176 * 2 * unit, 3.808 * 2 * unit, 0.56 * 2 * unit, 2.24 * 2 * unit
+    outer = radius + width / 2
+    # Each quarter is pushed out from the centre a little, which leaves straight cuts between them.
+    for (dx, dy), start, colour in zip([(0, -1), (1, 0), (0, 1), (-1, 0)], [225, 315, 45, 135], MARK):
+        x, y = cx + dx * apart, cy + dy * apart
+        d.arc([x - outer, y - outer, x + outer, y + outer], start, start + 90, fill=colour, width=round(width))
+    d.ellipse([cx - dot, cy - dot, cx + dot, cy + dot], fill=MARK[0])
 
 
 def make_icon():
     big = 2048
     img = Image.new("RGBA", (big, big), (0, 0, 0, 255))
-    # The launcher shows the middle 72 of the 108 units; the artwork is scaled by 0.667.
-    draw_mark(img, big / 2, big / 2, big / 72 * 0.667)
+    # The launcher shows the middle 72 of the 108 units.
+    draw_mark(img, big / 2, big / 2, big / 72)
     img.resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "icon-512.png"))
 
 
@@ -91,7 +81,7 @@ def make_feature(shots):
     d = ImageDraw.Draw(img)
 
     # Left: the mark, the name and one line on what it does.
-    draw_mark(img, 120 * s, 150 * s, 2.0 * s)
+    draw_mark(img, 120 * s, 150 * s, 1.4 * s)
     d.text((56 * s, 205 * s), "Cues", font=font(84 * s, 700), fill=WHITE)
     tag = font(28 * s, 400)
     d.text((58 * s, 318 * s), "Your phone as a clock", font=tag, fill=GREY)

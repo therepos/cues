@@ -176,6 +176,11 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - "Last time it did not open" on the options screen comes from `Blocked.note`: give every new reason in
   `OpenRules.blocked` either a note in plain words that says what to do, or none when it is only a short wait
   or a phone in use. It is recorded only when the phone was locked or its screen off (`OpenRules.noteFor`).
+- The launcher icon (`ic_launcher_fg.xml`) is a clock ring cut into four parts with a dot at the centre, on black
+  like the screen: the top part is full amber, the others fade round the clock. The owner chose it to sit beside
+  Stacks and Places: flat colours, one bold shape, no glow or gradients, every part on the circle. It is drawn at
+  the scale of the Stacks icon and a touch larger, as a circle looks smaller than an angular mark.
+  `store/make-images.py` draws the same mark (`draw_mark`): change both together.
 - The sample content (`DemoData.kt`) uses generic app names (Messages, Mail): it becomes the Google Play
   screenshots, where other companies' app names are not allowed.
 
@@ -209,6 +214,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   the battery circle; the buttons and apps choosers; "Last time it did not open"; reopening after the screen goes
   off at the unlock prompt). The owner has yet to try it.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
+- The new launcher icon went out after `v1.0.40`; the owner has yet to see it on his phone. In `store/images/`
+  only `icon-512.png` shows it: the feature graphic and the screenshots are older and wait until Google Play is taken up.
 - Lying flat opens without a charger too when both options are on (the owner asked for it).
 - By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
   the charger it closes after the chosen minutes and then also waits for an unlock; off the charger it only

@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Only the middle two thirds of an adaptive icon are shown, so the artwork is scaled into it. -->
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.667" android:scaleY="0.667">
-        <path android:pathData="M30,34h48a8,8 0,0 1,8 8v24a8,8 0,0 1,-8 8H30a8,8 0,0 1,-8 -8V42a8,8 0,0 1,8 -8z" android:strokeColor="#F2B544" android:strokeWidth="5" android:fillColor="#00000000" android:strokeLineJoin="round" />
-        <path android:pathData="M31,54h15" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:pathData="M57,47h19M57,61h19" android:strokeColor="#B8B8B8" android:strokeWidth="4" android:strokeLineCap="round" />
+    <!-- A clock ring cut into four parts, the amber fading round it, with a dot at the centre.
+         Drawn on a 24 x 24 grid at the size of the middle two thirds, the part of an adaptive icon that shows. -->
+    <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
+        <!-- top: the part that needs attention -->
+        <path android:pathData="M6.219,5.659A8.176,8.176 0 0 1 17.781,5.659" android:strokeColor="#F2B544" android:strokeWidth="3.808" android:fillColor="#00000000" />
+        <!-- right -->
+        <path android:pathData="M18.341,6.219A8.176,8.176 0 0 1 18.341,17.781" android:strokeColor="#B98A33" android:strokeWidth="3.808" android:fillColor="#00000000" />
+        <!-- bottom -->
+        <path android:pathData="M17.781,18.341A8.176,8.176 0 0 1 6.219,18.341" android:strokeColor="#7D5D22" android:strokeWidth="3.808" android:fillColor="#00000000" />
+        <!-- left -->
+        <path android:pathData="M5.659,17.781A8.176,8.176 0 0 1 5.659,6.219" android:strokeColor="#463413" android:strokeWidth="3.808" android:fillColor="#00000000" />
+        <path android:pathData="M12,12m-2.24,0a2.24,2.24 0 1,0 4.48,0a2.24,2.24 0 1,0 -4.48,0" android:fillColor="#F2B544" />
     </group>
 </vector>
