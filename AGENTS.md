@@ -102,8 +102,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
 - Every push to `main` runs `ci-build.yml` in three jobs: `build` (build, unit tests, lint), `walkthrough`
   (the emulator walkthrough on Android 14 and Android 16, each cut into four parts on four emulators, eight
-  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 13
-  minutes: 1 to 2 for the build, about 11 for the longest part (some 3 of them its emulator's start and
+  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 14
+  minutes: 1 to 2 for the build, 11 to 12 for the longest part (some 3 of them its emulator's start and
   8 to 9 its steps), under 1 to publish (it was 18 to 19 with three parts, 126 checks).
   It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
