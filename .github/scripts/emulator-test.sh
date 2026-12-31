@@ -572,6 +572,118 @@ result "closing_line_restores_sections: open_app=$(label 41b_land_busy_line_clos
 open "notbusy,shorthints" 2
 }
 
+# Red marks what is happening now: the live line at the top of NOW, the event under way in Up
+# next and the line on the day bar. Then the chooser for the live line, and a try with a real
+# ongoing notification.
+stretch_live() {
+local raw="${TMPDIR:-/tmp}/cues_raw_$$"
+# A dump says nothing about colours: a raw capture taken with it is searched for the red.
+rawshot() { adb exec-out screencap > "$raw" 2>/dev/null; }
+red_in() { python3 .github/scripts/ui.py red "$raw" "$1" "$2"; }
+# The stretches before this one leave the phone held sideways: the setup screen is used upright.
+adb emu sensor set acceleration 0:9.8:0 >> "$STEPS" 2>&1
+wake
+bar_line() { adb logcat -d -s Cues:I 2>/dev/null | grep -o "bar: now=[0-9.]* later=\[[0-9.,]*\] line=[a-z]*" | tail -1 | sed 's/.*line=//'; }
+# 50. The sample live line ("live") with no event under way ("quiet"): the line is the first
+# row of NOW, with the name it was given, "Live" and a running time; the badge counts as
+# before; the line on the day bar is white and nothing in Up next is red.
+open "live,quiet,notbusy,digital,nocity,previews,defaultbuttons,landscape,demo,standby"
+shot 50_land_live_quiet
+rawshot
+live_at_rest=$(python3 .github/scripts/ui.py liveline 50_land_live_quiet)
+log "live line: $live_at_rest"
+result "live_line_shows: $(echo "$live_at_rest" | sed -e 's/name=Voice Memo /name_ok=1 /' -e 's/word=Live /word_ok=1 /' -e 's/clock=[0-9][0-9]:[0-9][0-9]$/clock_ok=1/') described=$(has 50_land_live_quiet "Voice Memo, live") red=$(red_in 50_land_live_quiet "desc:Voice Memo, live") now_count=$(num "$(sections 50_land_live_quiet)" now_count) now_more=$(num "$(sections 50_land_live_quiet)" now_more)"
+result "tracker_white_without_event: line=$(bar_line) red=$(red_in 50_land_live_quiet id:day_bar) under_way=$(has 50_land_live_quiet "min left") first_event_red=$(red_in 50_land_live_quiet event:0)"
+# 50b. The time on the line runs on.
+sleep 3
+shot 50b_land_live_later
+live_later=$(python3 .github/scripts/ui.py liveline 50b_land_live_later)
+result "live_line_clock_runs: before=$(echo "$live_at_rest" | sed 's/.*clock=//' | tr -d ':' | sed 's/^0*//') after=$(echo "$live_later" | sed 's/.*clock=//' | tr -d ':' | sed 's/^0*//')"
+# 50c. A tap on the live line does nothing, and a swipe does not clear it.
+tap_on "Voice Memo, live" ; sleep 2
+if xy=$(python3 .github/scripts/ui.py center "Voice Memo, live"); then
+  set -- $xy
+  adb shell input swipe "$1" "$2" "$(( $1 + 900 ))" "$2" 200
+  sleep 2
+fi
+shot 50c_land_live_touched
+result "live_line_takes_no_touches: $(focus) line=$(has 50c_land_live_touched "Voice Memo, live") open_app=$(label 50c_land_live_touched "Open app") jia_hui=$(has 50c_land_live_touched "Jia Hui, Messages")"
+# 50d. No live line without something in progress, and the badge is the same. With the event
+# under way back, its row and the line on the day bar are red.
+open "nolive,notquiet,digital,nocity,previews,defaultbuttons,landscape,demo,standby"
+shot 50d_land_event_under_way
+rawshot
+result "live_line_absent_when_nothing_is_live: line=$(has 50d_land_event_under_way ", live") word=$(label 50d_land_event_under_way "Live") now_count=$(num "$(sections 50d_land_event_under_way)" now_count) now_count_with_line=$(num "$(sections 50_land_live_quiet)" now_count)"
+result "event_under_way_red: under_way=$(has 50d_land_event_under_way "Budget review with finance, under way") red=$(red_in 50d_land_event_under_way event:0) next_event_red=$(red_in 50d_land_event_under_way event:1)"
+result "tracker_red_with_event: line=$(bar_line) red=$(red_in 50d_land_event_under_way id:day_bar)"
+# 50e. Upright, both together.
+open "live,digital,nocity,previews,defaultbuttons,portrait,demo,standby"
+shot 50e_port_live_event
+rawshot
+result "live_line_upright: $(python3 .github/scripts/ui.py liveline 50e_port_live_event | grep -o "lines=[0-9]* first=[0-9]*") red=$(red_in 50e_port_live_event "desc:Voice Memo, live") bar_red=$(red_in 50e_port_live_event id:day_bar)"
+rm -f "$raw"
+
+# 51. The chooser: "Live line" on the setup screen says "Off"; ticking an app asks what to show
+# it as, with the app's own name filled in; the name typed instead is the one kept.
+open "nolive,noliveapps" 3
+find_scroll "Live line"
+adb shell input swipe 540 1500 540 1200 300
+sleep 1
+shot 51_setup_live_line
+off_summary=$(idtext 51_setup_live_line live_summary)
+tap_exact "Live line" && front LivePickerActivity 6 && sleep 1
+shot 51b_live_picker
+live_app="Clock"
+if [ "$(on_screen "$live_app")" != yes ]; then live_app="Settings"; find_scroll "$live_app"; fi
+log "the app chosen for the live line: $live_app"
+tap_exact "$live_app" && sleep 2
+shot 51c_live_show_as
+filled=$(python3 .github/scripts/ui.py text "$live_app" 2>/dev/null | tr -d '\r')
+adb shell input keyevent KEYCODE_MOVE_END
+adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67
+adb shell input text "Voice%sMemo"
+sleep 1
+shot 51d_live_show_as_typed
+tap_exact "OK" && sleep 2
+shot 51e_live_picker_chosen
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+find_scroll "Live line"
+adb shell input swipe 540 1500 540 1200 300
+sleep 1
+shot 51f_setup_live_line_chosen
+result "live_chooser: summary_before=$(echo "$off_summary" | tr ' ' '_') intro=$(has 51b_live_picker "The line shows only the name you give it") show_as=$(label 51c_live_show_as "Show as") filled=$([ -n "$filled" ] && echo 1 || echo 0) typed=$(label 51d_live_show_as_typed "Voice Memo") listed=$(label 51e_live_picker_chosen "$live_app (shown as Voice Memo)") summary_after=$(idtext 51f_setup_live_line_chosen live_summary | tr ' ' '_')"
+# 51g. Unticking takes the app out again.
+tap_exact "Live line" && front LivePickerActivity 6 && sleep 1
+tap_exact "$live_app (shown as Voice Memo)" && sleep 2
+shot 51g_live_picker_unticked
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+find_scroll "Live line"
+adb shell input swipe 540 1500 540 1200 300
+sleep 1
+shot 51h_setup_live_line_off
+result "live_chooser_untick: dialog=$(label 51g_live_picker_unticked "Show as") listed=$(label 51g_live_picker_unticked "$live_app") renamed=$(has 51g_live_picker_unticked "shown as") summary=$(idtext 51h_setup_live_line_off live_summary | tr ' ' '_')"
+
+# 52. A try with a real ongoing notification, as far as this emulator has one: the Clock app's
+# timer, chosen for the live line as "Focus". Not part of the verdict.
+open "liveapp=com.google.android.deskclock,digital,nocity,previews,landscape" 2
+adb shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 900 --ez android.intent.extra.alarm.SKIP_UI true >> "$STEPS" 2>&1
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+ongoing=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.google.android.deskclock" || true)
+open "digital,nocity,previews,landscape,standby"
+sleep 2
+shot 52_land_real_live
+result "info_live_line_real_notification: clock_notifications=$ongoing $(python3 .github/scripts/ui.py liveline 52_land_real_live) timer_text=$(has 52_land_real_live "Timer")"
+adb shell am force-stop com.google.android.deskclock
+adb shell pm clear com.google.android.deskclock >> "$STEPS" 2>&1
+open "noliveapps" 2
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+}
+
 # The same upright, where there is room: the sections keep their rows when a line opens.
 stretch_lists_upright() {
 # 42. The usual sample content: the lines from other apps (Reminder, the parcel, the briefing)
@@ -1244,6 +1356,7 @@ part_all() {
   stretch_battery_flat
   stretch_pin_call
   stretch_pause
+  stretch_live
   checks_screens
 }
 
@@ -1282,7 +1395,7 @@ start_closed() {
   sleep 1
 }
 
-# Part 3: opening and closing by itself, and Pause.
+# Part 3: opening and closing by itself, Pause, and what is red (the live line and its chooser).
 part_3() {
   give_access
   post_samples without_parcel
@@ -1292,6 +1405,7 @@ part_3() {
   # Pause reads the log: it starts from an empty one, with no app ticked.
   open "autoapps,clearlog" 2
   stretch_pause
+  stretch_live
 }
 
 # Part 4: the lists upright, then the locked phone, the reading PIN and the call.

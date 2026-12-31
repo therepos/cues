@@ -84,10 +84,13 @@ object Sections {
 
     /** Keeps the order of [items] (newest first) inside each group. */
     fun split(items: List<DockItem>): Split {
-        val now = items.filter { it.kind != DockItem.KIND_MAIL }
-        val mail = items.filter { it.kind == DockItem.KIND_MAIL }
+        // A live line is pinned at the top of NOW, whatever its app, and is not counted.
+        val live = items.filter { it.live }
+        val rest = items.filter { !it.live }
+        val now = rest.filter { it.kind != DockItem.KIND_MAIL }
+        val mail = rest.filter { it.kind == DockItem.KIND_MAIL }
         return Split(
-            now = now.filter { it.priority } + now.filter { !it.priority },
+            now = live + now.filter { it.priority } + now.filter { !it.priority },
             mail = mail.filter { it.priority } + mail.filter { !it.priority },
             nowBadge = now.count { it.priority },
             mailBadge = mail.count { it.priority }
@@ -264,5 +267,90 @@ object LockScreen {
         override == VISIBILITY_PRIVATE -> HIDDEN
         visibility == VISIBILITY_PRIVATE && showContent == false -> HIDDEN
         else -> FULL
+    }
+}
+
+/**
+ * The live line: a line pinned at the top of NOW while an app the user chose has an activity in
+ * progress (an ongoing notification: a voice recording, say). It shows only the name the user
+ * gave that app, the word "Live" and how long it has run; nothing of the notification itself.
+ */
+object LiveLine {
+    const val WORD = "Live"
+
+    /** The longest name a line may carry. */
+    const val MAX_NAME = 24
+
+    private const val SEPARATOR = '\t'
+
+    /** The chosen apps as they are kept: one "package<tab>name" each. Package to name. */
+    fun parse(stored: Set<String>?): Map<String, String> {
+        val out = java.util.TreeMap<String, String>()
+        for (entry in stored.orEmpty()) {
+            val pkg = entry.substringBefore(SEPARATOR).trim()
+            val name = clean(entry.substringAfter(SEPARATOR, ""))
+            if (pkg.isNotEmpty() && name.isNotEmpty()) out[pkg] = name
+        }
+        return out
+    }
+
+    fun store(chosen: Map<String, String>): Set<String> =
+        chosen.filter { it.key.isNotBlank() && clean(it.value).isNotEmpty() }
+            .map { "${it.key.trim()}$SEPARATOR${clean(it.value)}" }.toSet()
+
+    private fun clean(name: String): String = name.replace(Regex("\\s+"), " ").trim().take(MAX_NAME).trim()
+
+    /** The name a line shows: what the user typed, or the app's own name when nothing was typed. */
+    fun name(typed: String?, ownLabel: String): String =
+        clean(typed.orEmpty()).ifEmpty { clean(ownLabel) }.ifEmpty { WORD }
+
+    /** [chosen] with [pkg] ticked and shown as [typed] (or as [ownLabel]). */
+    fun choose(chosen: Map<String, String>, pkg: String, typed: String?, ownLabel: String): Map<String, String> {
+        if (pkg.isBlank()) return chosen
+        return java.util.TreeMap(chosen).also { it[pkg.trim()] = name(typed, ownLabel) }
+    }
+
+    /** [chosen] with [pkg] unticked. */
+    fun remove(chosen: Map<String, String>, pkg: String): Map<String, String> =
+        java.util.TreeMap(chosen).also { it.remove(pkg.trim()) }
+
+    /** The line under the button on the setup screen. */
+    fun summary(chosen: Map<String, String>): String =
+        if (chosen.isEmpty()) "Off" else chosen.values.sortedBy { it.lowercase() }.joinToString(", ")
+
+    /**
+     * Whether a notification makes a live line: an ongoing one, of an app the user chose. A
+     * group's summary is left out, as its notifications come by themselves, and Cues's own too.
+     */
+    fun shows(ongoing: Boolean, groupSummary: Boolean, ownApp: Boolean, chosen: Boolean): Boolean =
+        ongoing && chosen && !groupSummary && !ownApp
+
+    /**
+     * When the activity began: the notification's own stopwatch ([whenMs] with [chronometer],
+     * unless it counts down) when it has one that makes sense, else when it was posted.
+     */
+    fun started(whenMs: Long, chronometer: Boolean, countDown: Boolean, postTime: Long, nowMs: Long): Long =
+        if (chronometer && !countDown && whenMs in 1..nowMs) whenMs else minOf(postTime, nowMs)
+
+    /** True when [started] would take the notification's own stopwatch. */
+    fun hasStopwatch(whenMs: Long, chronometer: Boolean, countDown: Boolean, nowMs: Long): Boolean =
+        chronometer && !countDown && whenMs in 1..nowMs
+
+    /**
+     * The start to count from, given the one remembered from earlier for the same app
+     * ([before], or null). An app without a stopwatch that posts its notification afresh every
+     * second would otherwise start from nothing each time: the earliest start seen is kept.
+     */
+    fun since(before: Long?, startedNow: Long, stopwatch: Boolean): Long =
+        if (stopwatch || before == null) startedNow else minOf(before, startedNow)
+
+    /** How long it has run: "02:14", and "1:02:14" from an hour on. */
+    fun elapsed(startedMs: Long, nowMs: Long): String {
+        val seconds = ((nowMs - startedMs) / 1000L).coerceAtLeast(0L)
+        val h = seconds / 3600L
+        val m = (seconds % 3600L) / 60L
+        val s = seconds % 60L
+        fun two(v: Long) = if (v < 10L) "0$v" else v.toString()
+        return if (h > 0L) "$h:${two(m)}:${two(s)}" else "${two(m)}:${two(s)}"
     }
 }

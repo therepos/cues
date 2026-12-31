@@ -14,9 +14,15 @@ object DemoData {
      */
     @Volatile var busy = false
 
+    /** A live line at the top of NOW, and no event under way: set only by TestHook in debug builds. */
+    @Volatile var live = false
+    @Volatile var quiet = false
+    private var liveSince = 0L
+
     @Synchronized
     fun reset() {
         removed.clear()
+        liveSince = 0L
     }
 
     @Synchronized
@@ -58,6 +64,14 @@ object DemoData {
             items.add(item("o", "Weather", "Rain expected", "Heavy showers from 4pm", 150, false, DockItem.KIND_OTHER))
             items.add(item("p", "Fitness", "Daily goal", "2,000 steps to go", 190, false, DockItem.KIND_OTHER))
         }
-        return items.sortedByDescending { it.postTime }.filter { it.key !in removed }
+        val listed = items.sortedByDescending { it.postTime }.filter { it.key !in removed }
+        if (!live) return listed
+        // Running for 2 minutes 14 seconds when the screen opens.
+        if (liveSince == 0L) liveSince = now - 134_000L
+        val line = DockItem(
+            "live:demo", "demo.live", "Voice Memo", "Voice Memo", "", liveSince, false, DockItem.KIND_OTHER,
+            null, false, live = true
+        )
+        return listOf(line) + listed
     }
 }

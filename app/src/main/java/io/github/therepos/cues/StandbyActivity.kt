@@ -111,6 +111,7 @@ class StandbyActivity : Activity() {
     private val tick = object : Runnable {
         override fun run() {
             renderTimer()
+            renderLiveClocks()
             if (keypadOpen) renderKeypad()
             handler.postDelayed(this, 1000L - (System.currentTimeMillis() % 1000L) + 20L)
         }
@@ -247,6 +248,9 @@ class StandbyActivity : Activity() {
     /** Every calendar event from the start of today on, and the rows Up next lists from them. */
     private var planEvents: List<PlanEvent> = emptyList()
     private var planRows: List<DayPlan.Row> = emptyList()
+
+    /** The clocks of the live lines on the screen, each with the time its activity began. */
+    private val liveClocks = ArrayList<Pair<TextView, Long>>()
 
     /** The row of Up next lit after a tap on the day bar, and the end of its light. */
     private var jumpRow: View? = null
@@ -939,12 +943,13 @@ class StandbyActivity : Activity() {
         val dayStart = DayPlan.dayStart(now, TimeZone.getDefault())
         if (demo) {
             // An event under way, and others through the day.
-            val sample = arrayListOf(
-                PlanEvent(now - 36 * 60_000L, now + 24 * 60_000L, "Budget review with finance"),
+            val sample = arrayListOf<PlanEvent>()
+            if (!DemoData.quiet) sample.add(PlanEvent(now - 36 * 60_000L, now + 24 * 60_000L, "Budget review with finance"))
+            sample.addAll(listOf(
                 PlanEvent(now + 94 * 60_000L, now + 154 * 60_000L, "Dinner with family"),
                 PlanEvent(now + 244 * 60_000L, now + 304 * 60_000L, "Badminton with Marcus"),
                 PlanEvent(now + 17 * 3_600_000L, now + 17 * 3_600_000L + 900_000L, "Team stand-up")
-            )
+            ))
             if (DemoData.busy) {
                 sample.add(PlanEvent(now + 19 * 3_600_000L, now + 20 * 3_600_000L, "Call with the accountant"))
                 sample.add(PlanEvent(now + 22 * 3_600_000L, now + 23 * 3_600_000L, "Dentist"))
@@ -1017,12 +1022,19 @@ class StandbyActivity : Activity() {
         val today = DayPlan.today(planEvents, dayStart)
         val (from, to) = DayPlan.range(dayStart, today)
         val marks = DayPlan.marks(today, from, to, now, dayBar.minMark())
-        dayBar.set(DayPlan.fraction(now, from, to), marks)
+        // The line for now is red while an event is under way, and white otherwise.
+        val underWay = planEvents.any { !it.allDay && it.begin <= now && now < it.end }
+        dayBar.set(DayPlan.fraction(now, from, to), marks, underWay)
         if (BuildConfig.DEBUG) {
             // For the emulator tests, which cannot see what is drawn: where now and the marks are.
             val later = marks.filter { it.state == DayPlan.LATER }
                 .joinToString(",") { String.format(Locale.US, "%.3f", (it.from + it.to) / 2f) }
-            DockLog.say(String.format(Locale.US, "bar: now=%.3f later=[%s]", DayPlan.fraction(now, from, to), later))
+            DockLog.say(
+                String.format(
+                    Locale.US, "bar: now=%.3f later=[%s] line=%s",
+                    DayPlan.fraction(now, from, to), later, if (underWay) "red" else "white"
+                )
+            )
         }
 
         planRows = DayPlan.rows(planEvents, now, dayStart, zone, MAX_EVENTS)
@@ -1050,7 +1062,10 @@ class StandbyActivity : Activity() {
                     time.visibility = View.GONE
                     title.text = event.title
                     title.typeface = displayFace
-                    title.setTextColor(getColor(R.color.text))
+                    // Red marks what is happening now: the icon and the title, as on a live line.
+                    title.setTextColor(getColor(R.color.live_text))
+                    row.findViewById<ImageView>(R.id.event_icon).setColorFilter(getColor(R.color.live))
+                    row.findViewById<View>(R.id.event_badge).setBackgroundResource(R.drawable.icon_bg_live)
                     val left = row.findViewById<TextView>(R.id.event_left)
                     left.text = DayPlan.leftText(event.end, now)
                     left.visibility = View.VISIBLE
@@ -1629,6 +1644,8 @@ class StandbyActivity : Activity() {
         val hidden = HashSet<String>()
         var leftOut = 0
         val all = currentItems().filter { item ->
+            // A live line names only what the user chose to call it: nothing to hide.
+            if (item.live) return@filter true
             // With reading on (the reading PIN was entered) everything shows as on an unlocked phone.
             val level = LockScreen.decide(
                 phoneLocked && !reading, follow, item.visibility, item.lockOverride, showNotifications,
@@ -1646,6 +1663,7 @@ class StandbyActivity : Activity() {
         val showPreviews = Prefs.showPreviews(this)
         val now = System.currentTimeMillis()
         if (openKey != null && (all.none { it.key == openKey } || openKey in hidden)) openKey = null
+        liveClocks.clear()
         openRow = null
         openSection = -1
 
@@ -1786,6 +1804,7 @@ class StandbyActivity : Activity() {
 
     /** One notification as a line, or opened up in place with its whole text. */
     private fun lineFor(item: DockItem, parent: ViewGroup, showPreviews: Boolean, now: Long, last: Boolean): View {
+        if (item.live) return liveLineFor(item, parent, now, last)
         val opened = showPreviews && item.key == openKey
         // Hidden as on the phone's lock screen: the app's name, and no sender or text.
         val hidden = !opened && item.key in hiddenKeys
@@ -1861,6 +1880,42 @@ class StandbyActivity : Activity() {
             )
         )
         return row
+    }
+
+    /**
+     * A live line: a red dot, the name the user gave the app, "Live" and how long it has run.
+     * It takes no touches: it opens nothing and cannot be cleared.
+     */
+    private fun liveLineFor(item: DockItem, parent: ViewGroup, now: Long, last: Boolean): View {
+        val row = LayoutInflater.from(this).inflate(R.layout.item_line, parent, false)
+        val icon = row.findViewById<ImageView>(R.id.icon)
+        icon.setImageResource(R.drawable.ic_live_dot)
+        val pad = dp(1.5f)
+        icon.setPadding(pad, pad, pad, pad)
+        (icon.parent as View).setBackgroundResource(R.drawable.icon_bg_live)
+        val sender = row.findViewById<TextView>(R.id.sender)
+        sender.text = item.title
+        sender.setTextColor(getColor(R.color.live_text))
+        val word = row.findViewById<TextView>(R.id.preview)
+        word.text = LiveLine.WORD
+        word.visibility = View.VISIBLE
+        val clock = row.findViewById<TextView>(R.id.time)
+        clock.text = LiveLine.elapsed(item.postTime, now)
+        clock.fontFeatureSettings = "tnum"
+        liveClocks.add(Pair(clock, item.postTime))
+        if (last) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+        row.contentDescription = "${item.title}, live"
+        row.isClickable = false
+        row.isFocusable = false
+        row.background = null
+        return row
+    }
+
+    /** The running time of each live line, once a second. */
+    private fun renderLiveClocks() {
+        if (liveClocks.isEmpty()) return
+        val now = System.currentTimeMillis()
+        for ((clock, started) in liveClocks) clock.text = LiveLine.elapsed(started, now)
     }
 
     private fun clear(item: DockItem) {

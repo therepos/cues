@@ -20,6 +20,12 @@
                                "whole=1 rows=2 titles=First|Second" (whole: the first row is not cut)
   ui.py bartap <name> <0..1>   print "x y" on the day bar in the saved dump <name>, that far along it
   ui.py barheight <name>       the height of the day bar's touch area in the saved dump <name>
+  ui.py liveline <name>        the live line in the saved dump <name>: "lines=1 first=1 name=Voice Memo
+                               word=Live clock=02:14" (first: it is the top row of NOW)
+  ui.py red <raw> <name> <what>
+                               how many clearly red pixels the raw screen capture <raw> (from
+                               "adb exec-out screencap", taken with the dump <name>) has inside a view:
+                               "id:day_bar", "event:0" (a row of Up next) or "desc:<description>"
   ui.py classcenter <class> [n] print "x y" for the nth node on screen of that class, for example EditText
   ui.py padlock <name>         where the padlock is in the saved dump <name>: inside the button row,
                                last in it, and as large as the battery circle and the other buttons
@@ -218,6 +224,72 @@ def events(name):
     return f"whole={whole} rows={len(rows)} titles={'|'.join(r[2] for r in rows)}"
 
 
+def liveline(name):
+    """The live line of NOW in the saved dump <name>."""
+    try:
+        root = ET.fromstring(open(f"{OUT}/{name}.xml", "rb").read())
+    except (OSError, ET.ParseError):
+        return "lines=0 first=0 name= word= clock="
+    rows = []
+    for n in root.iter("node"):
+        if (n.get("resource-id") or "").endswith(":id/now_rows"):
+            rows = list(n)
+            break
+    live = [r for r in rows if (r.get("content-desc") or "").endswith(", live")]
+    if not live:
+        return "lines=0 first=0 name= word= clock="
+
+    def text(row, rid):
+        for n in row.iter("node"):
+            if (n.get("resource-id") or "").endswith(":id/" + rid):
+                return " ".join((n.get("text") or "").split())
+        return ""
+
+    row = live[0]
+    first = 1 if rows and rows[0] is row else 0
+    return (f"lines={len(live)} first={first} name={text(row, 'sender')} word={text(row, 'preview')} "
+            f"clock={text(row, 'time')}")
+
+
+def red(raw, name, what):
+    """Clearly red pixels (the red of what is happening now, not amber, not the soft red of its
+    text) of a raw screen capture inside one view of the dump taken with it."""
+    try:
+        root = ET.fromstring(open(f"{OUT}/{name}.xml", "rb").read())
+        data = open(raw, "rb").read()
+    except (OSError, ET.ParseError):
+        return "none"
+    kind, _, want = what.partition(":")
+    target = None
+    for n in root.iter("node"):
+        rid = (n.get("resource-id") or "").rpartition(":id/")[2]
+        if kind == "id" and rid == want:
+            target = n
+        elif kind == "desc" and (n.get("content-desc") or "") == want:
+            target = n
+        elif kind == "event" and rid == "events":
+            rows = list(n)
+            target = rows[int(want)] if int(want) < len(rows) else None
+        if target is not None:
+            break
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", target.get("bounds", "")) if target is not None else None
+    if not m or len(data) < 12:
+        return "none"
+    x1, y1, x2, y2 = map(int, m.groups())
+    width, height = int.from_bytes(data[0:4], "little"), int.from_bytes(data[4:8], "little")
+    start = len(data) - width * height * 4
+    if width <= 0 or height <= 0 or start < 12:
+        return "none"
+    count = 0
+    for y in range(max(y1, 0), min(y2, height)):
+        row = start + (y * width + max(x1, 0)) * 4
+        line = data[row:row + (min(x2, width) - max(x1, 0)) * 4]
+        for i in range(0, len(line) - 3, 4):
+            if line[i] >= 215 and line[i + 1] <= 130 and line[i + 2] <= 125:
+                count += 1
+    return str(count)
+
+
 def bar_box(name):
     try:
         saved = nodes(open(f"{OUT}/{name}.xml", "rb").read())
@@ -307,6 +379,12 @@ def main():
         return 1
     if cmd == "layout":
         print(layout(arg))
+        return 0
+    if cmd == "liveline":
+        print(liveline(arg))
+        return 0
+    if cmd == "red":
+        print(red(arg, sys.argv[3], sys.argv[4]))
         return 0
     if cmd == "events":
         print(events(arg))

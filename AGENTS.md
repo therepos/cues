@@ -65,9 +65,10 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     touch lock, the hint above the button row, the strips, the keypad for the reading PIN and the rotate button.
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
     `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
-    `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
-    handed back, `hidden`: the "N more" count), `MediaNotice` (which notifications are a player's) and
-    `LockScreen.decide` (what a locked phone may show: in full, hidden, or left out).
+    live lines first, `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
+    handed back, `hidden`: the "N more" count), `MediaNotice` (which notifications are a player's),
+    `LockScreen.decide` (what a locked phone may show: in full, hidden, or left out) and `LiveLine` (the
+    apps chosen for a live line and their names, which notifications make one, its start and running time).
   - `DayPlan.kt`: pure and unit-tested. `DayPlan` (the rows of Up next, what the day bar covers and
     marks, where on the bar they are drawn, and which event a tap on it picks) and `PauseRules` (how long a
     pause lasts and how it is said). `DayBarView.kt` draws the bar and takes the taps on it.
@@ -81,7 +82,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise. `TimerRingView.kt`:
     the Timer button, an outline at rest and a draining ring with the minutes left while a session runs.
   - `MainActivity.kt`: setup steps and options; `TestHook` (debug builds only) for the emulator tests.
-  - `ButtonsActivity.kt`, `AppPickerActivity.kt`: the choosers for the buttons and for the apps that need attention.
+  - `ButtonsActivity.kt`, `AppPickerActivity.kt`, `LivePickerActivity.kt`: the choosers for the buttons, for the
+    apps that need attention and for the apps that get a live line.
   - `DockState.kt`: shared state, `DockLog` (logcat tag `Cues`), `Prefs`.
   - `PomodoroEngine.kt` (the timer's cycle of work and breaks, a pure state machine, unit-tested),
     `Pomodoro.kt` (storage, alarm, alert).
@@ -234,6 +236,14 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - The day runs between the bar's rounded ends, 4dp in from each side (`DayPlan.barX`): a mark at the very
     end of the day (the owner's event at 23:59) used to lie in the rounding and looked cut off. A timed event
     without a length is marked too, at the least width (3dp), which reaches back from the end of the bar.
+  - Red marks what is happening now, in three places (the owner, 31 Dec 2026): a live line, the event under
+    way in Up next and the line on the day bar. Red is `live` #FF5A4F, on the dark red circle `live_bg`
+    #2A1513 for an icon; a name or title beside it is the soft red `live_text` #FFB3AD. Amber stays for what
+    is ahead (the time left, the next event's time) and for attention (the badges).
+  - The event under way in Up next: its calendar icon red on the dark red circle, its title soft red and
+    bold, "24 min left" in grey (`text_3`; it was soft amber).
+  - The line on the day bar is red with a soft glow while an event is under way, and white when none is
+    (`DayBarView.set(..., underWay)`). A dark edge beside the red line keeps it clear of the amber.
   - NOW and MAIL fill the lists side from top to bottom, level with the top and the bottom of the clock
     side. Each has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that
     edge cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on
@@ -267,6 +277,24 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     in `StandbyActivity` (`HEADING_DP`, `LINE_DP`): change both together.
   - A mostly sideways drag on a line clears it, a mostly vertical one scrolls its section
     (`SwipeDismissTouchListener` gives way past the touch slop).
+- The live line: a line pinned at the top of NOW while an app the user chose has an activity in progress
+  (the owner's case: a voice recording that he wants to see is still running).
+  - Source: ongoing notifications, which are otherwise left out as before, from the apps ticked under "Live
+    line" on the setup screen (`LivePickerActivity`, `Prefs.liveApps`: package to name). Ticking an app asks
+    "Show as", with the app's own name filled in; unticking takes it out. Nothing is chosen by default.
+  - The line shows a red dot, the "Show as" name in soft red, the word "Live" and the time it has run
+    ("02:14", "1:02:14" from an hour on), ticking each second. Never the notification's title or text, nor
+    the app's real name: the owner shows Samsung's Voice Recorder as "Voice Memo", because the real name
+    draws questions from someone who happens to see the phone. An onlooker must learn nothing from it.
+  - It is not counted in the amber badge, cannot be swiped away, and a tap does nothing: it must not open
+    the app or reveal anything on a locked phone. It shows on a locked phone too, whatever the lock screen
+    rule and "Show message text" say, as it names only what the user chose to call it. One line for each
+    chosen app that is live, the longest running first (`Sections.split` puts them first).
+  - The time counts from the notification's own stopwatch when it has one (`when` with
+    `EXTRA_SHOW_CHRONOMETER`, not counting down), else from when it was posted; the listener keeps the
+    earliest start it has seen for an app (`liveSince`), as an app without a stopwatch may post its
+    notification afresh every second (`LiveLine.started`, `LiveLine.since`, unit-tested).
+  - `PRIVACY.md` says what is noted for it. Keep the two in step.
 - An app needs attention when (covered and not unticked) or ticked. Covered: the built-in chat and mail lists in
   `DockListenerService`, or seen sending a notification with category message, email, call or missed call
   (`Prefs.seenApps`, package names only). The old `attention_apps` set is carried over as ticked apps.
@@ -366,7 +394,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   part 1 the sample screens sideways and upright, lines, the button row and its strips (`stretch_buttons`,
   `stretch_screens`, and `checks_screens` on their dumps) and the lists sideways (`stretch_lists_sideways`);
   part 2 setup, real notifications, the choosers and the pomodoro;
-  part 3 opening and closing by itself on a charger and without one, lying flat, and Pause (`stretch_pause`);
+  part 3 opening and closing by itself on a charger and without one, lying flat, Pause (`stretch_pause`)
+  and what is red, with the live line's chooser (`stretch_live`);
   part 4 the lists upright (`stretch_lists_upright`), the locked phone, the reading PIN and the call.
 - A part starts from nothing: it sets the options, notification access and notifications it needs in its own
   function at the end of the script (`start_closed` is the state parts 3 and 4 open by themselves from). A new
@@ -412,6 +441,16 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   build logs `bar: tap at 0.630, row 2`. `ui.py bartap <dump> <fraction>` turns a fraction into a place to tap.
 - The sample events follow the clock, so late in the emulator's evening there is no later event today:
   `bar_tap_jumps_to_event` then reads `later_marks=0 skipped`, which the check accepts.
+- `live` puts a sample live line ("Voice Memo", 2:14 running when the screen opens) at the top of NOW and
+  `nolive` takes it away; `quiet` takes the event under way out of the sample events and `notquiet` puts it
+  back; `liveapp=<package>` chooses an app for a live line, shown as "Focus", and `noliveapps` unticks all.
+- Colours are not in a screen dump. `ui.py red <raw capture> <dump> <view>` counts the clearly red pixels
+  inside one view (`id:day_bar`, `event:0`, `desc:<description>`) of a raw capture (`adb exec-out screencap`
+  without `-p`, kept out of the results: it is 10 MB) taken with the dump. Debug builds also log
+  `line=red` or `line=white` at the end of the `bar: now=...` line. `ui.py liveline` reads the live line.
+- `cmd notification post` cannot post an ongoing notification, so the live line's checks use the sample
+  line (`live`). `info_live_line_real_notification` tries a real one, the Clock app's timer, where the
+  emulator has it; it is not part of the verdict.
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
@@ -478,7 +517,12 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   eye in the button row; the new icons and the
   hints; the taps on the day bar (the jump to the event under way from the white line and to a later event
   from its mark, the lit row, whether a finger finds the bar), all-day events last in Up next and the mark of
-  an event at the end of the day inside the bar; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
+  an event at the end of the day inside the bar; amber as the time left on the day bar; red for what is
+  happening now (the event under way, the line on the day bar: whether the red line reads well against the
+  amber on his screen); the live line, above all whether Samsung's Voice Recorder posts an ongoing
+  notification while recording and whether it carries a stopwatch (without one the time counts from when
+  Cues first saw it), whether the line goes when the recording ends or is paused, and the "Show as"
+  dialog with Samsung's keyboard; the live line on a locked phone was not walked through at all; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
   music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
   settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and
   its keypad. Also lying flat with the

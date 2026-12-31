@@ -99,6 +99,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.button_apps).setOnClickListener {
             startActivity(Intent(this, AppPickerActivity::class.java))
         }
+        findViewById<Button>(R.id.button_live).setOnClickListener {
+            startActivity(Intent(this, LivePickerActivity::class.java))
+        }
         findViewById<Button>(R.id.button_read_pin).setOnClickListener { readingPinDialog() }
         findViewById<Button>(R.id.button_resume).setOnClickListener {
             Prefs.setPausedUntil(this, 0L)
@@ -345,6 +348,7 @@ class MainActivity : Activity() {
 
         findViewById<TextView>(R.id.apps_summary).text =
             AttentionApps.summary(Prefs.addedApps(this).size, Prefs.removedApps(this).size)
+        findViewById<TextView>(R.id.live_summary).text = LiveLine.summary(Prefs.liveApps(this))
         findViewById<TextView>(R.id.buttons_summary).text = ButtonChoice.summary(Prefs.buttons(this))
         findViewById<TextView>(R.id.read_pin_summary).text =
             if (ReadingPin.isSet(Prefs.readPin(this))) "Set" else "Not set"
@@ -419,6 +423,12 @@ object TestHook {
                 // Sample content with more lines and events than fit, so the sections scroll.
                 "busy" -> DemoData.busy = true
                 "notbusy" -> DemoData.busy = false
+                // A sample live line at the top of NOW; "quiet" takes the event under way out of the sample.
+                "live" -> DemoData.live = true
+                "nolive" -> DemoData.live = false
+                "quiet" -> DemoData.quiet = true
+                "notquiet" -> DemoData.quiet = false
+                "noliveapps" -> Prefs.setLiveApps(activity, emptyMap())
                 "longstrips" -> DockState.stripMs = 60_000L
                 "shortstrips" -> DockState.stripMs = 6000L
                 // Hints ("Vibrate", "The phone did not allow that") that stay long enough to be looked at.
@@ -455,6 +465,11 @@ object TestHook {
                 // "buttons=music+torch+timer", or "buttons=" for none; "readpin=2580" sets the reading PIN.
                 else -> if (t.startsWith("buttons=")) {
                     Prefs.setButtons(activity, t.substringAfter('=').split('+'))
+                } else if (t.startsWith("liveapp=")) {
+                    // "liveapp=com.example.app": that app's activity in progress shows as "Focus".
+                    Prefs.setLiveApps(
+                        activity, LiveLine.choose(Prefs.liveApps(activity), t.substringAfter('='), "Focus", "Focus")
+                    )
                 } else if (t.startsWith("readpin=")) {
                     Prefs.setReadPin(activity, ReadingPin.store(t.substringAfter('=')))
                 }

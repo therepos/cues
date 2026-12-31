@@ -424,6 +424,33 @@ def main():
           "a tap on a later event's mark on the day bar should bring that event to the top of Up next")
     check("bar_tap_locked_does_nothing", want(locked=1, taps=0, same_rows=1, unlocked=1, taps_after=1, top_after=1),
           "with touches locked a tap on the day bar should do nothing, and work again after the unlock")
+    check("live_line_shows", lambda d: want(lines=1, first=1, name_ok=1, word_ok=1, clock_ok=1, described=1,
+                                            now_count=2)(d) and nums(d).get("red", 0) >= 50,
+          "the sample live line should be the first row of NOW, with its name, Live, a running time and a red "
+          "dot, and should not be counted in the badge")
+    check("live_line_clock_runs", lambda d: nums(d).get("after", 0) > nums(d).get("before", 0) >= 200,
+          "the time on the live line should run on")
+    check("live_line_takes_no_touches", lambda d: "StandbyActivity" in d
+          and want(line=1, open_app=0, jia_hui=1)(d),
+          "a tap or a swipe on the live line should change nothing")
+    check("live_line_absent_when_nothing_is_live", lambda d: want(line=0, word=0)(d)
+          and nums(d).get("now_count", -1) == nums(d).get("now_count_with_line", -2),
+          "without something in progress there should be no live line, and the badge should count the same")
+    check("live_line_upright", lambda d: want(lines=1, first=1)(d) and nums(d).get("red", 0) >= 50
+          and nums(d).get("bar_red", 0) >= 20,
+          "upright the live line should be the first row of NOW, and the line on the day bar red")
+    check("event_under_way_red", lambda d: want(under_way=1, next_event_red=0)(d) and nums(d).get("red", 0) >= 5,
+          "the event under way should have a red icon in Up next, and the next event none")
+    check("tracker_red_with_event", lambda d: "line=red" in d and nums(d).get("red", 0) >= 20,
+          "the line on the day bar should be red while an event is under way")
+    check("tracker_white_without_event", lambda d: "line=white" in d
+          and want(red=0, under_way=0, first_event_red=0)(d),
+          "with no event under way the line on the day bar should be white and nothing in Up next red")
+    check("live_chooser", lambda d: "summary_before=Off " in d and d.rstrip().endswith("summary_after=Voice_Memo")
+          and want(intro=1, show_as=1, filled=1, typed=1, listed=1)(d),
+          "the live line chooser should ask what to show a ticked app as, and keep the name typed")
+    check("live_chooser_untick", lambda d: want(dialog=0, listed=1, renamed=0)(d) and d.rstrip().endswith("summary=Off"),
+          "unticking an app in the live line chooser should take it out again")
     check("vertical_drag_does_not_clear", want(jia_hui=1, marcus=1, open_app=0, now_count=5),
           "dragging a section up and down should neither clear nor open a line")
     check("vertical_drag_on_line_does_nothing", want(marcus=1, open_app=0, now_count=2),

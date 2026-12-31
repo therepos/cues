@@ -50,6 +50,11 @@
             android:label="Apps that need attention" />
 
         <activity
+            android:name=".LivePickerActivity"
+            android:exported="false"
+            android:label="Live line" />
+
+        <activity
             android:name=".ButtonsActivity"
             android:exported="false"
             android:label="Buttons" />

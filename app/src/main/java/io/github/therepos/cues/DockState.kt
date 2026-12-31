@@ -22,7 +22,12 @@ data class DockItem(
     /** What the notification asks to show on the lock screen (Notification.VISIBILITY_...). */
     val visibility: Int = LockScreen.VISIBILITY_PRIVATE,
     /** What the user chose for that app or channel on the lock screen, or LockScreen.NO_OVERRIDE. */
-    val lockOverride: Int = LockScreen.NO_OVERRIDE
+    val lockOverride: Int = LockScreen.NO_OVERRIDE,
+    /**
+     * A live line (LiveLine): [title] is the name the user gave the app and [postTime] when the
+     * activity began. It carries nothing of the notification itself and cannot be tapped or cleared.
+     */
+    val live: Boolean = false
 ) {
     companion object {
         const val KIND_CHAT = 0
@@ -247,6 +252,10 @@ object Prefs {
     /** Apps seen sending a message, email or call notification: package names only. */
     fun seenApps(c: Context): Set<String> = set(c, "apps_seen")
     fun setSeenApps(c: Context, v: Set<String>) = setSet(c, "apps_seen", v)
+
+    /** The apps whose activity in progress gets a live line, each with the name it is shown as. */
+    fun liveApps(c: Context): Map<String, String> = LiveLine.parse(set(c, "live_apps"))
+    fun setLiveApps(c: Context, v: Map<String, String>) = setSet(c, "live_apps", LiveLine.store(v))
 
     /** The chosen buttons under the clock, in screen order. */
     fun buttons(c: Context): List<String> = ButtonChoice.parse(sp(c).getString("buttons", null))

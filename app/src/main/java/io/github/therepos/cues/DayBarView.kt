@@ -12,7 +12,8 @@ import android.view.ViewConfiguration
 import kotlin.math.abs
 
 /**
- * The thin day bar over Up next: a white line at the exact time, amber from that line to the
+ * The thin day bar over Up next: a line at the exact time (white, or red while an event is
+ * under way), amber from that line to the
  * right end for the part of the day still left (it shrinks as the day goes, as the timer's ring
  * drains), the dark track for the part used, and marks for today's events: dark on the amber
  * for what is still to come, a quiet grey on the track for what is over. A tap on it jumps to an event
@@ -33,6 +34,9 @@ class DayBarView @JvmOverloads constructor(
     private var now = 0f
     private var marks: List<DayPlan.Mark> = emptyList()
 
+    /** An event is under way: the line for now is red and glows, as what is happening now does. */
+    private var underWay = false
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
     private val clip = Path()
@@ -43,6 +47,7 @@ class DayBarView @JvmOverloads constructor(
     private val aheadMark = 0xFF7A5A1E.toInt()
     private val overMark = 0xFF4A4A4A.toInt()
     private val line = 0xFFFFFFFF.toInt()
+    private val liveLine = context.getColor(R.color.live)
 
     private var downX = 0f
     private var downY = 0f
@@ -63,9 +68,10 @@ class DayBarView @JvmOverloads constructor(
     }
 
     /** [now] and the marks run from 0, the start of the bar, to 1. */
-    fun set(now: Float, marks: List<DayPlan.Mark>) {
+    fun set(now: Float, marks: List<DayPlan.Mark>, underWay: Boolean) {
         this.now = now.coerceIn(0f, 1f)
         this.marks = marks
+        this.underWay = underWay
         invalidate()
     }
 
@@ -131,9 +137,22 @@ class DayBarView @JvmOverloads constructor(
         canvas.restoreToCount(save)
 
         // The line for now is a little taller than the bar.
-        paint.color = line
         val half = 1f * density
         val tall = LINE_DP * density / 2f
+        if (underWay) {
+            // The glow: the same red, faint and wider, in two steps; then a dark edge, so that
+            // the red line stands clear of the amber beside it.
+            for ((spread, alpha) in GLOW) {
+                val by = spread * density
+                paint.color = (liveLine and 0x00FFFFFF) or (alpha shl 24)
+                box.set(nowX - half - by, centre - tall - by, nowX + half + by, centre + tall + by)
+                canvas.drawRoundRect(box, half + by, half + by, paint)
+            }
+            paint.color = 0xB0000000.toInt()
+            box.set(nowX - half - density, centre - bar / 2f, nowX + half + density, centre + bar / 2f)
+            canvas.drawRect(box, paint)
+        }
+        paint.color = if (underWay) liveLine else line
         box.set(nowX - half, centre - tall, nowX + half, centre + tall)
         canvas.drawRoundRect(box, half, half, paint)
     }
@@ -146,6 +165,9 @@ class DayBarView @JvmOverloads constructor(
         private const val CENTRE_DP = 20f
         private const val LINE_DP = 14f
         private const val MARK_DP = 3f
+
+        /** The glow of the red line: how far each step reaches beyond the line, in dp, and how strong it is. */
+        private val GLOW = listOf(Pair(4f, 0x30), Pair(2f, 0x60))
 
         /** A tap this close to the line for now is a tap on it. */
         private const val NEAR_DP = 16f

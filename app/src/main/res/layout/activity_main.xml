@@ -471,6 +471,23 @@
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 
+        <Button
+            android:id="@+id/button_live"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="52dp"
+            android:text="Live line" />
+
+        <TextView
+            android:id="@+id/live_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Off"
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

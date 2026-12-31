@@ -258,6 +258,9 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         DockState.notifyChanged()
     }
 
+    /** When each app's live line began, kept between refreshes (LiveLine.since). */
+    private val liveSince = HashMap<String, Long>()
+
     private fun buildItems(): List<DockItem> {
         val active: Array<StatusBarNotification>? = try {
             activeNotifications
@@ -275,11 +278,28 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         var seen = Prefs.seenApps(this)
         val ranking = Ranking()
         val out = ArrayList<DockItem>()
+        val liveApps = Prefs.liveApps(this)
+        val liveNow = HashMap<String, Long>()
+        val nowMs = System.currentTimeMillis()
         for (sbn in sbns) {
             val pkg = sbn.packageName ?: continue
             if (pkg == packageName) continue
             val n = sbn.notification ?: continue
-            if (sbn.isOngoing) continue
+            if (sbn.isOngoing) {
+                // An activity in progress is left out, unless the user chose its app for a live
+                // line: then only the fact and its start are taken, nothing of what it says.
+                val summary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0
+                if (LiveLine.shows(true, summary, false, pkg in liveApps)) {
+                    val extras = n.extras
+                    val chronometer = extras?.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false) == true
+                    val countDown = extras?.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false) == true
+                    val started = LiveLine.started(n.`when`, chronometer, countDown, sbn.postTime, nowMs)
+                    val stopwatch = LiveLine.hasStopwatch(n.`when`, chronometer, countDown, nowMs)
+                    val since = LiveLine.since(liveSince[pkg], started, stopwatch)
+                    liveNow[pkg] = minOf(liveNow[pkg] ?: since, since)
+                }
+                continue
+            }
             if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) continue
             var lockOverride = LockScreen.NO_OVERRIDE
             if (rankingMap != null && rankingMap.getRanking(sbn.key, ranking)) {
@@ -348,7 +368,17 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             )
         }
         out.sortWith(compareByDescending<DockItem> { it.priority }.thenByDescending { it.postTime })
-        return out
+        // The live lines, one for each chosen app with an activity in progress, the longest first.
+        liveSince.clear()
+        liveSince.putAll(liveNow)
+        val live = liveNow.entries.sortedBy { it.value }.map { (pkg, since) ->
+            val name = liveApps[pkg] ?: LiveLine.WORD
+            DockItem(
+                key = "live:$pkg", pkg = pkg, appLabel = name, title = name, text = "", postTime = since,
+                priority = false, kind = DockItem.KIND_OTHER, contentIntent = null, clearable = false, live = true
+            )
+        }
+        return live + out
     }
 
     /**

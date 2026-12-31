@@ -361,4 +361,108 @@ class ChoicesTest {
             onLockScreen(visibility = LockScreen.VISIBILITY_SECRET, showNotifications = null, showContent = null)
         )
     }
+
+    private fun liveItem(key: String, kind: Int = DockItem.KIND_OTHER) =
+        DockItem(key, "pkg.$key", "Voice Memo", "Voice Memo", "", 900_000L, false, kind, null, false, live = true)
+
+    @Test
+    fun aLiveLineIsPinnedAtTheTopOfNowAndNotCounted() {
+        val items = listOf(
+            item("chat", true, DockItem.KIND_CHAT, 2),
+            item("mail1", true, DockItem.KIND_MAIL, 3),
+            liveItem("live"),
+            item("news", false, DockItem.KIND_OTHER, 1),
+            liveItem("mailapp", DockItem.KIND_MAIL)
+        )
+        val split = Sections.split(items)
+        // Above the attention lines, one line for each, whatever kind of app it is.
+        assertEquals(listOf("live", "mailapp", "chat", "news"), split.now.map { it.key })
+        assertEquals(listOf("mail1"), split.mail.map { it.key })
+        // The amber badges count what needs attention: the live lines are not among it.
+        assertEquals(1, split.nowBadge)
+        assertEquals(1, split.mailBadge)
+        // Alone, it still makes a NOW section, with no badge.
+        val alone = Sections.split(listOf(liveItem("live")))
+        assertEquals(listOf("live"), alone.now.map { it.key })
+        assertEquals(0, alone.nowBadge)
+    }
+
+    @Test
+    fun onlyAnOngoingNotificationOfAChosenAppMakesALiveLine() {
+        assertTrue(LiveLine.shows(ongoing = true, groupSummary = false, ownApp = false, chosen = true))
+        // Not chosen: left out, as every ongoing notification was before.
+        assertFalse(LiveLine.shows(ongoing = true, groupSummary = false, ownApp = false, chosen = false))
+        // A chosen app's ordinary notification is not an activity in progress.
+        assertFalse(LiveLine.shows(ongoing = false, groupSummary = false, ownApp = false, chosen = true))
+        assertFalse(LiveLine.shows(ongoing = true, groupSummary = true, ownApp = false, chosen = true))
+        assertFalse(LiveLine.shows(ongoing = true, groupSummary = false, ownApp = true, chosen = true))
+    }
+
+    @Test
+    fun aLiveAppIsChosenRenamedAndRemoved() {
+        val none = LiveLine.parse(null)
+        assertTrue(none.isEmpty())
+        assertEquals("Off", LiveLine.summary(none))
+        // Ticked with the name left as the app's own.
+        val own = LiveLine.choose(none, "com.sec.android.app.voicenote", "Voice Recorder", "Voice Recorder")
+        assertEquals(mapOf("com.sec.android.app.voicenote" to "Voice Recorder"), own)
+        // Shown as something else: only that name is kept and shown.
+        val renamed = LiveLine.choose(own, "com.sec.android.app.voicenote", "  Voice   Memo ", "Voice Recorder")
+        assertEquals("Voice Memo", renamed["com.sec.android.app.voicenote"])
+        assertEquals(1, renamed.size)
+        assertEquals("Voice Memo", LiveLine.summary(renamed))
+        // Nothing typed: the app's own name. A long name is cut.
+        assertEquals("Voice Recorder", LiveLine.name("   ", "Voice Recorder"))
+        assertEquals("Voice Recorder", LiveLine.name(null, "Voice Recorder"))
+        assertEquals(LiveLine.MAX_NAME, LiveLine.name("x".repeat(80), "App").length)
+        assertEquals("Live", LiveLine.name("", ""))
+        // Kept and read back; a second app; the summary in the order of the alphabet.
+        val two = LiveLine.choose(renamed, "com.example.timer", "", "Stopwatch")
+        assertEquals(two, LiveLine.parse(LiveLine.store(two)))
+        assertEquals("Stopwatch, Voice Memo", LiveLine.summary(two))
+        // Unticked: gone; unticking what is not there changes nothing.
+        val one = LiveLine.remove(two, "com.sec.android.app.voicenote")
+        assertEquals(mapOf("com.example.timer" to "Stopwatch"), one)
+        assertEquals(one, LiveLine.remove(one, "com.nobody"))
+        assertTrue(LiveLine.remove(one, "com.example.timer").isEmpty())
+        // What cannot be read is dropped, not shown.
+        assertEquals(mapOf("a.b" to "Name"), LiveLine.parse(setOf("a.b\tName", "broken", "\tNo app", "c.d\t  ")))
+        assertEquals(none, LiveLine.choose(none, " ", "Name", "Name"))
+    }
+
+    @Test
+    fun aLiveLineCountsFromTheStopwatchOrFromWhenItWasPosted() {
+        val now = 10_000_000L
+        // The notification's own stopwatch, when it has one.
+        assertEquals(9_000_000L, LiveLine.started(9_000_000L, true, false, 9_500_000L, now))
+        assertTrue(LiveLine.hasStopwatch(9_000_000L, true, false, now))
+        // None, one that counts down, or one that makes no sense: when it was posted.
+        assertEquals(9_500_000L, LiveLine.started(9_000_000L, false, false, 9_500_000L, now))
+        assertEquals(9_500_000L, LiveLine.started(11_000_000L, true, true, 9_500_000L, now))
+        assertEquals(9_500_000L, LiveLine.started(11_000_000L, true, false, 9_500_000L, now))
+        assertEquals(9_500_000L, LiveLine.started(0L, true, false, 9_500_000L, now))
+        assertFalse(LiveLine.hasStopwatch(0L, true, false, now))
+        // Never in the future.
+        assertEquals(now, LiveLine.started(0L, false, false, now + 5_000L, now))
+        // An app that posts afresh every second does not start from nothing each time.
+        assertEquals(9_500_000L, LiveLine.since(null, 9_500_000L, false))
+        assertEquals(9_500_000L, LiveLine.since(9_500_000L, 9_999_000L, false))
+        assertEquals(9_400_000L, LiveLine.since(9_500_000L, 9_400_000L, false))
+        // A stopwatch is believed as it is, also after a pause moved it on.
+        assertEquals(9_800_000L, LiveLine.since(9_500_000L, 9_800_000L, true))
+    }
+
+    @Test
+    fun theTimeALiveLineHasRunIsSaidInMinutesAndSeconds() {
+        assertEquals("00:00", LiveLine.elapsed(1_000L, 1_000L))
+        assertEquals("00:00", LiveLine.elapsed(1_000L, 1_999L))
+        assertEquals("00:01", LiveLine.elapsed(1_000L, 2_000L))
+        assertEquals("02:14", LiveLine.elapsed(0L, 134_000L))
+        assertEquals("59:59", LiveLine.elapsed(0L, 3_599_999L))
+        assertEquals("1:00:00", LiveLine.elapsed(0L, 3_600_000L))
+        assertEquals("1:02:14", LiveLine.elapsed(0L, 3_734_000L))
+        assertEquals("12:00:05", LiveLine.elapsed(0L, 43_205_000L))
+        // A clock set back does not show a time below nothing.
+        assertEquals("00:00", LiveLine.elapsed(5_000L, 1_000L))
+    }
 }
