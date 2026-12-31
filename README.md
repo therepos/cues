@@ -1,25 +1,40 @@
-# Cues
+## Usage
 
-A charging screen for Android: a large clock, your next calendar events and the messages and emails that need attention. It opens by itself when the phone is locked and resting on a charger or stand, sideways or upright, and optionally lying flat or without a charger.
+A charging screen for Android: a clock, the next calendar events and the messages that need attention, while the phone rests on a charger or stand.
+
+## Structure
+
+```
+cues
+├── .github
+│   ├── scripts
+│   └── workflows
+├── app
+├── store
+├── licenses
+├── AGENTS.md
+└── PRIVACY.md
+```
+
+- **scripts** - the walkthrough that drives the app through every screen in an emulator, and its pass or fail check.
+- **workflows** - every change to `main` is built and tested on Android 14 and 16, and published as a release when both pass.
+- **app** - the app itself.
+- **store** - Google Play: the steps to publish, the listing text, the form answers and the pictures.
+- **licenses** - the licence of the font used in the store banner.
+- **PRIVACY.md** - the privacy policy: Cues works entirely on the phone and has no internet access.
 
 ## Install
 
-1. Download `Cues.apk` from the latest release. (`Google-Play-Cues.aab` is for uploading to Google Play; a phone cannot install it.)
-2. On a Samsung phone, turn off Auto Blocker (Settings > Security and privacy) while installing.
-3. Open Cues and work through the setup list: notification access, appear on top, and optionally calendar, battery and exact timer alerts.
+- **Download** - get `Cues.apk` from the latest release. `Google-Play-Cues.aab` is for Google Play; a phone cannot install it.
+- **Samsung** - turn off Auto Blocker (Settings > Security and privacy) while installing.
+- **Play Protect** - may block the install, as the app reads notifications: pause "Scan apps with Play Protect", install, switch it back on.
+- **Setup** - opening by itself needs notification access and appear on top; calendar, battery and exact timer alerts are optional.
+- **Greyed out** - a notification access switch that cannot be tapped: Settings > Apps > Cues, three dots, "Allow restricted settings".
+- **Dockby** - the app's old name. Cues is a different app to the phone: uninstall Dockby and set Cues up again.
+- **Results** - each build's screenshots, test results and APK are on the `ci-build-output` branch.
 
-If the notification access switch is greyed out, go to Settings > Apps > Cues, tap the three dots at the top right and choose "Allow restricted settings".
+## References
 
-## Build
-
-Every push to `main` builds the app with GitHub Actions, runs the unit tests and lint, and walks through every screen in an emulator. The results, screenshots and the APK go to the `ci-build-output` branch.
-
-If the repo secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` exist, the APK is signed in the workflow and published as a GitHub release named after the version (1.0.<build number>), together with the app bundle for Google Play, signed with the same key. Without them the APK is unsigned and must be signed with the Cues key before installing.
-
-## Google Play
-
-The steps for publishing on Google Play, the store text, the answers to Google's forms and the store pictures are in [store/GOOGLE-PLAY.md](store/GOOGLE-PLAY.md).
-
-## Privacy
-
-Cues works entirely on the phone and has no internet access. See [PRIVACY.md](PRIVACY.md).
+- [Latest release](https://github.com/therepos/cues/releases/latest)
+- [Privacy policy](PRIVACY.md)
+- [Google Play steps](store/GOOGLE-PLAY.md)
