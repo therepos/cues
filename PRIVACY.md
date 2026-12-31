@@ -26,7 +26,7 @@ Cues only gets access to the things below after you switch each one on yourself.
 ## What Cues stores
 
 Only your settings (for example the clock style, your second city, the buttons you chose, the
-apps you ticked or unticked and the state of the pomodoro timer), the package names of apps
+apps you ticked or unticked, the state of the timer and, while Cues is paused, until when), the package names of apps
 that have sent a message, email or call notification, and a short log: the last 60 times the
 screen opened, closed or did not open by itself, each with the time and the reason (for example
 "Closed: switched off with the power button"), and any time the phone refused one of the
@@ -55,8 +55,8 @@ you tap it, so that you can paste it somewhere yourself. Cues sends it nowhere.
   music is playing and controlling it, and switching do not disturb and the sound mode.
 - **Appear on top**: lets the charging screen open by itself over the lock screen.
 - **Calendar** (optional): reads upcoming events as described above.
-- **Notifications** (optional): lets the pomodoro timer tell you when time is up while Cues is closed.
-- **Alarms and reminders** (optional): lets the pomodoro timer ring exactly on time.
+- **Notifications** (optional): lets the timer tell you when time is up while Cues is closed.
+- **Alarms and reminders** (optional): lets the timer ring exactly on time.
 - **Vibrate and keep awake**: for the timer alert, and to notice when the phone is put on its stand.
 - The Torch button needs no permission: it switches the camera light without using the camera.
 

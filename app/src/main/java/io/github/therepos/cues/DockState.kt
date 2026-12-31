@@ -85,7 +85,7 @@ object DockState {
     /** The phone was picked up during a session that is running on battery. */
     @Volatile var pickedUp = false
 
-    /** Uptime of the last pomodoro session change, so the screen can pulse. */
+    /** Uptime of the last change of stage of the timer, so its button can pulse. */
     @Volatile var pomodoroPulseAt = 0L
 
     private val main = Handler(Looper.getMainLooper())
@@ -174,8 +174,12 @@ object Prefs {
     fun secondZone(c: Context): String? = sp(c).getString("second_zone", null)?.takeIf { it.isNotEmpty() }
     fun setSecondZone(c: Context, v: String?) = sp(c).edit().putString("second_zone", v ?: "").apply()
 
-    fun pomodoroShown(c: Context) = bool(c, "pomo_shown", false)
-    fun setPomodoroShown(c: Context, v: Boolean) = setBool(c, "pomo_shown", v)
+    /**
+     * Until when Cues is paused with the Pause button: 0 for not paused, PauseRules.NO_END for
+     * until Resume is tapped.
+     */
+    fun pausedUntil(c: Context): Long = sp(c).getLong("paused_until", 0L)
+    fun setPausedUntil(c: Context, until: Long) = sp(c).edit().putLong("paused_until", until).apply()
 
     fun focusMin(c: Context) = int(c, "pomo_focus", 25)
     fun setFocusMin(c: Context, v: Int) = setInt(c, "pomo_focus", v)

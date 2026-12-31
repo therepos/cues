@@ -26,6 +26,36 @@
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 
+        <!-- Shown while Cues is paused with the Pause button. -->
+        <LinearLayout
+            android:id="@+id/pause_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/setup_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/pause_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Paused"
+                android:textColor="@color/accent"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/button_resume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Resume" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,6 +63,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="SETUP"
+            android:id="@+id/setup_heading"
             android:textColor="@color/text_3"
             android:textSize="13sp" />
 
@@ -224,7 +255,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Lets the pomodoro timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late."
+                android:text="Lets the timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late."
                 android:textColor="@color/text_2"
                 android:textSize="14sp" />
 
@@ -446,18 +477,17 @@
             android:layout_marginTop="28dp"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
-            android:text="POMODORO TIMER"
+            android:text="TIMER"
             android:textColor="@color/text_3"
             android:textSize="13sp" />
 
-        <Switch
-            android:id="@+id/switch_pomo"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="56dp"
-            android:text="Show pomodoro timer"
-            android:textColor="@color/text"
-            android:textSize="16sp" />
+            android:layout_marginBottom="8dp"
+            android:text="The timer is its button under the clock: tap to start or pause, hold for more. It runs work, then a break, and a long break after the last round."
+            android:textColor="@color/text_2"
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/button_focus"
@@ -465,7 +495,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="Focus: 25 min" />
+            android:text="Work: 25 min" />
 
         <Button
             android:id="@+id/button_short"
@@ -473,7 +503,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="Short break: 5 min" />
+            android:text="Break: 5 min" />
 
         <Button
             android:id="@+id/button_long"
@@ -567,7 +597,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute."
+            android:text="Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute. Tap Timer to start or pause and hold it for more. Tap the padlock to lock touches and hold it to unlock."
             android:textColor="@color/text_2"
             android:textSize="14sp" />
 

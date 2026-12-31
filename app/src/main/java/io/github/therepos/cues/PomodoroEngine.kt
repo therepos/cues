@@ -102,6 +102,19 @@ object PomodoroEngine {
         return Pair(current, ended)
     }
 
+    /** Not started: a fresh work stage at its full length, with no round done. */
+    fun idle(s: PomodoroState, cfg: PomodoroConfig): Boolean =
+        !s.running && s.mode == FOCUS && s.completed == 0 && s.remainingMs == lengthMs(cfg, FOCUS)
+
+    /** Whole minutes left, rounded up: what the Timer button shows. */
+    fun minutesLeft(s: PomodoroState, now: Long): Int = ((remaining(s, now) + 59_999L) / 60_000L).toInt()
+
+    /** The round the stage belongs to, from 1: a break belongs to the round of work before it. */
+    fun round(s: PomodoroState, cfg: PomodoroConfig): Int {
+        val rounds = cfg.rounds.coerceAtLeast(1)
+        return (if (s.mode == FOCUS) s.completed + 1 else s.completed).coerceIn(1, rounds)
+    }
+
     /** Portion of the session still to go, from 1 (just started) to 0 (done). */
     fun fraction(s: PomodoroState, cfg: PomodoroConfig, now: Long): Float {
         val length = lengthMs(cfg, s.mode)

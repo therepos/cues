@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The lists side: UP NEXT, NOW and MAIL, in that order, each keep a share of the height and scroll inside
-     themselves. StandbyActivity sets the height of each scrolling area (Sections.share). -->
+<!-- The lists side: NOW and MAIL fill its height from top to bottom, each scrolling inside
+     itself. StandbyActivity sets the height of each scrolling area (Sections.share). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/lists"
     android:layout_width="match_parent"
@@ -8,62 +8,9 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/sec_next"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.1"
-                android:text="UP NEXT"
-                android:textColor="@color/text_3"
-                android:textSize="12dp" />
-
-            <TextView
-                android:id="@+id/next_more"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="@color/text_4"
-                android:textSize="12dp" />
-        </LinearLayout>
-
-        <io.github.therepos.cues.SectionScrollView
-            android:id="@+id/next_scroll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fadingEdgeLength="16dp"
-            android:overScrollMode="never"
-            android:requiresFadingEdge="vertical"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/events"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-        </io.github.therepos.cues.SectionScrollView>
-    </LinearLayout>
-
-    <LinearLayout
         android:id="@+id/sec_now"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:orientation="vertical"
         android:visibility="gone">
 

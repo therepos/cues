@@ -33,7 +33,6 @@ import android.text.Spanned
 import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -47,7 +46,6 @@ import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import java.text.SimpleDateFormat
@@ -58,36 +56,27 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The charging screen. Clock side: time (digital or analog, with an optional pomodoro) and a row
- * with the battery circle, the chosen buttons, the eye that shows hidden messages (after the
- * reading PIN, on Cues's own keypad) and the padlock that locks touches. Lists side: the next
- * calendar events (UP NEXT) and the notifications that need attention (NOW, MAIL), in that
- * order, one line each. The three sections are always on the screen together: each has a share
- * of the height and scrolls inside itself.
+ * The charging screen. Clock side, top to bottom: the clock (digital or a dial), the button row
+ * (the battery circle, the chosen buttons, the eye that shows hidden messages after the reading
+ * PIN, and the padlock that locks touches) and Up next (a thin bar for the day and the next
+ * calendar events). The button row and Up next sit at the same place in every clock style;
+ * only the clock is sized to fit. Lists side: the notifications that need attention, NOW and
+ * MAIL, one line each, filling the height from top to bottom and scrolling inside themselves.
  * Lays out side by side in landscape and stacked in portrait.
  */
 class StandbyActivity : Activity() {
 
-    private class Event(val begin: Long, val title: String)
-
     private lateinit var content: View
     private lateinit var panelTime: LinearLayout
+    private lateinit var clockBlock: LinearLayout
     private lateinit var dateRow: View
     private lateinit var dateView: TextView
     private lateinit var secondCityView: TextView
     private lateinit var clockView: TextView
     private lateinit var dialRow: LinearLayout
     private lateinit var analogClock: AnalogClockView
-    private lateinit var pomoRing: PomodoroRingView
-    private lateinit var dialCaptionRow: View
     private lateinit var localCity: TextView
-    private lateinit var pillsRing: LinearLayout
-    private lateinit var pomoCard: View
-    private lateinit var pomoReadout: TextView
-    private lateinit var pillsCard: LinearLayout
-    private lateinit var pomoProgress: ProgressBar
-    private lateinit var pomoDots: LinearLayout
-    private lateinit var timeSpacer: View
+    private lateinit var dayBar: DayBarView
     private lateinit var buttonArea: View
     private lateinit var buttonRow: LinearLayout
     private lateinit var batteryRing: BatteryRingView
@@ -120,7 +109,7 @@ class StandbyActivity : Activity() {
     private val stateListener = Runnable { onStateChanged() }
     private val tick = object : Runnable {
         override fun run() {
-            renderPomodoro()
+            renderTimer()
             if (keypadOpen) renderKeypad()
             handler.postDelayed(this, 1000L - (System.currentTimeMillis() % 1000L) + 20L)
         }
@@ -191,8 +180,8 @@ class StandbyActivity : Activity() {
     /** Key of the line that is opened up in place, or null. */
     private var openKey: String? = null
 
-    /** Rows in UP NEXT, NOW and MAIL (by their SEC_ numbers) as last drawn. */
-    private val sectionCounts = intArrayOf(0, 0, 0)
+    /** Rows in NOW and MAIL (by their SEC_ numbers) as last drawn. */
+    private val sectionCounts = intArrayOf(0, 0)
 
     /** The opened line's view and its section (SEC_NOW or SEC_MAIL), or null and -1. */
     private var openRow: View? = null
@@ -223,7 +212,9 @@ class StandbyActivity : Activity() {
     }
     private var stripMode = STRIP_NONE
     private var stripPlay: ImageView? = null
-    private val buttonViews = LinkedHashMap<String, ImageView>()
+    private val buttonViews = LinkedHashMap<String, View>()
+    private var stripTime: TextView? = null
+    private var stripRound: TextView? = null
     private var builtButtons: List<String>? = null
     private var dndWanted = false
     private var soundBefore = AudioManager.RINGER_MODE_NORMAL
@@ -244,7 +235,13 @@ class StandbyActivity : Activity() {
     private var landscape = true
     private var shiftIndex = 0
     private var receiverRegistered = false
-    private var events: List<Event> = emptyList()
+    /** Every calendar event from the start of today on, and the rows Up next lists from them. */
+    private var planEvents: List<PlanEvent> = emptyList()
+    private var planRows: List<DayPlan.Row> = emptyList()
+
+    /** False when the calendar may not be read: Up next is then left out altogether. */
+    private var planShown = false
+    private var nextCount = 0
     private var lastBattery: Intent? = null
     private var lastPulse = 0L
     private var forcedOrient: String? = null
@@ -340,6 +337,8 @@ class StandbyActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         readIntent(intent)
+        // Up next has its place from the start when the calendar may be read.
+        planShown = demo || checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
         DockState.standbyAlive = true
         music = MusicControl(this) { if (!isFinishing && !isDestroyed) renderButtons() }
         torchId = Torch.cameraId(this)
@@ -634,22 +633,15 @@ class StandbyActivity : Activity() {
 
         content = findViewById(R.id.content)
         panelTime = findViewById(R.id.panel_time)
+        clockBlock = findViewById(R.id.clock_block)
         dateRow = findViewById(R.id.date_row)
         dateView = findViewById(R.id.date)
         secondCityView = findViewById(R.id.second_city)
         clockView = findViewById(R.id.clock)
         dialRow = findViewById(R.id.dial_row)
         analogClock = findViewById(R.id.analog_clock)
-        pomoRing = findViewById(R.id.pomo_ring)
-        dialCaptionRow = findViewById(R.id.dial_caption_row)
         localCity = findViewById(R.id.local_city)
-        pillsRing = findViewById(R.id.pills_ring)
-        pomoCard = findViewById(R.id.pomo_card)
-        pomoReadout = findViewById(R.id.pomo_readout)
-        pillsCard = findViewById(R.id.pills_card)
-        pomoProgress = findViewById(R.id.pomo_progress)
-        pomoDots = findViewById(R.id.pomo_dots)
-        timeSpacer = findViewById(R.id.time_spacer)
+        dayBar = findViewById(R.id.day_bar)
         buttonArea = findViewById(R.id.button_area)
         buttonRow = findViewById(R.id.button_row)
         batteryRing = findViewById(R.id.battery_ring)
@@ -681,10 +673,12 @@ class StandbyActivity : Activity() {
         buttonViews.clear()
         stripMode = STRIP_NONE
         stripPlay = null
+        stripTime = null
+        stripRound = null
         handler.removeCallbacks(stripTimeout)
-        // Sideways the clock side and the lists sit in the middle of the height.
-        panelTime.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
-        lists.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
+        // Both sides start at the top: the lists run level with the clock column.
+        panelTime.gravity = Gravity.TOP
+        lists.gravity = Gravity.TOP
         touchShield = findViewById(R.id.touch_shield)
         keypad = findViewById(R.id.keypad)
         // A new layout has no keypad open.
@@ -696,8 +690,6 @@ class StandbyActivity : Activity() {
         lockHint = findViewById(R.id.lock_hint)
         rotateButton = findViewById(R.id.rotate_button)
         clockView.typeface = displayFace
-        pomoReadout.typeface = displayFace
-        pomoRing.timeTypeface = displayFace
 
         rotateButton.setOnClickListener {
             // Lying flat the phone cannot tell which way is up, so the layout is turned by hand.
@@ -708,9 +700,6 @@ class StandbyActivity : Activity() {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
         }
-
-        attachPomodoroGestures(pomoRing)
-        attachPomodoroGestures(pomoReadout)
 
         // The padlock is the last circle of the button row, which lies under the shield: a touch
         // on the padlock goes through to it, any other touch stops at the shield.
@@ -730,48 +719,62 @@ class StandbyActivity : Activity() {
         renderAll()
     }
 
-    /** Shows the pieces that match the chosen clock style and pomodoro setting. */
+    /** How many rows of events Up next shows: fewer sideways, where the clock needs the height. */
+    private fun nextRows(): Int = if (landscape) 2 else if (usableSizeDp().second >= 760f) 3 else 2
+
+    /** The height of Up next as a whole, in dp: nothing when the calendar may not be read. */
+    private fun upNextDp(): Float = if (planShown) UP_NEXT_DP + nextRows() * (LINE_DP + 1f) else 0f
+
+    /**
+     * The height left for the clock, in dp. It does not depend on the clock style or on the
+     * timer, so the button row and Up next under it never move.
+     */
+    private fun clockBlockDp(): Float {
+        val heightDp = usableSizeDp().second
+        return if (landscape) {
+            // The whole height, less the padding of the screen, the button row and Up next.
+            (heightDp - 48f - BUTTON_AREA_DP - upNextDp()).coerceAtLeast(90f)
+        } else {
+            (heightDp * 0.27f).coerceIn(150f, 260f)
+        }
+    }
+
+    /** Shows the pieces that match the chosen clock style and gives each block its height. */
     private fun applyOptions() {
         val analog = Prefs.analogClock(this)
-        val pomodoro = Prefs.pomodoroShown(this)
         val zone = Prefs.secondZone(this)
-        val widthDp = usableSizeDp().first
+        val blockDp = clockBlockDp()
 
         dateRow.visibility = if (analog) View.GONE else View.VISIBLE
         clockView.visibility = if (analog) View.GONE else View.VISIBLE
         dialRow.visibility = if (analog) View.VISIBLE else View.GONE
-        pomoRing.visibility = if (analog && pomodoro) View.VISIBLE else View.GONE
-        // The city under the dial; with the timer its session buttons sit next to it.
-        dialCaptionRow.visibility = if (analog) View.VISIBLE else View.GONE
-        pillsRing.visibility = if (pomodoro) View.VISIBLE else View.GONE
-        pomoCard.visibility = if (!analog && pomodoro) View.VISIBLE else View.GONE
+        // The city under the dial.
+        localCity.visibility = if (analog) View.VISIBLE else View.GONE
         analogClock.secondZoneId = zone
+
+        val blockParams = clockBlock.layoutParams
+        if (blockParams.height != dp(blockDp)) {
+            blockParams.height = dp(blockDp)
+            clockBlock.layoutParams = blockParams
+        }
+        // The dial takes the block, less its caption.
+        val dialParams = dialRow.layoutParams
+        val dialHeight = dp((blockDp - DIAL_CAPTION_DP).coerceAtLeast(60f))
+        if (dialParams.height != dialHeight) {
+            dialParams.height = dialHeight
+            dialRow.layoutParams = dialParams
+        }
+        secNext.visibility = if (planShown) View.VISIBLE else View.GONE
+        val nextParams = nextScroll.layoutParams
+        val nextHeight = nextRows() * rowHeight()
+        if (nextParams.height != nextHeight) {
+            nextParams.height = nextHeight
+            nextScroll.layoutParams = nextParams
+        }
 
         clockDigits = 0
         sizeClock()
-
-        // In landscape the dial takes whatever height is left; in portrait it has a set height.
-        val dialParams = dialRow.layoutParams as LinearLayout.LayoutParams
-        if (landscape && pomodoro) {
-            // Dial and timer ring side by side: as tall as each is wide, so the row has no empty
-            // band above and below them and the whole side sits in the middle of the height.
-            val side = ((widthDp - 64f - 28f) * 0.46f - 16f) / 2f
-            dialParams.height = dp(side.coerceIn(100f, 260f))
-            dialParams.weight = 0f
-        } else if (landscape) {
-            dialParams.height = if (analog) 0 else dp(200f)
-            dialParams.weight = if (analog) 1f else 0f
-        } else {
-            val side = if (pomodoro) (widthDp - 56f - 16f) / 2f else (widthDp * 0.64f)
-            dialParams.height = dp(side.coerceIn(120f, 300f))
-            dialParams.weight = 0f
-        }
-        dialRow.layoutParams = dialParams
-        timeSpacer.visibility = if (analog && !pomodoro) View.GONE else View.VISIBLE
-
         localCity.text = TimeUtil.cityLabel(TimeZone.getDefault().id)
-        buildPills(pillsRing, true)
-        buildPills(pillsCard, false)
 
         val buttons = Prefs.buttons(this)
         if (buttons != builtButtons) buildButtons(buttons)
@@ -782,28 +785,22 @@ class StandbyActivity : Activity() {
         SimpleDateFormat(timePattern(false), Locale.getDefault()).format(Date())
 
     /**
-     * The digital clock is as wide as its column: the whole width upright, the clock side
-     * sideways, where the height of the screen also limits it.
+     * The digital clock is as wide as its column (the whole width upright, the clock side
+     * sideways) and no taller than its block allows under the date.
      */
     private fun sizeClock() {
         val digits = clockText().length
         if (digits == clockDigits) return
         clockDigits = digits
-        val (widthDp, heightDp) = usableSizeDp()
-        val pomodoro = Prefs.pomodoroShown(this)
+        val widthDp = usableSizeDp().first
         val columnDp = if (landscape) (widthDp - 64f - 28f) * 0.46f else widthDp - 56f
         // Sized for the widest digits, so the clock does not change size from minute to minute.
         val probe = TextPaint(clockView.paint)
         probe.textSize = 100f
         val per100 = probe.measureText(if (digits <= 4) "0:00" else "00:00")
         var clockDp = if (per100 > 0f) columnDp * 100f / per100 * 0.97f else 120f
-        if (landscape) {
-            val others = 48f + 28f + 60f + (if (pomodoro) 86f else 0f)
-            clockDp = minOf(clockDp, (heightDp - others) / 1.14f)
-        } else {
-            clockDp = minOf(clockDp, heightDp * 0.24f)
-        }
-        clockView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp.coerceIn(56f, 220f))
+        clockDp = minOf(clockDp, (clockBlockDp() - DATE_ROW_DP) / 1.14f)
+        clockView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp.coerceIn(40f, 220f))
     }
 
     /** The rotate button only shows when the tilt sensor cannot tell how the phone is turned. */
@@ -836,7 +833,7 @@ class StandbyActivity : Activity() {
         lastBattery?.let { updateBattery(it) }
         loadEvents()
         renderLists()
-        renderPomodoro()
+        renderTimer()
         renderButtons()
     }
 
@@ -857,7 +854,7 @@ class StandbyActivity : Activity() {
         updateBatteryTimer()
         if (!music.allowed && DockState.listenerConnected && started) music.start()
         renderLists()
-        renderPomodoro()
+        renderTimer()
         renderButtons()
     }
 
@@ -911,94 +908,167 @@ class StandbyActivity : Activity() {
     // ---- Up next ----
 
     private fun loadEvents() {
+        val now = System.currentTimeMillis()
+        val dayStart = DayPlan.dayStart(now, TimeZone.getDefault())
         if (demo) {
-            val now = System.currentTimeMillis()
+            // An event under way, and others through the day.
             val sample = arrayListOf(
-                Event(now + 94 * 60_000L, "Dinner with family"),
-                Event(now + 244 * 60_000L, "Badminton with Marcus"),
-                Event(now + 17 * 3_600_000L, "Team stand-up")
+                PlanEvent(now - 36 * 60_000L, now + 24 * 60_000L, "Budget review with finance"),
+                PlanEvent(now + 94 * 60_000L, now + 154 * 60_000L, "Dinner with family"),
+                PlanEvent(now + 244 * 60_000L, now + 304 * 60_000L, "Badminton with Marcus"),
+                PlanEvent(now + 17 * 3_600_000L, now + 17 * 3_600_000L + 900_000L, "Team stand-up")
             )
             if (DemoData.busy) {
-                sample.add(Event(now + 19 * 3_600_000L, "Call with the accountant"))
-                sample.add(Event(now + 22 * 3_600_000L, "Dentist"))
-                sample.add(Event(now + 26 * 3_600_000L, "Lunch with Wei Ling"))
-                sample.add(Event(now + 41 * 3_600_000L, "Car servicing"))
-                sample.add(Event(now + 46 * 3_600_000L, "Parents visiting"))
+                sample.add(PlanEvent(now + 19 * 3_600_000L, now + 20 * 3_600_000L, "Call with the accountant"))
+                sample.add(PlanEvent(now + 22 * 3_600_000L, now + 23 * 3_600_000L, "Dentist"))
+                sample.add(PlanEvent(now + 26 * 3_600_000L, now + 27 * 3_600_000L, "Lunch with Wei Ling"))
+                sample.add(PlanEvent(now + 41 * 3_600_000L, now + 42 * 3_600_000L, "Car servicing"))
+                sample.add(PlanEvent(now + 46 * 3_600_000L, now + 47 * 3_600_000L, "Parents visiting"))
             }
-            events = sample
-            renderEvents()
+            showPlan(sample, true)
             return
         }
         if (checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
-            events = emptyList()
-            renderEvents()
+            showPlan(emptyList(), false)
             return
         }
         if (io.isShutdown) return
         io.execute {
-            val found = ArrayList<Event>()
+            val found = ArrayList<PlanEvent>()
             try {
-                val now = System.currentTimeMillis()
+                // From the start of today, for the day bar, to a week ahead.
                 val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
-                ContentUris.appendId(builder, now)
+                ContentUris.appendId(builder, dayStart)
                 ContentUris.appendId(builder, now + 7L * 24 * 60 * 60 * 1000)
                 contentResolver.query(
                     builder.build(),
-                    arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN),
-                    "${CalendarContract.Instances.ALL_DAY} = 0 AND ${CalendarContract.Instances.BEGIN} >= ?",
-                    arrayOf(now.toString()),
+                    arrayOf(
+                        CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
+                        CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY
+                    ),
+                    null, null,
                     "${CalendarContract.Instances.BEGIN} ASC"
                 )?.use { c ->
-                    while (c.moveToNext() && found.size < MAX_EVENTS) {
+                    while (c.moveToNext() && found.size < MAX_INSTANCES) {
                         val title = c.getString(0)?.trim().orEmpty().ifEmpty { "Untitled event" }
-                        found.add(Event(c.getLong(1), title))
+                        found.add(PlanEvent(c.getLong(1), c.getLong(2), title, c.getInt(3) != 0))
                     }
                 }
             } catch (_: Exception) {
             }
             handler.post {
                 if (isFinishing || isDestroyed) return@post
-                events = found
-                renderEvents()
+                showPlan(found, true)
             }
         }
     }
 
+    private fun showPlan(found: List<PlanEvent>, shown: Boolean) {
+        planEvents = found
+        if (shown != planShown) {
+            // Up next came or went: the clock block changes with it.
+            planShown = shown
+            applyOptions()
+        }
+        renderEvents()
+    }
+
+    /** The day bar and the rows of Up next: what is under way first, then what is coming. */
     private fun renderEvents() {
         eventsBox.removeAllViews()
-        sectionCounts[SEC_NEXT] = events.size
-        if (events.isEmpty()) {
-            secNext.visibility = View.GONE
-            sizeSections()
+        if (!planShown) {
+            nextCount = 0
             return
         }
-        secNext.visibility = View.VISIBLE
-        val inflater = LayoutInflater.from(this)
+        val zone = TimeZone.getDefault()
         val now = System.currentTimeMillis()
-        for ((index, event) in events.withIndex()) {
+        val dayStart = DayPlan.dayStart(now, zone)
+        val today = DayPlan.today(planEvents, dayStart)
+        val (from, to) = DayPlan.range(dayStart, today)
+        val barWidth = dayBar.width.takeIf { it > 0 } ?: dp(300f)
+        dayBar.set(
+            DayPlan.fraction(now, from, to),
+            DayPlan.marks(today, from, to, now, dp(3f).toFloat() / barWidth),
+            today.size
+        )
+
+        planRows = DayPlan.rows(planEvents, now, dayStart, zone, MAX_EVENTS)
+        nextCount = maxOf(planRows.size, 1)
+        val inflater = LayoutInflater.from(this)
+        if (planRows.isEmpty()) {
+            // The place is kept, so that nothing moves when an event turns up.
+            val row = inflater.inflate(R.layout.item_event, eventsBox, false)
+            row.findViewById<View>(R.id.event_time).visibility = View.GONE
+            val title = row.findViewById<TextView>(R.id.event_title)
+            title.text = "Nothing in the next 7 days"
+            title.setTextColor(getColor(R.color.text_3))
+            row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+            eventsBox.addView(row)
+        }
+        val firstComing = planRows.indexOfFirst { it.kind == DayPlan.COMING }
+        for ((index, entry) in planRows.withIndex()) {
+            val event = entry.event
             val row = inflater.inflate(R.layout.item_event, eventsBox, false)
             val time = row.findViewById<TextView>(R.id.event_time)
             val title = row.findViewById<TextView>(R.id.event_title)
-            time.text = timeOf(event.begin)
-            val tag = TimeUtil.dayTag(now, event.begin, TimeZone.getDefault(), Locale.getDefault())
-            if (tag.isEmpty()) {
-                title.text = event.title
-            } else {
-                val text = SpannableStringBuilder("${event.title}  $tag")
-                text.setSpan(
-                    ForegroundColorSpan(getColor(R.color.text_3)),
-                    event.title.length, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-                title.text = text
+            when (entry.kind) {
+                DayPlan.UNDER_WAY -> {
+                    // No time for it: what matters is how long it still runs.
+                    time.visibility = View.GONE
+                    title.text = event.title
+                    title.typeface = displayFace
+                    title.setTextColor(getColor(R.color.text))
+                    val left = row.findViewById<TextView>(R.id.event_left)
+                    left.text = DayPlan.leftText(event.end, now)
+                    left.visibility = View.VISIBLE
+                    row.contentDescription = "${event.title}, under way, ${left.text}"
+                }
+                DayPlan.ALL_DAY -> {
+                    time.text = "All day"
+                    title.text = event.title
+                }
+                else -> {
+                    time.text = timeOf(event.begin)
+                    val tag = TimeUtil.dayTag(now, event.begin, zone, Locale.getDefault())
+                    if (tag.isEmpty()) {
+                        title.text = event.title
+                    } else {
+                        val text = SpannableStringBuilder("${event.title}  $tag")
+                        text.setSpan(
+                            ForegroundColorSpan(getColor(R.color.text_3)),
+                            event.title.length, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                        title.text = text
+                    }
+                    if (index == firstComing) {
+                        time.setTextColor(getColor(R.color.accent))
+                        title.setTextColor(getColor(R.color.text))
+                    }
+                }
             }
-            if (index == 0) {
-                time.setTextColor(getColor(R.color.accent))
-                title.setTextColor(getColor(R.color.text))
-            }
-            if (index == events.size - 1) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
+            if (index == planRows.size - 1) row.findViewById<View>(R.id.divider).visibility = View.INVISIBLE
             eventsBox.addView(row)
         }
-        sizeSections()
+        nextMore.text = Sections.moreLabel(Sections.hidden(nextCount, rowHeight(), nextRows() * rowHeight()))
+        updateNextInset()
+    }
+
+    /**
+     * Sideways the rotate button, when it shows, sits over the right end of the top heading of
+     * the lists side: that heading's "N more" stops short of it.
+     */
+    private fun updateNextInset() {
+        val inset = if (landscape && rotateButton.visibility == View.VISIBLE) dp(36f) else 0
+        val top = sectionCounts.indexOfFirst { it > 0 }
+        val mores = arrayOf(nowMore, mailMore)
+        for (i in mores.indices) {
+            val params = mores[i].layoutParams as ViewGroup.MarginLayoutParams
+            val end = if (i == top) inset else 0
+            if (params.marginEnd != end) {
+                params.marginEnd = end
+                mores[i].layoutParams = params
+            }
+        }
     }
 
     /** Nudges the layout a few pixels each minute so a static image does not rest on the same OLED pixels. */
@@ -1009,124 +1079,41 @@ class StandbyActivity : Activity() {
         content.translationY = SHIFTS[shiftIndex][1] * d
     }
 
-    // ---- Pomodoro ----
+    // ---- The timer, which lives in its button ----
 
-    private fun attachPomodoroGestures(view: View) {
-        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent): Boolean = true
+    private fun timerChosen(): Boolean = ButtonChoice.TIMER in Prefs.buttons(this)
 
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                Pomodoro.toggle(this@StandbyActivity)
-                renderPomodoro()
-                return true
-            }
-
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                Pomodoro.skip(this@StandbyActivity)
-                renderPomodoro()
-                return true
-            }
-
-            override fun onLongPress(e: MotionEvent) {
-                Pomodoro.reset(this@StandbyActivity)
-                renderPomodoro()
-            }
-        })
-        view.isClickable = true
-        view.setOnTouchListener { v, event ->
-            val handled = detector.onTouchEvent(event)
-            if (event.actionMasked == MotionEvent.ACTION_UP) v.performClick()
-            handled
-        }
-    }
-
-    private fun pillMinutes(mode: Int): Int = when (mode) {
-        PomodoroEngine.SHORT -> Prefs.shortMin(this)
-        PomodoroEngine.LONG -> Prefs.longMin(this)
-        else -> Prefs.focusMin(this)
-    }
-
-    private fun buildPills(container: LinearLayout, centered: Boolean) {
-        container.removeAllViews()
-        container.gravity = if (centered) Gravity.CENTER else Gravity.START or Gravity.CENTER_VERTICAL
-        val modes = intArrayOf(PomodoroEngine.FOCUS, PomodoroEngine.SHORT, PomodoroEngine.LONG)
-        val names = arrayOf("Focus", "Short break", "Long break")
-        for ((index, mode) in modes.withIndex()) {
-            val pill = TextView(this)
-            pill.text = pillMinutes(mode).toString()
-            pill.gravity = Gravity.CENTER
-            pill.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
-            pill.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            pill.tag = mode
-            pill.contentDescription = "${names[index]}, ${pillMinutes(mode)} minutes"
-            pill.isClickable = true
-            pill.setOnClickListener {
-                Pomodoro.select(this, mode)
-                renderPomodoro()
-            }
-            val params = LinearLayout.LayoutParams(dp(46f), dp(30f))
-            if (index > 0) params.marginStart = dp(8f)
-            container.addView(pill, params)
-        }
-    }
-
-    private fun stylePills(container: LinearLayout, mode: Int) {
-        for (i in 0 until container.childCount) {
-            val pill = container.getChildAt(i) as? TextView ?: continue
-            val on = pill.tag == mode
-            pill.setBackgroundResource(if (on) R.drawable.pill_on else R.drawable.pill_off)
-            pill.setTextColor(if (on) 0xFF000000.toInt() else getColor(R.color.text_2))
-        }
-    }
-
-    private fun renderPomodoro() {
-        if (!Prefs.pomodoroShown(this)) return
+    /** Brings the Timer button, and its strip when open, in line with the session. */
+    private fun renderTimer() {
+        val view = buttonViews[ButtonChoice.TIMER] as? TimerRingView ?: return
         val cfg = Pomodoro.config(this)
         val state = Pomodoro.sync(this)
         val now = System.currentTimeMillis()
-        val timeText = TimeUtil.mmss(PomodoroEngine.remaining(state, now))
-        val fraction = PomodoroEngine.fraction(state, cfg, now)
-        val label = when (state.mode) {
-            PomodoroEngine.SHORT -> "BREAK"
-            PomodoroEngine.LONG -> "LONG BREAK"
-            else -> "FOCUS"
+        val mode = when {
+            PomodoroEngine.idle(state, cfg) -> TimerRingView.IDLE
+            state.running -> TimerRingView.RUNNING
+            else -> TimerRingView.PAUSED
         }
-
-        pomoRing.set(label, timeText, fraction, state.running, state.completed, cfg.rounds)
-        stylePills(pillsRing, state.mode)
-
-        pomoReadout.text = timeText
-        pomoReadout.setTextColor(if (state.running) 0xFFFFFFFF.toInt() else getColor(R.color.text_2))
-        pomoReadout.contentDescription = "Pomodoro timer, $label, $timeText left"
-        pomoProgress.progress = (fraction * 1000).toInt()
-        stylePills(pillsCard, state.mode)
-        val rounds = cfg.rounds.coerceIn(1, 8)
-        if (pomoDots.childCount != rounds) {
-            pomoDots.removeAllViews()
-            for (i in 0 until rounds) {
-                val dot = View(this)
-                val params = LinearLayout.LayoutParams(dp(8f), dp(8f))
-                if (i > 0) params.marginStart = dp(5f)
-                pomoDots.addView(dot, params)
-            }
+        view.set(
+            mode, PomodoroEngine.fraction(state, cfg, now), PomodoroEngine.minutesLeft(state, now),
+            state.mode != PomodoroEngine.FOCUS
+        )
+        stripTime?.let {
+            it.text = TimeUtil.mmss(PomodoroEngine.remaining(state, now))
+            it.contentDescription = "Time left ${it.text}"
         }
-        for (i in 0 until pomoDots.childCount) {
-            val dot = pomoDots.getChildAt(i)
-            dot.setBackgroundResource(R.drawable.dot)
-            dot.alpha = if (i < state.completed) 1f else 0.22f
-        }
+        stripRound?.text = "Round ${PomodoroEngine.round(state, cfg)} of ${cfg.rounds.coerceAtLeast(1)}"
 
-        // Pulse once when a session has just ended.
+        // The button pulses once when a stage has just ended.
         val pulse = DockState.pomodoroPulseAt
         if (pulse != lastPulse && SystemClock.uptimeMillis() - pulse < 5000) {
             lastPulse = pulse
-            val target: View = if (Prefs.analogClock(this)) pomoRing else pomoCard
-            target.animate().cancel()
-            target.alpha = 1f
-            target.animate().alpha(0.25f).setDuration(350).withEndAction {
-                target.animate().alpha(1f).setDuration(350).withEndAction {
-                    target.animate().alpha(0.25f).setDuration(350).withEndAction {
-                        target.animate().alpha(1f).setDuration(350).start()
+            view.animate().cancel()
+            view.alpha = 1f
+            view.animate().alpha(0.25f).setDuration(350).withEndAction {
+                view.animate().alpha(1f).setDuration(350).withEndAction {
+                    view.animate().alpha(0.25f).setDuration(350).withEndAction {
+                        view.animate().alpha(1f).setDuration(350).start()
                     }.start()
                 }.start()
             }.start()
@@ -1203,15 +1190,22 @@ class StandbyActivity : Activity() {
         while (buttonRow.childCount > 1) buttonRow.removeViewAt(buttonRow.childCount - 1)
         buttonViews.clear()
         for (id in chosen) {
-            val button = ImageView(this)
-            button.scaleType = ImageView.ScaleType.CENTER_INSIDE
-            val pad = dp(14f)
-            button.setPadding(pad, pad, pad, pad)
+            val button: View
+            if (id == ButtonChoice.TIMER) {
+                // The timer draws itself: an outline, or a ring with the minutes left.
+                button = TimerRingView(this)
+            } else {
+                val image = ImageView(this)
+                image.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                val pad = dp(14f)
+                image.setPadding(pad, pad, pad, pad)
+                button = image
+            }
             button.isClickable = true
             button.setOnClickListener { onButton(id) }
-            if (id == ButtonChoice.MUSIC) {
+            if (id == ButtonChoice.MUSIC || id == ButtonChoice.TIMER) {
                 button.setOnLongClickListener {
-                    showStrip(STRIP_MUSIC)
+                    showStrip(if (id == ButtonChoice.MUSIC) STRIP_MUSIC else STRIP_TIMER)
                     true
                 }
             }
@@ -1271,7 +1265,9 @@ class StandbyActivity : Activity() {
 
     /** Brings every button in line with what it controls. */
     private fun renderButtons() {
-        for ((id, view) in buttonViews) {
+        renderTimer()
+        for ((id, button) in buttonViews) {
+            val view = button as? ImageView ?: continue
             when (id) {
                 ButtonChoice.MUSIC -> {
                     val playing = music.playing
@@ -1298,10 +1294,7 @@ class StandbyActivity : Activity() {
                     view, R.drawable.ic_torch, torchOn, torchId != null,
                     if (torchOn) "Torch, on" else "Torch, off"
                 )
-                ButtonChoice.TIMER -> {
-                    val shown = Prefs.pomodoroShown(this)
-                    styleButton(view, R.drawable.ic_timer, shown, true, if (shown) "Timer, shown" else "Timer, hidden")
-                }
+                ButtonChoice.PAUSE -> styleButton(view, R.drawable.ic_pause_cues, false, true, "Pause Cues")
             }
         }
         stripPlay?.let {
@@ -1320,7 +1313,9 @@ class StandbyActivity : Activity() {
                 val camera = torchId
                 if (camera == null || !Torch.set(this, camera, !torchOn)) refused(ButtonChoice.label(id))
             }
-            ButtonChoice.TIMER -> onTimerButton()
+            // Starts the session, or pauses and resumes it. Holding the button gives the rest.
+            ButtonChoice.TIMER -> Pomodoro.toggle(this)
+            ButtonChoice.PAUSE -> showStrip(STRIP_PAUSE)
         }
         renderButtons()
     }
@@ -1376,26 +1371,6 @@ class StandbyActivity : Activity() {
         handler.postDelayed(dndCheck, CHECK_DND_MS)
     }
 
-    /** Shows the timer, or hides it. A running session is only stopped after asking. */
-    private fun onTimerButton() {
-        when {
-            !Prefs.pomodoroShown(this) -> {
-                Prefs.setPomodoroShown(this, true)
-                applyOptions()
-                renderAll()
-            }
-            Pomodoro.sync(this).running -> showStrip(STRIP_CONFIRM)
-            else -> hideTimer()
-        }
-    }
-
-    private fun hideTimer() {
-        Prefs.setPomodoroShown(this, false)
-        Pomodoro.resetAll(this)
-        applyOptions()
-        renderAll()
-    }
-
     private fun watchTorch(on: Boolean) {
         if (on == torchWatched) return
         try {
@@ -1406,7 +1381,7 @@ class StandbyActivity : Activity() {
         }
     }
 
-    // ---- Strips: the button row turned into music controls or a question ----
+    // ---- Strips: the button row turned into music controls, the timer's details or the pause choices ----
 
     private fun inside(view: View, ev: MotionEvent): Boolean {
         val at = IntArray(2)
@@ -1424,6 +1399,8 @@ class StandbyActivity : Activity() {
         handler.removeCallbacks(stripTimeout)
         stripMode = STRIP_NONE
         stripPlay = null
+        stripTime = null
+        stripRound = null
         strip.visibility = View.GONE
         strip.removeAllViews()
         buttonRow.visibility = View.VISIBLE
@@ -1432,6 +1409,8 @@ class StandbyActivity : Activity() {
     private fun showStrip(mode: Int) {
         strip.removeAllViews()
         stripPlay = null
+        stripTime = null
+        stripRound = null
         if (mode == STRIP_MUSIC) {
             stripIcon(R.drawable.ic_prev, "Previous") { music.previous() }
             val play = stripIcon(R.drawable.ic_play, "Play") { music.playPause() }
@@ -1444,23 +1423,25 @@ class StandbyActivity : Activity() {
             stripIcon(R.drawable.ic_vol_up, "Louder") { music.volume(true) }
             stripDivider()
             stripIcon(R.drawable.ic_close, "Close") { hideStrip() }
+        } else if (mode == STRIP_TIMER) {
+            // The exact time left, the round, and what a tap on the button cannot do.
+            val time = stripLabel("", 16f, getColor(R.color.text))
+            time.fontFeatureSettings = "tnum"
+            stripTime = time
+            stripRound = stripLabel("", 12.5f, getColor(R.color.text_2))
+            stripWord("Skip", false) { Pomodoro.skip(this) }
+            stripWord("Reset", false) { Pomodoro.resetAll(this) }
+            stripIcon(R.drawable.ic_close, "Close") { hideStrip() }
         } else {
-            val question = TextView(this)
-            question.text = "Stop timer?"
-            question.typeface = displayFace
-            question.setTextColor(getColor(R.color.text))
-            question.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
-            val params = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            val label = stripLabel("Pause Cues", 13f, getColor(R.color.text_2))
+            for (choice in PauseRules.CHOICES) stripWord(choice, false, compact = true) { pauseCues(choice) }
+            stripIcon(R.drawable.ic_close, "Close") { hideStrip() }
+            // On a narrow clock side the choices matter more than their label.
+            strip.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
             )
-            params.marginStart = dp(12f)
-            params.marginEnd = dp(12f)
-            strip.addView(question, params)
-            stripWord("Cancel", false) { hideStrip() }
-            stripWord("Stop", true) {
-                hideStrip()
-                hideTimer()
-            }
+            if (buttonArea.width in 1 until strip.measuredWidth) label.visibility = View.GONE
         }
         stripMode = mode
         buttonRow.visibility = View.INVISIBLE
@@ -1495,7 +1476,44 @@ class StandbyActivity : Activity() {
         strip.addView(line, params)
     }
 
-    private fun stripWord(word: String, strong: Boolean, onTap: () -> Unit) {
+    private fun stripLabel(words: String, sizeDp: Float, colour: Int): TextView {
+        val view = TextView(this)
+        view.text = words
+        view.typeface = displayFace
+        view.maxLines = 1
+        view.setTextColor(colour)
+        view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sizeDp)
+        val params = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        params.marginStart = dp(8f)
+        params.marginEnd = dp(4f)
+        strip.addView(view, params)
+        return view
+    }
+
+    /**
+     * Pauses Cues: it closes now and does not open by itself until the chosen time, or until
+     * Resume on the setup screen. The preview from the setup screen still works.
+     */
+    private fun pauseCues(choice: String) {
+        val now = System.currentTimeMillis()
+        val zone = TimeZone.getDefault()
+        val until = PauseRules.until(choice, now, zone)
+        Prefs.setPausedUntil(this, until)
+        val text = if (until == PauseRules.NO_END) {
+            "Paused until you resume"
+        } else {
+            PauseRules.text(until, now, zone) { timeOf(it) }
+        }
+        DockLog.say("pause: $text")
+        CueLog.add(this, LogBook.BUTTON, text)
+        // The log has "Paused until ...": no "Closed" line as well.
+        closeLogged = true
+        finish()
+    }
+
+    private fun stripWord(word: String, strong: Boolean, compact: Boolean = false, onTap: () -> Unit) {
         val view = TextView(this)
         view.text = word
         view.typeface = displayFace
@@ -1503,8 +1521,14 @@ class StandbyActivity : Activity() {
         view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
         view.setTextColor(if (strong) 0xFF000000.toInt() else getColor(R.color.text))
         view.setBackgroundResource(if (strong) R.drawable.strip_pill_on else R.drawable.strip_pill)
-        view.setPadding(dp(16f), 0, dp(16f), 0)
-        view.minWidth = dp(64f)
+        if (compact) {
+            // Four choices side by side: closer together, in smaller letters.
+            view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12.5f)
+            view.setPadding(dp(9f), 0, dp(9f), 0)
+        } else {
+            view.setPadding(dp(14f), 0, dp(14f), 0)
+            view.minWidth = dp(56f)
+        }
         view.isClickable = true
         view.setOnClickListener { onTap() }
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36f))
@@ -1615,8 +1639,10 @@ class StandbyActivity : Activity() {
     }
 
     /**
-     * Gives NOW, MAIL and UP NEXT their share of the lists side (Sections.share) and writes
-     * "N more" beside each heading. True when a height changed. Does nothing before the first layout.
+     * Gives NOW and MAIL their share of the lists side (Sections.share) and writes "N more"
+     * beside each heading. Together they fill the height: what is left over after whole rows
+     * goes between the two, so that MAIL ends level with the bottom of the clock side.
+     * True when a height changed. Does nothing before the first layout.
      */
     private fun sizeSections(): Boolean {
         val width = lists.width - lists.paddingLeft - lists.paddingRight
@@ -1626,20 +1652,17 @@ class StandbyActivity : Activity() {
         sizedHeight = lists.height
 
         // In screen order, as the SEC_ numbers are.
-        val sections = arrayOf(secNext, secNow, secMail)
-        val scrolls = arrayOf(nextScroll, nowScroll, mailScroll)
-        val mores = arrayOf(nextMore, nowMore, mailMore)
+        val scrolls = arrayOf(nowScroll, mailScroll)
+        val mores = arrayOf(nowMore, mailMore)
         val row = rowHeight()
         val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
         val anyHeight = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val gap = dp(SECTION_GAP_DP)
 
-        // What is left for rows once the headings, the gaps between sections and the note are taken off.
+        // What is left for rows once the headings, the gap above MAIL and the note are taken off.
         var room = height
-        for (i in sections.indices) {
-            if (sectionCounts[i] <= 0) continue
-            val params = sections[i].layoutParams as ViewGroup.MarginLayoutParams
-            room -= dp(HEADING_DP) + params.topMargin + params.bottomMargin
-        }
+        for (i in sectionCounts.indices) if (sectionCounts[i] > 0) room -= dp(HEADING_DP)
+        if (sectionCounts[SEC_MAIL] > 0) room -= gap
         if (emptyView.visibility == View.VISIBLE) {
             emptyView.measure(widthSpec, anyHeight)
             room -= emptyView.measuredHeight
@@ -1659,30 +1682,32 @@ class StandbyActivity : Activity() {
         val tidied = shares.indices.map { i ->
             Sections.tidy(shares[i], row, counts[i], if (i == openSection) openExtra else 0)
         }
-        // Room that tidying left over goes back as whole rows, to UP NEXT first, then NOW, then MAIL.
+        // Room that tidying left over goes back as whole rows, to NOW first, then MAIL.
         val heights = Sections.fill(room, row, counts, tidied, openSection, openExtra)
-        // Sideways the rotate button, when it shows, sits over the right end of the top heading:
-        // its "N more" stops short of it.
-        val inset = if (landscape && rotateButton.visibility == View.VISIBLE) dp(36f) else 0
-        val top = sectionCounts.indexOfFirst { it > 0 }
         var changed = false
-        for (i in sections.indices) {
+        var wanting = false
+        for (i in scrolls.indices) {
             val extra = if (i == openSection) openExtra else 0
-            val height = heights[i]
             val params = scrolls[i].layoutParams
-            if (params.height != height) {
-                params.height = height
+            if (params.height != heights[i]) {
+                params.height = heights[i]
                 scrolls[i].layoutParams = params
                 changed = true
             }
-            mores[i].text = Sections.moreLabel(Sections.hidden(sectionCounts[i], row, height, extra))
-            val moreParams = mores[i].layoutParams as ViewGroup.MarginLayoutParams
-            val end = if (i == top) inset else 0
-            if (moreParams.marginEnd != end) {
-                moreParams.marginEnd = end
-                mores[i].layoutParams = moreParams
-            }
+            val hidden = Sections.hidden(sectionCounts[i], row, heights[i], extra)
+            if (hidden > 0) wanting = true
+            mores[i].text = Sections.moreLabel(hidden)
         }
+        // Less than a row is left: it goes above MAIL, which then ends at the very bottom.
+        val spare = room - heights.sum()
+        val both = sectionCounts[SEC_NOW] > 0 && sectionCounts[SEC_MAIL] > 0
+        val mailParams = secMail.layoutParams as ViewGroup.MarginLayoutParams
+        val mailTop = gap + (if (both && wanting && spare in 1 until row) spare else 0)
+        if (mailParams.topMargin != mailTop) {
+            mailParams.topMargin = mailTop
+            secMail.layoutParams = mailParams
+        }
+        updateNextInset()
         return changed
     }
 
@@ -2068,14 +2093,28 @@ class StandbyActivity : Activity() {
         private const val HEADING_DP = 24f
         private const val LINE_DP = 35f
 
-        /** The sections in the order they are on the screen: UP NEXT, NOW, MAIL. */
-        private const val SEC_NEXT = 0
-        private const val SEC_NOW = 1
-        private const val SEC_MAIL = 2
+        /** The sections of the lists side in the order they are on the screen. */
+        private const val SEC_NOW = 0
+        private const val SEC_MAIL = 1
+
+        /** The gap above MAIL, as panel_attention has it. */
+        private const val SECTION_GAP_DP = 6f
+
+        /** Up next without its rows (gap, heading, day bar), and the button row with its gap, as panel_time has them. */
+        private const val UP_NEXT_DP = 46f
+        private const val BUTTON_AREA_DP = 56f
+
+        /** The date row over the digital clock, and the city under the dial. */
+        private const val DATE_ROW_DP = 28f
+        private const val DIAL_CAPTION_DP = 24f
+
+        /** Calendar entries read for the day bar and Up next together. */
+        private const val MAX_INSTANCES = 200
         private const val AUTO_LOCK_MS = 10_000L
         private const val STRIP_NONE = 0
         private const val STRIP_MUSIC = 1
-        private const val STRIP_CONFIRM = 2
+        private const val STRIP_TIMER = 2
+        private const val STRIP_PAUSE = 3
         private const val HINT_LOCKED = "Hold the padlock to unlock"
         private const val HINT_REFUSED = "The phone did not allow that"
         private const val HINT_SET_PIN = "Set a reading PIN in the Cues options"

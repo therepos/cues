@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.format.DateFormat
 import android.text.InputFilter
 import android.text.InputType
 import android.view.View
@@ -23,6 +24,8 @@ import android.widget.NumberPicker
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Date
+import java.util.TimeZone
 
 /** Setup and options. */
 class MainActivity : Activity() {
@@ -85,14 +88,6 @@ class MainActivity : Activity() {
             Prefs.setFollowLockScreen(this, it)
             DockState.notifyChanged()
         }
-        bindSwitch(R.id.switch_pomo, Prefs.pomodoroShown(this)) { on ->
-            Prefs.setPomodoroShown(this, on)
-            if (on) {
-                askForNotifications()
-            } else {
-                Pomodoro.resetAll(this)
-            }
-        }
         bindSwitch(R.id.switch_pomo_auto, Prefs.pomodoroAutoStart(this)) { Prefs.setPomodoroAutoStart(this, it) }
         bindSwitch(R.id.switch_chime, Prefs.pomodoroChime(this)) { Prefs.setPomodoroChime(this, it) }
         bindSwitch(R.id.switch_vibrate, Prefs.pomodoroVibrate(this)) { Prefs.setPomodoroVibrate(this, it) }
@@ -105,6 +100,13 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AppPickerActivity::class.java))
         }
         findViewById<Button>(R.id.button_read_pin).setOnClickListener { readingPinDialog() }
+        findViewById<Button>(R.id.button_resume).setOnClickListener {
+            Prefs.setPausedUntil(this, 0L)
+            CueLog.add(this, LogBook.BUTTON, "Resumed")
+            DockLog.say("pause: resumed")
+            DockState.notifyChanged()
+            refreshStatus()
+        }
         findViewById<Button>(R.id.button_log).setOnClickListener {
             startActivity(Intent(this, LogActivity::class.java))
         }
@@ -112,10 +114,10 @@ class MainActivity : Activity() {
             startActivity(Intent(this, ButtonsActivity::class.java))
         }
         findViewById<Button>(R.id.button_focus).setOnClickListener {
-            pickNumber("Focus length (minutes)", 1, 120, Prefs.focusMin(this)) { Prefs.setFocusMin(this, it) }
+            pickNumber("Work (minutes)", 1, 120, Prefs.focusMin(this)) { Prefs.setFocusMin(this, it) }
         }
         findViewById<Button>(R.id.button_short).setOnClickListener {
-            pickNumber("Short break (minutes)", 1, 60, Prefs.shortMin(this)) { Prefs.setShortMin(this, it) }
+            pickNumber("Break (minutes)", 1, 60, Prefs.shortMin(this)) { Prefs.setShortMin(this, it) }
         }
         findViewById<Button>(R.id.button_long).setOnClickListener {
             pickNumber("Long break (minutes)", 1, 90, Prefs.longMin(this)) { Prefs.setLongMin(this, it) }
@@ -347,18 +349,27 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.read_pin_summary).text =
             if (ReadingPin.isSet(Prefs.readPin(this))) "Set" else "Not set"
 
-        // The timer can also be shown or hidden with its button on the charging screen.
-        syncing = true
-        findViewById<Switch>(R.id.switch_pomo).isChecked = Prefs.pomodoroShown(this)
-        syncing = false
+        // Paused with the Pause button: say until when, with a way back.
+        val now = System.currentTimeMillis()
+        var until = Prefs.pausedUntil(this)
+        if (PauseRules.ranOut(until, now)) {
+            Prefs.setPausedUntil(this, 0L)
+            CueLog.add(this, LogBook.BUTTON, "Resumed")
+            until = 0L
+        }
+        findViewById<View>(R.id.pause_banner).visibility =
+            if (PauseRules.paused(until, now)) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.pause_text).text = PauseRules.text(until, now, TimeZone.getDefault()) {
+            DateFormat.getTimeFormat(this).format(Date(it))
+        }
 
         val zone = Prefs.secondZone(this)
         findViewById<Button>(R.id.button_city).text =
             "Second clock: ${if (zone == null) "Off" else TimeUtil.cityLabel(zone)}"
         findViewById<Button>(R.id.button_battery_minutes).text =
             "Close after ${Prefs.batteryMinutes(this)} min when not charging"
-        findViewById<Button>(R.id.button_focus).text = "Focus: ${Prefs.focusMin(this)} min"
-        findViewById<Button>(R.id.button_short).text = "Short break: ${Prefs.shortMin(this)} min"
+        findViewById<Button>(R.id.button_focus).text = "Work: ${Prefs.focusMin(this)} min"
+        findViewById<Button>(R.id.button_short).text = "Break: ${Prefs.shortMin(this)} min"
         findViewById<Button>(R.id.button_long).text = "Long break: ${Prefs.longMin(this)} min"
         findViewById<Button>(R.id.button_rounds).text = "Rounds before a long break: ${Prefs.rounds(this)}"
     }
@@ -376,7 +387,7 @@ class MainActivity : Activity() {
 
 /**
  * Debug builds only: lets automated tests set options and open a screen with one command,
- * for example "analog,pomo,city,landscape,demo,standby".
+ * for example "analog,city,landscape,demo,standby".
  */
 object TestHook {
     fun apply(activity: Activity, spec: String) {
@@ -388,8 +399,7 @@ object TestHook {
             when (t) {
                 "digital" -> Prefs.setAnalogClock(activity, false)
                 "analog" -> Prefs.setAnalogClock(activity, true)
-                "pomo" -> Prefs.setPomodoroShown(activity, true)
-                "nopomo" -> Prefs.setPomodoroShown(activity, false)
+                "nopause" -> Prefs.setPausedUntil(activity, 0L)
                 "city" -> Prefs.setSecondZone(activity, "Europe/London")
                 "nocity" -> Prefs.setSecondZone(activity, null)
                 "previews" -> Prefs.setShowPreviews(activity, true)

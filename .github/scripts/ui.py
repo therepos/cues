@@ -10,8 +10,8 @@
   ui.py box <name> <label>     print "x1 y1 x2 y2" of the node in the saved dump <name> whose text or
                                description is exactly <label> (capitals count), or "none"
   ui.py idbox <name> <id>      the same for the node with that resource id, for example "panel_time"
-  ui.py layout <name>          where the sections, the clock side and the button row are in the
-                               saved dump <name>
+  ui.py layout <name>          where the clock side (clock, button row, Up next with its day bar)
+                               and the headings of the lists side are in the saved dump <name>
   ui.py sections <name> [text] how tall the rows of NOW, MAIL and UP NEXT are in the saved dump <name>,
                                what their headings say, and which section lists the line with <text>
   ui.py idtext <name> <id>     the text of the node with that resource id in the saved dump, or "none"
@@ -72,6 +72,7 @@ def layout(name):
 
     now, mail, nxt = by_text("NOW"), by_text("MAIL"), by_text("UP NEXT")
     panel, clock, row, dial = by_id("panel_time"), by_id("clock"), by_id("button_row"), by_id("analog_clock")
+    block, bar, events, sec_next = by_id("clock_block"), by_id("day_bar"), by_id("next_scroll"), by_id("sec_next")
     out = []
 
     def put(key, value):
@@ -80,15 +81,26 @@ def layout(name):
     put("now_top", now and now[1])
     put("mail_top", mail and mail[1])
     put("next_top", nxt and nxt[1])
-    put("lists_left", nxt and nxt[0])
+    put("next_left", nxt and nxt[0])
+    put("lists_left", now and now[0])
+    put("panel_left", panel and panel[0])
     put("panel_right", panel and panel[2])
+    put("panel_top", panel and panel[1])
     put("panel_bottom", panel and panel[3])
     put("panel_width", panel and panel[2] - panel[0])
-    put("panel_height", panel and panel[3] - panel[1])
     put("panel_centre", panel and (panel[0] + panel[2]) // 2)
     put("row_centre", row and (row[0] + row[2]) // 2)
+    put("row_top", row and row[1])
+    put("row_bottom", row and row[3])
+    put("block_height", block and block[3] - block[1])
     put("clock_width", clock and clock[2] - clock[0])
+    put("clock_centre", clock and (clock[0] + clock[2]) // 2)
     put("dial_size", dial and min(dial[2] - dial[0], dial[3] - dial[1]))
+    put("bar_top", bar and bar[1])
+    put("bar_width", bar and bar[2] - bar[0])
+    put("events_top", events and events[1])
+    put("events_height", events and events[3] - events[1])
+    put("side_bottom", sec_next and sec_next[3])
     return " ".join(out)
 
 
@@ -149,12 +161,16 @@ def sections(name, needle=None):
     out.append(f"row={row}")
     lists = bounds(by_id("lists"))
     out.append(f"lists_bottom={lists[3] if lists else 'none'}")
-    # The room left unused above the first section and below the last one.
-    shown = [b for b in (bounds(by_id(sec)) for sec in ("sec_now", "sec_mail", "sec_next")) if b]
+    # The room of the lists side left unused above NOW and below MAIL.
+    shown = [b for b in (bounds(by_id(sec)) for sec in ("sec_now", "sec_mail")) if b]
     if lists and shown:
         out.append(f"unused={(min(b[1] for b in shown) - lists[1]) + (lists[3] - max(b[3] for b in shown))}")
     else:
         out.append("unused=none")
+    out.append(f"lists_top={lists[1] if lists else 'none'}")
+    panel, side = bounds(by_id("panel_time")), bounds(by_id("sec_next"))
+    out.append(f"panel_top={panel[1] if panel else 'none'}")
+    out.append(f"side_bottom={side[3] if side else 'none'}")
     for key in ("now_more", "mail_more", "next_more", "now_count", "mail_count"):
         out.append(f"{key}={number(by_id(key))}")
     if needle:

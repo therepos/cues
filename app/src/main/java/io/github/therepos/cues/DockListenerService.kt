@@ -601,8 +601,22 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         if (showing) launchTries = 0
 
         val charging = DockState.charging
+        // Paused with the Pause button. A pause that has run out is over: say so once.
+        val wall = System.currentTimeMillis()
+        var pausedUntil = Prefs.pausedUntil(this)
+        if (PauseRules.ranOut(pausedUntil, wall)) {
+            Prefs.setPausedUntil(this, 0L)
+            CueLog.add(this, LogBook.BUTTON, "Resumed")
+            DockLog.say("pause: over")
+            pausedUntil = 0L
+        }
+        val paused = PauseRules.paused(pausedUntil, wall)
         val blocked = OpenRules.blocked(
             OpenInputs(
+                paused = paused,
+                pausedText = if (!paused) "" else PauseRules.text(pausedUntil, wall, java.util.TimeZone.getDefault()) {
+                    android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(it))
+                },
                 autoLaunch = Prefs.autoLaunch(this),
                 showing = showing,
                 dismissed = DockState.dismissed,

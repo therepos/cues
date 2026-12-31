@@ -31,6 +31,10 @@ data class OpenInputs(
     val secure: Boolean = true,
     /** The screen is going off but the system has not said so yet (see ScreenOffWatch). */
     val switchingOff: Boolean = false,
+    /** Cues was paused with the Pause button and the pause is still on. */
+    val paused: Boolean = false,
+    /** "Paused until 9:00 pm" or "Paused", for the reason (see PauseRules.text). */
+    val pausedText: String = "Paused",
     val overlayAllowed: Boolean = true
 )
 
@@ -74,6 +78,10 @@ object OpenRules {
     fun blocked(i: OpenInputs): Blocked? = when {
         !i.autoLaunch -> Blocked("opening by itself is switched off")
         i.showing -> Blocked("already showing")
+        i.paused -> Blocked(
+            i.pausedText.replaceFirstChar { it.lowercase() },
+            note = "${i.pausedText.replaceFirstChar { it.lowercase() }}: tap Resume in Cues to open it sooner"
+        )
         // No note: the log already says "Closed: you left it" (or "picked up") for this.
         i.dismissed -> Blocked("closed by the user until the next lock")
         i.suppressed -> Blocked(

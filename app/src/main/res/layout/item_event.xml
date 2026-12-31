@@ -45,6 +45,18 @@
             android:maxLines="1"
             android:textColor="@color/text_2"
             android:textSize="13.5dp" />
+
+        <!-- "24 min left", for the event under way. -->
+        <TextView
+            android:id="@+id/event_left"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/soft_accent"
+            android:textSize="12dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <View

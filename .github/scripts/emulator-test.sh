@@ -185,7 +185,7 @@ log "android $(adb shell getprop ro.build.version.release) api $(adb shell getpr
 stretch_setup() {
 # 0. Before notification access is given, the setup button must first explain what Cues
 # reads and why; declining stays in Cues and agreeing opens the Android setting.
-open "digital,nopomo,nocity,autoapps,focus25"
+open "digital,nocity,autoapps,focus25"
 tap_on "Open notification access" && sleep 2
 result "notice_shown: $(on_screen "Cues and your notifications")"
 shot 00_notification_notice
@@ -203,7 +203,7 @@ sleep 2
 post_samples
 
 # 1. Setup screen
-open "digital,nopomo,nocity,autoapps,focus25"
+open "digital,nocity,autoapps,focus25"
 shot 01_setup
 
 # 1b. The optional setup steps open the phone's own settings pages rather than a pop-up.
@@ -270,7 +270,7 @@ shot 01e_setup_privacy
 # The charging screen with sample content, sideways: lines, the button row and its strips.
 stretch_buttons() {
 # 2-5. Landscape, sample content
-open "digital,nopomo,nocity,previews,defaultbuttons,longstrips,landscape,demo,standby"
+open "digital,nocity,previews,defaultbuttons,longstrips,landscape,demo,standby"
 shot 02_land_digital
 
 # 2b. A tap on a line opens it up where it is, with the whole message and an "Open app" button;
@@ -312,7 +312,7 @@ result "music_strip_closes_on_tap_elsewhere: louder=$(label 02h_music_strip_tap_
 # the phone itself reports (its ringer mode and its do not disturb setting). Do not disturb is
 # no longer one of the default buttons, so it is chosen here; "longhints" keeps a hint up long
 # enough to be captured.
-open "longhints,longstrips,buttons=music+sound+dnd,digital,nopomo,nocity,previews,landscape,demo,standby"
+open "longhints,longstrips,buttons=music+sound+dnd,digital,nocity,previews,landscape,demo,standby"
 refused0=$(logged "the phone did not allow that")
 m0=$(desc "Music, ")
 tap_on "Music, " && sleep 2
@@ -345,42 +345,48 @@ quiet_off
 result "buttons_keep_cues_open: $(focus)"
 
 # 2e. Left alone, a strip goes back to the button row after about 6 seconds.
-open "shortstrips,shorthints,defaultbuttons,digital,nopomo,nocity,landscape,demo,standby"
+open "shortstrips,shorthints,defaultbuttons,digital,nocity,landscape,demo,standby"
 hold_on "Music, " && sleep 10
 shot 02j_music_strip_timed_out
 result "music_strip_times_out: louder=$(label 02j_music_strip_timed_out Louder) battery=$(has 02j_music_strip_timed_out "Battery ")"
 
-# 2f. Torch and Timer buttons. The Timer button shows or hides the pomodoro; while a session
-# runs it asks first, in the same place: "Stop timer?" with Cancel and Stop.
-open "longstrips,digital,nopomo,nocity,pomoreset,buttons=music+torch+timer,landscape,demo,standby"
+# 2f. Torch and Timer buttons. The timer lives in its button: a tap starts the session, the next
+# one pauses it; the button shows the minutes left. Holding it turns the row into a strip with
+# the exact time, the round, Skip and Reset. There is no timer block on the screen any more.
+open "longstrips,digital,nocity,pomoreset,focus25,buttons=music+torch+timer,landscape,demo,standby"
 t0=$(desc "Torch, ")
 tap_on "Torch, " && sleep 2
 t1=$(desc "Torch, ")
 shot 02k_torch_tapped
 tap_on "Torch, " && sleep 2
 result "torch_toggles: $t0 -> $t1 -> $(desc "Torch, ") hint=$(on_screen "did not allow")"
-tap_on "Timer, hidden" && sleep 2
-shot 02l_timer_shown
-result "timer_button_shows_timer: pomodoro=$(hasx 02l_timer_shown "Pomodoro timer") button=$(has 02l_timer_shown "Timer, shown")"
-tap_on "Timer, shown" && sleep 2
-shot 02m_timer_hidden
-result "timer_button_hides_timer: pomodoro=$(hasx 02m_timer_hidden "Pomodoro timer") button=$(has 02m_timer_hidden "Timer, hidden")"
-tap_on "Timer, hidden" && sleep 2
-tap_on "Pomodoro timer" && sleep 2
-tap_on "Timer, shown" && sleep 1
-shot 02n_stop_timer_strip
-result "timer_running_asks_first: question=$(label 02n_stop_timer_strip "Stop timer?") cancel=$(label 02n_stop_timer_strip Cancel) stop=$(label 02n_stop_timer_strip Stop) pomodoro=$(hasx 02n_stop_timer_strip "Pomodoro timer") battery=$(has 02n_stop_timer_strip "Battery ")"
-tap_exact "Cancel" && sleep 2
-shot 02o_stop_timer_cancelled
-result "timer_cancel_keeps_timer: question=$(label 02o_stop_timer_cancelled "Stop timer?") pomodoro=$(hasx 02o_stop_timer_cancelled "Pomodoro timer") battery=$(has 02o_stop_timer_cancelled "Battery ")"
-tap_on "Timer, shown" && sleep 1
-tap_exact "Stop" && sleep 2
-shot 02p_stop_timer_stopped
-result "timer_stop_hides_timer: question=$(label 02p_stop_timer_stopped "Stop timer?") pomodoro=$(hasx 02p_stop_timer_stopped "Pomodoro timer") button=$(has 02p_stop_timer_stopped "Timer, hidden")"
+b0=$(desc "Timer, ")
+tap_on "Timer, " && sleep 2
+shot 02l_timer_running
+b1=$(desc "Timer, ")
+tap_on "Timer, " && sleep 2
+shot 02m_timer_paused
+b2=$(desc "Timer, ")
+tap_on "Timer, " && sleep 2
+result "timer_button_steps: $b0 -> $b1 -> $b2 -> $(desc "Timer, ")"
+result "timer_block_gone: old_timer=$(hasx 02l_timer_running "Pomodoro timer") pills=$(( $(hasx 02l_timer_running "Short break") + $(hasx 02l_timer_running "Focus, ") )) $(focus)"
+hold_on "Timer, " && sleep 1
+shot 02n_timer_strip
+result "timer_hold_shows_strip: time=$(hasx 02n_timer_strip "Time left 2[0-9]:[0-9][0-9]") round=$(label 02n_timer_strip "Round 1 of 4") skip=$(label 02n_timer_strip Skip) reset=$(label 02n_timer_strip Reset) close=$(label 02n_timer_strip Close) battery=$(has 02n_timer_strip "Battery ")"
+tap_exact "Skip" && sleep 2
+shot 02o_timer_strip_after_skip
+tap_exact "Close" && sleep 1
+result "timer_skip_goes_to_the_break: time=$(hasx 02o_timer_strip_after_skip "Time left [0-4]:[0-9][0-9]") round=$(label 02o_timer_strip_after_skip "Round 1 of 4") button=$(desc "Timer, ")"
+shot 02p_timer_on_a_break
+hold_on "Timer, " && sleep 1
+tap_exact "Reset" && sleep 2
+tap_exact "Close" && sleep 1
+shot 02p2_timer_reset
+result "timer_reset_returns_to_idle: $(desc "Timer, ") battery=$(has 02p2_timer_reset "Battery ")"
 
 # 2g. With message text switched off nothing is opened up in place: a tap goes to the app.
 # The sample lines open nothing by themselves, so "tapopens" lends them something to open.
-open "shortstrips,defaultbuttons,digital,nopomo,nocity,nopreviews,tapopens,landscape,demo,standby"
+open "shortstrips,defaultbuttons,digital,nocity,nopreviews,tapopens,landscape,demo,standby"
 shot 02q_no_message_text
 tap_on "Jia Hui" && sleep 3
 result "no_message_text_tap_opens_app: text_shown=$(has 02q_no_message_text "call me back") $(focus)"
@@ -388,18 +394,12 @@ result "no_message_text_tap_opens_app: text_shown=$(has 02q_no_message_text "cal
 
 # The other sample screens, the pomodoro ring, the touch lock, a swipe, and upright.
 stretch_screens() {
-open "digital,pomo,city,previews,pomoreset,landscape,demo,standby"
-shot 03_land_digital_pomodoro
-open "analog,nopomo,city,landscape,demo,standby"
+open "digital,city,previews,pomostart,landscape,demo,standby"
+shot 03_land_digital_timer_running
+open "analog,city,pomoreset,landscape,demo,standby"
 shot 04_land_analog
-open "analog,pomo,city,pomostart,landscape,demo,standby"
-shot 05_land_analog_pomodoro_running
-
-# 6. Pomodoro gestures on the ring: tap pauses, pill switches session
-tap_on "Pomodoro timer" && sleep 2
-shot 06_pomodoro_after_tap
-tap_on "Short break" && sleep 2
-shot 07_pomodoro_short_break_selected
+open "analog,city,pomostart,landscape,demo,standby"
+shot 05_land_analog_timer_running
 
 # 8. Touch lock: lock, then a tap on a card must do nothing; hold unlocks
 tap_on "Lock touches" && sleep 1
@@ -422,14 +422,14 @@ shot 11_after_swipe_demo
 result "swipe_clears_sample_line: jia_hui=$(has 11_after_swipe_demo "Jia Hui") marcus=$(has 11_after_swipe_demo "Marcus, Phone")"
 
 # 12-14. Portrait
-open "digital,nopomo,city,portrait,demo,standby"
+open "digital,city,portrait,demo,standby"
 shot 12_port_digital
 # 12b. Upright the padlock is in the button row too: a tap locks, a tap anywhere else then only
 # says how to unlock, and holding the padlock unlocks.
 open "longhints" 2
 adb shell input keyevent KEYCODE_BACK
 sleep 1
-open "digital,nopomo,city,portrait,demo,standby"
+open "digital,city,portrait,demo,standby"
 tap_on "Lock touches" && sleep 1
 shot 12b_port_locked
 tap_on "Client finance team" ; sleep 1
@@ -439,47 +439,45 @@ shot 12d_port_unlocked
 result "padlock_locks_upright: locked=$(has 12b_port_locked "Touches locked") open_app=$(label 12c_port_locked_after_tap "Open app") still_locked=$(has 12c_port_locked_after_tap "Touches locked") unlocked=$(has 12d_port_unlocked "Lock touches") hint=$(idtext 12c_port_locked_after_tap lock_hint)"
 # 12e. The keypad for the reading PIN upright, where the clock side is at its smallest: every
 # key is there and nothing of the lists is covered. ("showkeypad" shows it with nothing hidden.)
-open "shorthints,readpin=2580,showkeypad,digital,nopomo,city,portrait,demo,standby"
+open "shorthints,readpin=2580,showkeypad,digital,city,portrait,demo,standby"
 shot 12e_port_keypad
 result "keypad_upright: title=$(label 12e_port_keypad "Reading PIN") cancel=$(label 12e_port_keypad Cancel) delete=$(label 12e_port_keypad Delete) digits=$(grep -o 'content-desc="Digit [0-9]"' "$OUT/12e_port_keypad.xml" | sort -u | wc -l | tr -d ' ') $(python3 .github/scripts/ui.py clear 12e_port_keypad keypad lists 0) up_next=$(label 12e_port_keypad "UP NEXT")"
 tap_exact "Cancel" && sleep 1
 open "noreadpin" 2
-open "digital,pomo,city,pomoreset,portrait,demo,standby"
-shot 13_port_digital_pomodoro
-open "analog,pomo,city,portrait,demo,standby"
-shot 14_port_analog_pomodoro
-open "analog,nopomo,nocity,portrait,demo,standby"
+open "digital,city,pomostart,portrait,demo,standby"
+shot 13_port_digital_timer_running
+open "analog,city,portrait,demo,standby"
+shot 14_port_analog_timer_running
+open "analog,nocity,pomoreset,portrait,demo,standby"
 shot 15_port_analog
 }
 
-# The lists side with more than fits, sideways: all three sections on the screen, each scrolling
-# inside itself, and the opened line taking the room of the other two.
+# The lists side with more than fits, sideways: NOW and MAIL fill it from top to bottom, each
+# scrolling inside itself, and the opened line taking the room of the other. Up next, on the
+# clock side, scrolls inside itself too.
 stretch_lists_sideways() {
 # 40. "busy" adds sample lines and events: 10 under NOW (5 of them from other apps), 6 under MAIL
-# and 8 events. All three headings must be on the screen with rows under each, "N more" beside
-# each heading, and no separate row for other apps.
-open "busy,digital,nopomo,nocity,previews,defaultbuttons,landscape,demo,standby"
+# and 9 events. NOW and MAIL fill the lists side from the top of the clock side to its bottom,
+# with rows under each and "N more" beside each heading, Up next's as well.
+open "busy,digital,nocity,previews,defaultbuttons,landscape,demo,standby"
 shot 40_land_busy
 at_rest=$(sections 40_land_busy)
-result "three_sections_fit_sideways: now=$(label 40_land_busy NOW) mail=$(label 40_land_busy MAIL) next=$(label 40_land_busy "UP NEXT") $at_rest"
+result "lists_fill_sideways: now=$(label 40_land_busy NOW) mail=$(label 40_land_busy MAIL) next=$(label 40_land_busy "UP NEXT") $at_rest"
 result "more_in_headings: $(echo "$at_rest" | grep -o "[a-z]*_more=[0-9]*" | tr '\n' ' ')more_rows=$(grep -c "\] [0-9]* more$" "$OUT/40_land_busy.txt") other_apps_row=$(has 40_land_busy "more from other apps") show_less=$(has 40_land_busy "Show less")"
-# The padlock no longer sits over the top heading (UP NEXT): its "N more" reaches the right edge
-# of the lists, like the others.
-result "more_reaches_the_edge: next_right=$(python3 .github/scripts/ui.py idbox 40_land_busy next_more | cut -d' ' -f3) now_right=$(python3 .github/scripts/ui.py idbox 40_land_busy now_more | cut -d' ' -f3) lists_right=$(python3 .github/scripts/ui.py idbox 40_land_busy lists | cut -d' ' -f3)"
-# No room for a whole row is left unused while a section has rows out of sight.
-result "no_spare_row_sideways: $at_rest"
+# Nothing sits over a heading any more: each "N more" reaches the right edge of its side.
+result "more_reaches_the_edge: now_right=$(python3 .github/scripts/ui.py idbox 40_land_busy now_more | cut -d' ' -f3) mail_right=$(python3 .github/scripts/ui.py idbox 40_land_busy mail_more | cut -d' ' -f3) lists_right=$(python3 .github/scripts/ui.py idbox 40_land_busy lists | cut -d' ' -f3) next_right=$(python3 .github/scripts/ui.py idbox 40_land_busy next_more | cut -d' ' -f3) panel_right=$(python3 .github/scripts/ui.py idbox 40_land_busy panel_time | cut -d' ' -f3)"
 
 # 40b. A drag up that starts on a line scrolls NOW by itself: a later line comes into sight, and
-# MAIL and UP NEXT stay where they are.
+# MAIL stays where it is.
 drag_inside now_scroll 300 && sleep 2
 shot 40b_land_busy_now_scrolled
 scrolled=$(sections 40b_land_busy_now_scrolled)
-result "section_scrolls_inside: later_line_before=$(has 40_land_busy "Daniel, Messages") later_line_after=$(has 40b_land_busy_now_scrolled "Daniel, Messages") first_line_after=$(has 40b_land_busy_now_scrolled "Jia Hui, Messages") mail_moved=$(apart "$(num "$scrolled" mail_top)" "$(num "$at_rest" mail_top)") next_moved=$(apart "$(num "$scrolled" next_top)" "$(num "$at_rest" next_top)") mail_line=$(has 40b_land_busy_now_scrolled "Client finance team, Work mail")"
+result "section_scrolls_inside: later_line_before=$(has 40_land_busy "Daniel, Messages") later_line_after=$(has 40b_land_busy_now_scrolled "Daniel, Messages") first_line_after=$(has 40b_land_busy_now_scrolled "Jia Hui, Messages") mail_moved=$(apart "$(num "$scrolled" mail_top)" "$(num "$at_rest" mail_top)") mail_line=$(has 40b_land_busy_now_scrolled "Client finance team, Work mail")"
 
 # 40c. UP NEXT scrolls the same way.
 drag_inside next_scroll 300 && sleep 2
 shot 40c_land_busy_next_scrolled
-result "up_next_scrolls: later_event_before=$(has 40_land_busy "Dentist") later_event_after=$(has 40c_land_busy_next_scrolled "Dentist") first_event_after=$(has 40c_land_busy_next_scrolled "Dinner with family")"
+result "up_next_scrolls: later_event_before=$(has 40_land_busy "Call with the accountant") later_event_after=$(has 40c_land_busy_next_scrolled "Call with the accountant") first_event_after=$(has 40c_land_busy_next_scrolled "Budget review with finance") now_line=$(has 40c_land_busy_next_scrolled "Jia Hui, Messages")"
 
 # 40d. Dragging back down brings the first lines back. Neither drag, both begun on a line, may
 # clear a line or open one.
@@ -487,11 +485,11 @@ drag_inside now_scroll -600 && sleep 2
 shot 40d_land_busy_scrolled_back
 result "vertical_drag_does_not_clear: jia_hui=$(has 40d_land_busy_scrolled_back "Jia Hui, Messages") marcus=$(has 40d_land_busy_scrolled_back "Marcus, Phone") open_app=$(label 40d_land_busy_scrolled_back "Open app") now_count=$(num "$(sections 40d_land_busy_scrolled_back)" now_count)"
 
-# 41. Sideways a tapped line opens in amber and its section takes the room: MAIL and UP NEXT
-# keep one row each and stay on the screen. Closing it gives the room back.
+# 41. Sideways a tapped line opens in amber and its section takes the room: MAIL keeps one row
+# and stays on the screen. Closing it gives the room back.
 tap_on "Jia Hui" && sleep 2
 shot 41_land_busy_line_open
-result "opened_line_squeezes_others_sideways: open_app=$(label 41_land_busy_line_open "Open app") mail=$(label 41_land_busy_line_open MAIL) next=$(label 41_land_busy_line_open "UP NEXT") $(sections 41_land_busy_line_open)"
+result "opened_line_squeezes_other_sideways: open_app=$(label 41_land_busy_line_open "Open app") mail=$(label 41_land_busy_line_open MAIL) next=$(label 41_land_busy_line_open "UP NEXT") $(sections 41_land_busy_line_open)"
 tap_on "Jia Hui" && sleep 2
 shot 41b_land_busy_line_closed
 result "closing_line_restores_sections: open_app=$(label 41b_land_busy_line_closed "Open app") $(sections 41b_land_busy_line_closed)"
@@ -501,11 +499,11 @@ open "notbusy" 2
 # The same upright, where there is room: the sections keep their rows when a line opens.
 stretch_lists_upright() {
 # 42. The usual sample content: the lines from other apps (Reminder, the parcel, the briefing)
-# are listed under NOW after the two that need attention, and the number beside NOW counts
-# only those two.
-open "notbusy,digital,nopomo,nocity,previews,portrait,demo,standby"
+# are listed under NOW after the two that need attention, as far as there is room, and the
+# number beside NOW counts only those two.
+open "notbusy,digital,nocity,previews,portrait,demo,standby"
 shot 42_port_other_apps_grey
-result "other_apps_inside_sections: $(sections 42_port_other_apps_grey "Morning briefing") other_apps_row=$(has 42_port_other_apps_grey "more from other apps")"
+result "other_apps_inside_sections: $(sections 42_port_other_apps_grey "Reminder, Calendar") other_apps_row=$(has 42_port_other_apps_grey "more from other apps")"
 # A drag down a line, where nothing can scroll, is not a swipe and not a tap.
 if xy=$(python3 .github/scripts/ui.py center "Marcus, Phone"); then
   x=${xy% *}; y=${xy#* }
@@ -516,26 +514,27 @@ shot 42b_port_after_vertical_drag
 result "vertical_drag_on_line_does_nothing: marcus=$(has 42b_port_after_vertical_drag "Marcus, Phone") open_app=$(label 42b_port_after_vertical_drag "Open app") now_count=$(num "$(sections 42b_port_after_vertical_drag)" now_count)"
 
 # 43. With more than fits, upright.
-open "busy,digital,nopomo,nocity,previews,portrait,demo,standby"
+open "busy,digital,nocity,previews,portrait,demo,standby"
 shot 43_port_busy
 upright=$(sections 43_port_busy)
-result "three_sections_fit_upright: now=$(label 43_port_busy NOW) mail=$(label 43_port_busy MAIL) next=$(label 43_port_busy "UP NEXT") $upright"
-result "no_spare_row_upright: $upright"
+result "lists_fill_upright: now=$(label 43_port_busy NOW) mail=$(label 43_port_busy MAIL) next=$(label 43_port_busy "UP NEXT") $upright"
 tap_on "Jia Hui" && sleep 2
 shot 43b_port_busy_line_open
 opened=$(sections 43b_port_busy_line_open)
-result "opened_line_upright_keeps_rows: open_app=$(label 43b_port_busy_line_open "Open app") mail_rows_before=$(num "$upright" mail_rows) next_rows_before=$(num "$upright" next_rows) $opened"
+result "opened_line_upright_keeps_rows: open_app=$(label 43b_port_busy_line_open "Open app") mail_rows_before=$(num "$upright" mail_rows) $opened"
 # The charging screen is the same one when it is opened again: close the line before going on.
 tap_on "Jia Hui" && sleep 2
 
-# 44. The least room upright: the dial with the timer under it.
-open "busy,analog,pomo,city,previews,pomoreset,portrait,demo,standby"
+# 44. The same with the dial and the timer running: the lists have the same room as with the
+# digital clock, as the clock side keeps its height.
+open "busy,analog,city,previews,pomostart,portrait,demo,standby"
 shot 44_port_busy_dial_timer
-result "three_sections_fit_upright_dial_timer: open_app=$(label 44_port_busy_dial_timer "Open app") now=$(label 44_port_busy_dial_timer NOW) mail=$(label 44_port_busy_dial_timer MAIL) next=$(label 44_port_busy_dial_timer "UP NEXT") $(sections 44_port_busy_dial_timer)"
+result "lists_fill_upright_dial: open_app=$(label 44_port_busy_dial_timer "Open app") now=$(label 44_port_busy_dial_timer NOW) mail=$(label 44_port_busy_dial_timer MAIL) next=$(label 44_port_busy_dial_timer "UP NEXT") now_rows_digital=$(num "$upright" now_rows) $(sections 44_port_busy_dial_timer)"
 tap_on "Client finance team" && sleep 2
 shot 44b_port_busy_dial_timer_line_open
-result "opened_mail_line_upright_dial_timer: open_app=$(label 44b_port_busy_dial_timer_line_open "Open app") next=$(label 44b_port_busy_dial_timer_line_open "UP NEXT") $(sections 44b_port_busy_dial_timer_line_open "Open app")"
-open "notbusy,digital,nopomo,nocity" 2
+result "opened_mail_line_upright_dial: open_app=$(label 44b_port_busy_dial_timer_line_open "Open app") next=$(label 44b_port_busy_dial_timer_line_open "UP NEXT") $(sections 44b_port_busy_dial_timer_line_open "Open app")"
+tap_on "Client finance team" && sleep 1
+open "notbusy,digital,nocity,pomoreset" 2
 }
 
 # Real notifications, and the apps and buttons choosers.
@@ -545,7 +544,7 @@ stretch_choosers() {
 adb shell "cmd notification post -S media -t 'The Dream of sample songs' n9 'Bear McSample'" >> "$STEPS" 2>&1
 sleep 2
 before=$(count_notifs)
-open "digital,nopomo,nocity,shellapps,landscape,standby"
+open "digital,nocity,shellapps,landscape,standby"
 shot 16_real_notifications
 result "media_player_left_out: on_phone=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "MediaStyle" || true) listed=$(has 16_real_notifications "Bear McSample") title_listed=$(has 16_real_notifications "The Dream of") others=$(has 16_real_notifications "Marcus")"
 if xy=$(python3 .github/scripts/ui.py center "Out for delivery today"); then
@@ -572,7 +571,7 @@ sleep 2
 adb shell input swipe 540 1500 540 1100 300
 sleep 2
 result "apps_summary_after_untick: $(desc "Automatic:")"
-open "digital,nopomo,nocity,landscape,standby"
+open "digital,nocity,landscape,standby"
 shot 17c_after_app_unticked
 # Its lines stay listed under NOW, in grey after what needs attention, and no longer count: the
 # number beside NOW is gone. Before the untick that number counted them (17_real_after_swipe).
@@ -586,9 +585,9 @@ find_scroll "Choose buttons under the clock" && tap_on "Choose buttons under the
 tap_on "Light on or off" && sleep 2
 shot 17d_buttons_chooser
 result "buttons_fourth_is_refused: music=$(python3 .github/scripts/ui.py checked "Play or pause") torch=$(python3 .github/scripts/ui.py checked "Light on or off")"
-tap_on "Show or hide the timer" && sleep 1
+tap_on "Start or pause. Hold" && sleep 1
 tap_on "Light on or off" && sleep 1
-result "buttons_swap_one: timer=$(python3 .github/scripts/ui.py checked "Show or hide the timer") torch=$(python3 .github/scripts/ui.py checked "Light on or off") dnd_offered=$(on_screen "Do not disturb")"
+result "buttons_swap_one: timer=$(python3 .github/scripts/ui.py checked "Start or pause. Hold") torch=$(python3 .github/scripts/ui.py checked "Light on or off") dnd_offered=$(on_screen "Do not disturb") pause_offered=$(on_screen "Keep Cues closed for a while")"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell input swipe 540 1500 540 1100 300
@@ -600,11 +599,13 @@ open "defaultbuttons" 2
 
 # The pomodoro running out, with Cues showing and with Cues closed.
 stretch_pomodoro() {
-# 18. Pomodoro time-up while the screen is showing (1 minute focus)
-open "digital,pomo,nocity,short1,pomostart,landscape,demo,standby" 4
-shot 18_pomodoro_one_minute_running
+# 18. The stage ends while the screen is showing (1 minute of work): the button goes on to the break.
+open "digital,nocity,short1,pomostart,defaultbuttons,landscape,demo,standby" 4
+shot 18_timer_one_minute_running
+stage0=$(desc "Timer, ")
 sleep 62
-shot 19_pomodoro_after_time_up
+shot 19_timer_after_time_up
+result "timer_stage_ends: $stage0 -> $(desc "Timer, ")"
 
 # 20. Pomodoro time-up while Cues is closed: expect a notification
 open "short1,pomostart" 2
@@ -612,7 +613,7 @@ adb shell input keyevent KEYCODE_HOME
 sleep 66
 n=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=$PKG" || true)
 result "pomodoro_background_notification: records mentioning the app=$n"
-open "focus25,nopomo" 2
+open "focus25,pomoreset" 2
 adb shell input keyevent KEYCODE_HOME
 }
 
@@ -641,7 +642,7 @@ sleep 1
 adb shell input keyevent KEYCODE_HOME
 sleep 2
 result "after_home_screen_closed: $(focus)"
-open "analog,pomo" 3
+open "analog" 3
 adb shell input keyevent KEYCODE_SLEEP
 sleep 8
 result "reopen_after_settings_change: $(focus)"
@@ -650,7 +651,7 @@ adb shell wm dismiss-keyguard
 sleep 1
 adb shell input keyevent KEYCODE_HOME
 sleep 2
-open "digital,nopomo" 3
+open "digital" 3
 adb shell input keyevent KEYCODE_BACK
 sleep 1
 adb shell input keyevent KEYCODE_SLEEP
@@ -663,7 +664,7 @@ adb shell wm dismiss-keyguard
 sleep 1
 adb shell input keyevent KEYCODE_HOME
 sleep 2
-open "digital,nopomo,standby" 4
+open "digital,standby" 4
 adb shell input keyevent KEYCODE_SLEEP
 sleep 8
 result "reopen_after_locking_on_preview: $(focus)"
@@ -753,7 +754,7 @@ result "auto_close_when_flat: $(focus)"
 stretch_battery_flat() {
 # 25. Option on: opens without a charger once the phone has stood still, screen off
 wake
-open "onbattery,noflat,digital,nopomo" 2
+open "onbattery,noflat,digital" 2
 adb shell input keyevent KEYCODE_HOME
 adb shell dumpsys battery unplug
 adb shell dumpsys battery set level 80
@@ -817,7 +818,7 @@ shot 29_flat_on_charger
 tap_on "Rotate layout" && sleep 4
 shot 30_flat_after_rotate
 # The rotate button sits where the padlock used to: the top heading's "N more" must stay out of it.
-# The top heading is UP NEXT, or NOW when the calendar has nothing.
+# The top heading of the lists side is NOW; Up next, on the clock side, must keep clear of it as well.
 rotate_clear() { echo "$1[next:$(python3 .github/scripts/ui.py clear "$1" next_more rotate_button 31) now:$(python3 .github/scripts/ui.py clear "$1" now_more rotate_button 31)]"; }
 result "more_clear_of_rotate_button: $(rotate_clear 29_flat_on_charger) $(rotate_clear 30_flat_after_rotate)"
 
@@ -997,6 +998,51 @@ open "noflat,nobattery" 2
 adb shell dumpsys battery reset
 }
 
+# Pausing Cues with the Pause button: it closes, stays shut at the next lock, the setup screen
+# says until when with a Resume button, and after Resume it opens again at the next lock.
+stretch_pause() {
+wake
+open "buttons=music+timer+pause,longstrips,nobattery,noflat,nopause,digital" 2
+adb shell input keyevent KEYCODE_HOME
+adb emu sensor set proximity 10 >> "$STEPS" 2>&1
+adb emu sensor set acceleration 9.8:0:0 >> "$STEPS" 2>&1
+adb shell dumpsys battery set ac 1
+adb shell dumpsys battery set status 2
+sleep 4
+adb shell input keyevent KEYCODE_SLEEP
+sleep 10
+shot 32_before_pause
+tap_on "Pause Cues" && sleep 1
+shot 32b_pause_strip
+result "pause_button_shows_strip: $(focus) one_hour=$(label 32b_pause_strip "1 h") three_hours=$(label 32b_pause_strip "3 h") tomorrow=$(label 32b_pause_strip "Tomorrow") until_resume=$(label 32b_pause_strip "Until I resume") close=$(label 32b_pause_strip Close) battery=$(has 32b_pause_strip "Battery ")"
+tap_exact "1 h" && sleep 3
+result "pause_closes_cues: $(focus) logged=$(logged "pause: Paused until")"
+adb shell input keyevent KEYCODE_SLEEP
+sleep 10
+result "pause_stays_shut_on_lock: $(focus) $(adb shell dumpsys power | grep -o 'mWakefulness=[A-Za-z]*' | head -1) reason=$(logged "open: not now, paused until")"
+wake
+open "digital" 3
+shot 32c_setup_paused
+result "pause_shown_on_setup: banner=$(on_screen "Paused until") resume=$(on_screen "Resume")"
+tap_exact "Resume" && sleep 2
+shot 32d_setup_resumed
+result "resume_clears_pause: banner=$(on_screen "Paused until")"
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+adb shell input keyevent KEYCODE_SLEEP
+sleep 10
+result "resume_reopens_on_next_lock: $(focus)"
+wake
+open "digital" 3
+find_scroll_sideways "Review log"
+tap_exact "Review log" && front LogActivity 6 && sleep 1
+shot 32e_log_after_pause
+result "pause_in_the_log: paused=$(has 32e_log_after_pause "Paused until") resumed=$(label 32e_log_after_pause "Resumed") not_opened=$(has 32e_log_after_pause "Did not open: paused until")"
+open "defaultbuttons,shortstrips" 2
+adb shell input keyevent KEYCODE_HOME
+adb shell dumpsys battery reset
+}
+
 # Checks on the saved dumps of the sample screens (stretch_buttons and stretch_screens).
 checks_screens() {
 # 31. Nothing may sit under the camera cut-out. Up to Android 14 the system keeps the window
@@ -1015,13 +1061,18 @@ fi
 # Every sample-content screen must have rendered its three sections, a line and the battery circle.
 missing=""
 old=0
-SCREENS="02_land_digital 03_land_digital_pomodoro 04_land_analog 05_land_analog_pomodoro_running 12_port_digital 13_port_digital_pomodoro 14_port_analog_pomodoro 15_port_analog"
+SCREENS="02_land_digital 03_land_digital_timer_running 04_land_analog 05_land_analog_timer_running 12_port_digital 13_port_digital_timer_running 14_port_analog_timer_running 15_port_analog"
 for f in $SCREENS; do
   for want in "NOW" "MAIL" "UP NEXT"; do
     if [ "$(label "$f" "$want")" -lt 1 ]; then missing="$missing $f:$want"; fi
   done
   if [ "$(has "$f" "Client finance team")" -lt 1 ]; then missing="$missing $f:line"; fi
   if [ "$(has "$f" "Battery [0-9]* percent")" -lt 1 ]; then missing="$missing $f:battery"; fi
+  # The day bar over Up next, and the event under way with the time it has left.
+  if [ "$(has "$f" "Today, [0-9]* event")" -lt 1 ]; then missing="$missing $f:day_bar"; fi
+  if [ "$(has "$f" "min left")" -lt 1 ]; then missing="$missing $f:under_way"; fi
+  # The timer block (ring, card and the three lengths) is gone from every screen.
+  old=$(( old + $(hasx "$f" "Pomodoro timer") + $(hasx "$f" "Short break") ))
   # The old cards with their heading and the charging text line are gone.
   old=$(( old + $(has "$f" "NEEDS ATTENTION") + $(has "$f" "Fully charged") + $(has "$f" "Charging [0-9]") + $(has "$f" "On battery [0-9]") ))
 done
@@ -1036,6 +1087,23 @@ result "layout_sideways: $(python3 .github/scripts/ui.py layout 02_land_digital)
 result "layout_upright: $(python3 .github/scripts/ui.py layout 12_port_digital)"
 result "layout_sideways_dial: $(python3 .github/scripts/ui.py layout 04_land_analog)"
 result "layout_upright_dial: $(python3 .github/scripts/ui.py layout 15_port_analog)"
+# The button row and Up next sit at the same place whatever the clock style, and whether the
+# timer runs: how far they are from where the digital clock without a timer has them.
+moved() {
+  local a b k out=""
+  a=$(python3 .github/scripts/ui.py layout "$1")
+  for f in "${@:2}"; do
+    b=$(python3 .github/scripts/ui.py layout "$f")
+    for k in row_top next_top bar_top events_top; do out="$out $(apart "$(num "$a" $k)" "$(num "$b" $k)")"; done
+  done
+  echo "$out" | tr ' ' '\n' | sort -n | tail -1
+}
+result "fixed_positions_sideways: most_moved=$(moved 02_land_digital 03_land_digital_timer_running 04_land_analog 05_land_analog_timer_running) row_top=$(num "$(python3 .github/scripts/ui.py layout 02_land_digital)" row_top)"
+result "fixed_positions_upright: most_moved=$(moved 12_port_digital 13_port_digital_timer_running 14_port_analog_timer_running 15_port_analog) row_top=$(num "$(python3 .github/scripts/ui.py layout 12_port_digital)" row_top)"
+# The event under way comes first in Up next, in bold with the time it has left and no time of its own.
+under_way() { echo "left=$(has "$1" "min left") under_way_top=$(python3 .github/scripts/ui.py box "$1" "Budget review with finance" | cut -d' ' -f2) coming_top=$(python3 .github/scripts/ui.py box "$1" "Dinner with family" | cut -d' ' -f2)"; }
+result "event_under_way_first_sideways: $(under_way 02_land_digital)"
+result "event_under_way_first_upright: $(under_way 12_port_digital)"
 }
 
 # Checks on the phone's log. Every part counts in its own log; merge-parts.py adds the counts up.
@@ -1092,6 +1160,7 @@ case "$PART" in
     stretch_charger
     stretch_battery_flat
     stretch_pin_call
+    stretch_pause
     checks_screens
     ;;
   1)
@@ -1099,10 +1168,11 @@ case "$PART" in
     # as the setup stretch leaves them.
     give_access
     post_samples
-    open "digital,nopomo,nocity,autoapps,focus25" 3
+    open "digital,nocity,autoapps,focus25" 3
     stretch_buttons
     stretch_screens
     stretch_lists_sideways
+    stretch_pause
     checks_screens
     ;;
   2)
@@ -1111,7 +1181,7 @@ case "$PART" in
     # nothing ticked or seen, the timer at rest.
     stretch_setup
     stretch_lists_upright
-    open "digital,nopomo,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
+    open "digital,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
     stretch_choosers
     stretch_pomodoro
     ;;
@@ -1122,7 +1192,7 @@ case "$PART" in
     # the timer at rest and hidden; Cues closed, the home screen showing.
     give_access
     post_samples without_parcel
-    open "digital,nopomo,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog" 3
+    open "digital,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog" 3
     adb shell input keyevent KEYCODE_HOME
     sleep 1
     stretch_charger

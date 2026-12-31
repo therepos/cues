@@ -7,9 +7,10 @@ object ButtonChoice {
     const val DND = "dnd"
     const val TORCH = "torch"
     const val TIMER = "timer"
+    const val PAUSE = "pause"
 
     /** Every button, in the order they are listed and shown. */
-    val ALL = listOf(MUSIC, SOUND, DND, TORCH, TIMER)
+    val ALL = listOf(MUSIC, SOUND, DND, TORCH, TIMER, PAUSE)
 
     /** Shown until the user saves a choice of their own; a saved choice is kept as it is. */
     val DEFAULT = listOf(MUSIC, SOUND, TIMER)
@@ -38,6 +39,7 @@ object ButtonChoice {
         DND -> "Do not disturb"
         TORCH -> "Torch"
         TIMER -> "Timer"
+        PAUSE -> "Pause"
         else -> id
     }
 
@@ -46,7 +48,8 @@ object ButtonChoice {
         SOUND -> "Sound, vibrate or mute"
         DND -> "On or off"
         TORCH -> "Light on or off"
-        TIMER -> "Show or hide the timer"
+        TIMER -> "Start or pause. Hold for more"
+        PAUSE -> "Keep Cues closed for a while"
         else -> ""
     }
 

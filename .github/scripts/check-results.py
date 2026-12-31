@@ -168,20 +168,50 @@ def main():
           "the emulator lets Sound mode and Do not disturb switch: nothing should be logged as refused")
     check("torch_toggles", lambda d: steps(d, "Torch, off", "Torch, on", "Torch, off"),
           "a tap should switch the torch on and the next one off")
-    check("timer_button_shows_timer", want(pomodoro=1, button=1), "the Timer button should show the timer")
-    check("timer_button_hides_timer", want(pomodoro=0, button=1),
-          "the Timer button should hide a timer that is not running")
-    check("timer_running_asks_first", want(question=1, cancel=1, stop=1, pomodoro=1, battery=0),
-          "with a session running the Timer button should ask Stop timer? in place of the row")
-    check("timer_cancel_keeps_timer", want(question=0, pomodoro=1, battery=1),
-          "Cancel should keep the timer and bring the button row back")
-    check("timer_stop_hides_timer", want(question=0, pomodoro=0, button=1), "Stop should hide the timer")
+    def chain(d, *starts):
+        """The states a button went through, each beginning with the given words."""
+        states = [part.strip() for part in d.split(" -> ")]
+        return len(states) == len(starts) and all(s.startswith(w) for s, w in zip(states, starts))
+
+    # The timer lives in its button; there is no timer block.
+    check("timer_button_steps", lambda d: chain(d, "Timer, not running", "Timer, work, 25 minutes left",
+                                                "Timer, paused, work, 25 minutes left", "Timer, work, 25 minutes left"),
+          "a tap on the Timer button should start the session, the next pause it and the next resume it")
+    check("timer_block_gone", lambda d: want(old_timer=0, pills=0)(d) and "StandbyActivity" in d,
+          "the timer block and its three lengths should be gone from the charging screen")
+    check("timer_hold_shows_strip", want(time=1, round=1, skip=1, reset=1, close=1, battery=0),
+          "holding the Timer button should turn the row into a strip with the time left, the round, Skip and Reset")
+    check("timer_skip_goes_to_the_break", lambda d: want(time=1, round=1)(d)
+          and "button=Timer, break, 5 minutes left" in d,
+          "Skip should go on to the break, which the button then shows")
+    check("timer_reset_returns_to_idle", lambda d: d.startswith("Timer, not running") and want(battery=1)(d),
+          "Reset should stop the session and put the button back as it was")
+    check("timer_stage_ends", lambda d: chain(d, "Timer, work, 1 minute left", "Timer, break, 5 minutes left"),
+          "when the work time is up the button should go on to the break")
+
+    # Pause: Cues closes and stays shut until the chosen time or Resume.
+    check("pause_button_shows_strip", lambda d: want(one_hour=1, three_hours=1, tomorrow=1, until_resume=1, close=1,
+                                                      battery=0)(d) and "StandbyActivity" in d,
+          "the Pause button should turn the row into a strip with the four choices")
+    check("pause_closes_cues", lambda d: "StandbyActivity" not in d and nums(d).get("logged", 0) >= 1,
+          "choosing how long to pause should close the charging screen")
+    check("pause_stays_shut_on_lock", lambda d: "StandbyActivity" not in d and nums(d).get("reason", 0) >= 1,
+          "while paused the charging screen should stay shut at a lock, and say why in the phone's log")
+    check("pause_shown_on_setup", lambda d: d == "banner=yes resume=yes",
+          "while paused the setup screen should say until when, with a Resume button")
+    check("resume_clears_pause", lambda d: d == "banner=no", "Resume should end the pause")
+    check("resume_reopens_on_next_lock", lambda d: "StandbyActivity" in d,
+          "after Resume the charging screen should open again at the next lock")
+    check("pause_in_the_log", lambda d: want(resumed=1)(d) and nums(d).get("paused", 0) >= 1
+          and nums(d).get("not_opened", 0) >= 1,
+          "the log should say Paused until, that it did not open while paused, and Resumed")
 
     # Options: the buttons chooser, the apps chooser and the reason it last stayed shut.
     check("buttons_fourth_is_refused", lambda d: "music=true" in d and "torch=false" in d,
           "a fourth button should be refused")
     check("buttons_swap_one", lambda d: "timer=false" in d and "torch=true" in d and "dnd_offered=yes" in d,
           "after unticking one button another can be ticked, and Do not disturb is still offered")
+    check("pause_is_offered", lambda d: "pause_offered=yes" in d, "the buttons chooser should offer Pause")
     check("buttons_summary", lambda d: d == "Music, Sound mode, Torch",
           "the options screen should name the chosen buttons")
     check("apps_covered_app_ticked", lambda d: d == "shell=true",
@@ -256,7 +286,7 @@ def main():
     check("wrong_tries_make_keypad_wait", lambda d: want(wait=1, text=0, text_after=0, eye_on_after=0)(d)
           and at_least(d, wrong_logged=1),
           "after five wrong reading PINs the keypad should make you wait and take no PIN until then")
-    check("keypad_upright", lambda d: want(title=1, cancel=1, delete=1, digits=10, overlap=0, up_next=1)(d),
+    check("keypad_upright", lambda d: want(title=1, cancel=1, delete=1, digits=10, overlap=0)(d),
           "upright the keypad should show every key and cover nothing of the lists")
     check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "second=none" not in d
           and d.count("overlap=0") >= 2,
@@ -264,46 +294,66 @@ def main():
 
     # Where things are on the screen, in pixels. The layout shifts by a few pixels against
     # burn-in, the same for everything on it, so only differences are compared.
-    def sections(d, sideways):
-        n = nums(d)
-        if any(k not in n for k in ("now_top", "mail_top", "next_top", "lists_left", "panel_right", "panel_bottom")):
-            return False
-        ordered = n["next_top"] < n["now_top"] < n["mail_top"]
-        return ordered and (n["lists_left"] > n["panel_right"] if sideways else n["next_top"] >= n["panel_bottom"])
-
-    def row_centred(d):
-        n = nums(d)
-        return "row_centre" in n and "panel_centre" in n and abs(n["row_centre"] - n["panel_centre"]) <= 12
-
-    def clock_fills(d):
-        n = nums(d)
-        return "clock_width" in n and "panel_width" in n and 0.85 * n["panel_width"] <= n["clock_width"] <= n["panel_width"]
-
-    for name, sideways in (("layout_sideways", True), ("layout_upright", False)):
-        check(name, lambda d, s=sideways: sections(d, s) and row_centred(d) and clock_fills(d),
-              "UP NEXT, NOW and MAIL in that order on the lists side, the button row centred, "
-              "the clock as wide as its side")
-    check("layout_sideways_dial", lambda d: sections(d, True) and row_centred(d)
-          and nums(d).get("dial_size", 0) >= 0.6 * nums(d).get("panel_height", 10 ** 6),
-          "the dial alone should be large, with the button row centred under it")
-    check("layout_upright_dial", lambda d: sections(d, False) and row_centred(d)
-          and nums(d).get("dial_size", 0) >= 0.55 * nums(d).get("panel_width", 10 ** 6),
-          "the dial alone should be large, with the button row centred under it")
-
-    # The lists side: NOW, MAIL and UP NEXT are always on the screen together, each scrolling inside
-    # itself. Heights are in pixels; TOL is the 3 dp the layout may shift by, on the emulated phone.
+    # TOL is the 3 dp the layout may shift by, on the emulated phone.
     TOL = 8
 
-    def fits(d):
-        """All three headings once and in the order UP NEXT, NOW, MAIL, at least one whole row under each,
-        nothing cut off below."""
+    def clock_side(d, sideways):
+        """Top to bottom on the clock side: the clock block, the button row centred, then Up next
+        with its day bar and its events; NOW above MAIL on the lists side."""
         n = nums(d)
-        keys = ("now_top", "mail_top", "next_top", "now_rows", "mail_rows", "next_rows", "row", "mail_bottom",
-                "lists_bottom")
+        keys = ("now_top", "mail_top", "next_top", "next_left", "lists_left", "panel_left", "panel_right",
+                "panel_top", "panel_bottom", "panel_centre", "row_centre", "row_top", "row_bottom", "bar_top",
+                "bar_width", "events_top", "events_height", "block_height", "panel_width")
+        if any(k not in n for k in keys):
+            return False
+        lists = n["now_top"] < n["mail_top"] and (
+            n["lists_left"] > n["panel_right"] if sideways else n["now_top"] >= n["panel_bottom"])
+        row = abs(n["row_centre"] - n["panel_centre"]) <= 12 and n["row_top"] >= n["panel_top"] + n["block_height"] - TOL
+        up_next = (n["panel_left"] <= n["next_left"] < n["panel_right"]
+                   and n["row_bottom"] <= n["next_top"] < n["bar_top"] < n["events_top"]
+                   and n["events_top"] + n["events_height"] <= n["panel_bottom"] + TOL
+                   and n["bar_width"] >= 0.9 * n["panel_width"] and n["events_height"] > 0)
+        return lists and row and up_next
+
+    def clock_centred(d):
+        n = nums(d)
+        return ("clock_centre" in n and abs(n["clock_centre"] - n["panel_centre"]) <= 12
+                and 0.5 * n["panel_width"] <= n["clock_width"] <= n["panel_width"])
+
+    def dial_fills(d):
+        n = nums(d)
+        return n.get("dial_size", 0) >= 0.75 * n.get("block_height", 10 ** 6)
+
+    for name, sideways in (("layout_sideways", True), ("layout_upright", False)):
+        check(name, lambda d, s=sideways: clock_side(d, s) and clock_centred(d),
+              "the clock, the button row and Up next with its day bar should sit under one another on the clock "
+              "side, the digital clock centred, with NOW above MAIL on the lists side")
+    for name, sideways in (("layout_sideways_dial", True), ("layout_upright_dial", False)):
+        check(name, lambda d, s=sideways: clock_side(d, s) and dial_fills(d),
+              "with the dial the button row and Up next should sit under it, the dial filling its block")
+    # Twice the tolerance: either screen may have shifted, in opposite directions.
+    for name in ("fixed_positions_sideways", "fixed_positions_upright"):
+        check(name, lambda d: 0 <= nums(d).get("most_moved", 999) <= 2 * TOL and nums(d).get("row_top", 0) > 0,
+              "the button row and Up next should sit at the same place in every clock style, timer running or not")
+    for name in ("event_under_way_first_sideways", "event_under_way_first_upright"):
+        check(name, lambda d: want(left=1)(d) and 0 < nums(d).get("under_way_top", 0) < nums(d).get("coming_top", 0),
+              "the event under way should come first in Up next, with the time it has left")
+
+    # The lists side: NOW and MAIL fill it from top to bottom, each scrolling inside itself.
+    def fits(d, sideways):
+        """Both headings once, NOW above MAIL, a whole row under each; the lists start level with the
+        clock side and, where rows are out of sight, end at the very bottom with no room unused."""
+        n = nums(d)
+        keys = ("now_top", "mail_top", "now_rows", "mail_rows", "next_rows", "row", "mail_bottom", "lists_bottom",
+                "lists_top", "panel_top", "unused")
         if any(k not in n for k in keys) or not want(now=1, mail=1, next=1)(d) or n["row"] <= 0:
             return False
         whole = all(n[k] >= n["row"] - TOL for k in ("now_rows", "mail_rows", "next_rows"))
-        return n["next_top"] < n["now_top"] < n["mail_top"] and whole and n["mail_bottom"] <= n["lists_bottom"]
+        wanting = n.get("now_more", 0) > 0 or n.get("mail_more", 0) > 0
+        filled = not wanting or (n["unused"] <= TOL and abs(n["lists_bottom"] - n["mail_bottom"]) <= TOL)
+        level = not sideways or (abs(n["lists_top"] - n["panel_top"]) <= TOL
+                                 and abs(n.get("side_bottom", -99) - n["mail_bottom"]) <= 2 * TOL)
+        return n["now_top"] < n["mail_top"] and whole and filled and level and n["mail_bottom"] <= n["lists_bottom"]
 
     def one_row(n, key):
         return abs(n.get(key, -100) - n.get("row", 0)) <= TOL
@@ -311,52 +361,45 @@ def main():
     def rows(n, key, least):
         return n.get("row", 0) > 0 and n.get(key, 0) >= least * n["row"] - TOL
 
-    for name in ("three_sections_fit_sideways", "three_sections_fit_upright"):
-        check(name, fits, "NOW, MAIL and UP NEXT should all be on the screen, each with at least one whole row")
-    check("three_sections_fit_upright_dial_timer", lambda d: fits(d) and want(open_app=0)(d),
-          "with the dial and the timer NOW, MAIL and UP NEXT should still all be on the screen")
-    check("more_reaches_the_edge", lambda d: all(k in nums(d) for k in ("next_right", "now_right", "lists_right"))
-          and nums(d)["next_right"] == nums(d)["now_right"] == nums(d)["lists_right"],
-          "with the padlock in the button row the N more beside the top heading should reach the edge of the lists")
-
-    def no_spare_row(d):
-        """Less than a whole row unused while a section still has rows out of sight."""
-        n = nums(d)
-        if "unused" not in n or n.get("row", 0) <= 0:
-            return False
-        wanting = any(n.get(k, 0) > 0 for k in ("now_more", "mail_more", "next_more"))
-        return not wanting or n["unused"] < n["row"]
-
-    for name in ("no_spare_row_sideways", "no_spare_row_upright"):
-        check(name, no_spare_row, "room for a whole row should not be left unused while rows are out of sight")
+    check("lists_fill_sideways", lambda d: fits(d, True),
+          "sideways NOW and MAIL should fill the lists side, level with the top and the bottom of the clock side")
+    check("lists_fill_upright", lambda d: fits(d, False),
+          "upright NOW and MAIL should fill the room under the clock side down to the bottom")
+    check("lists_fill_upright_dial", lambda d: fits(d, False) and want(open_app=0)(d)
+          and abs(nums(d).get("now_rows", 0) - nums(d).get("now_rows_digital", -999)) <= TOL,
+          "with the dial and the timer running the lists should have the same room as with the digital clock")
+    check("more_reaches_the_edge", lambda d: all(k in nums(d) for k in ("now_right", "mail_right", "lists_right",
+                                                                         "next_right", "panel_right"))
+          and nums(d)["now_right"] == nums(d)["mail_right"] == nums(d)["lists_right"]
+          and nums(d)["next_right"] == nums(d)["panel_right"],
+          "every N more should reach the right edge of its side")
     check("more_in_headings", lambda d: all(nums(d).get(k, 0) >= 1 for k in ("now_more", "mail_more", "next_more"))
           and want(more_rows=3, other_apps_row=0, show_less=0)(d),
           "each heading should say how many more there are, with no separate rows for more")
     check("section_scrolls_inside", lambda d: want(later_line_before=0, later_line_after=1, first_line_after=0,
                                                    mail_line=1)(d)
-          and 0 <= nums(d).get("mail_moved", 99) <= TOL and 0 <= nums(d).get("next_moved", 99) <= TOL,
-          "a drag inside NOW should scroll NOW alone and leave MAIL and UP NEXT where they are")
-    check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0),
-          "a drag inside UP NEXT should bring a later event into sight")
+          and 0 <= nums(d).get("mail_moved", 99) <= TOL,
+          "a drag inside NOW should scroll NOW alone and leave MAIL where it is")
+    check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0, now_line=1),
+          "a drag inside UP NEXT should bring a later event into sight and leave the lists alone")
     check("vertical_drag_does_not_clear", want(jia_hui=1, marcus=1, open_app=0, now_count=5),
           "dragging a section up and down should neither clear nor open a line")
     check("vertical_drag_on_line_does_nothing", want(marcus=1, open_app=0, now_count=2),
           "a drag down a line should neither clear nor open it")
-    check("other_apps_inside_sections", lambda d: want(now_count=2, now_listed=5, mail_count=3, other_apps_row=0)(d)
-          and "line_in=now" in d,
+    check("other_apps_inside_sections", lambda d: want(now_count=2, mail_count=3, other_apps_row=0)(d)
+          and nums(d).get("now_listed", 0) >= 3 and "line_in=now" in d,
           "lines from other apps should be listed under NOW, and the numbers count only what needs attention")
-    check("opened_line_squeezes_others_sideways",
+    check("opened_line_squeezes_other_sideways",
           lambda d: want(open_app=1, mail=1, next=1)(d) and one_row(nums(d), "mail_rows")
-          and one_row(nums(d), "next_rows") and rows(nums(d), "now_rows", 3)
+          and rows(nums(d), "now_rows", 3)
           and nums(d).get("mail_bottom", 10 ** 6) <= nums(d).get("lists_bottom", 0),
-          "sideways the section with the opened line should take the room, the other two keeping one row each")
-    check("closing_line_restores_sections", lambda d: want(open_app=0)(d) and rows(nums(d), "mail_rows", 2)
-          and rows(nums(d), "next_rows", 2),
-          "closing the line should give MAIL and UP NEXT their rows back")
+          "sideways the section with the opened line should take the room, the other keeping one row")
+    check("closing_line_restores_sections", lambda d: want(open_app=0)(d) and rows(nums(d), "mail_rows", 2),
+          "closing the line should give MAIL its rows back")
     check("opened_line_upright_keeps_rows", lambda d: want(open_app=1)(d) and rows(nums(d), "mail_rows", 2)
           and rows(nums(d), "next_rows", 2) and rows(nums(d), "now_rows", 3) and nums(d).get("now_listed", 0) >= 2,
-          "upright an opened line should leave MAIL and UP NEXT more than one row, and NOW the row after it")
-    check("opened_mail_line_upright_dial_timer", lambda d: want(open_app=1, next=1)(d) and "line_in=mail" in d
+          "upright an opened line should leave MAIL more than one row, Up next as it was, and NOW the row after it")
+    check("opened_mail_line_upright_dial", lambda d: want(open_app=1, next=1)(d) and "line_in=mail" in d
           and rows(nums(d), "now_rows", 1) and rows(nums(d), "next_rows", 1),
           "with the dial and the timer an opened line should still leave every section on the screen")
 

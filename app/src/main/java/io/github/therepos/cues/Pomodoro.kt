@@ -19,7 +19,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
 
-/** Keeps the pomodoro state on disk, schedules the end-of-session alarm and raises the alert. */
+/** Keeps the state of the timer (work, break, long break) on disk, schedules the end-of-session alarm and raises the alert. */
 object Pomodoro {
     private const val CHANNEL = "pomodoro"
     private const val NOTIFICATION_ID = 41
@@ -144,9 +144,9 @@ object Pomodoro {
     }
 
     fun modeMessage(mode: Int): String = when (mode) {
-        PomodoroEngine.SHORT -> "Focus done. Time for a short break."
-        PomodoroEngine.LONG -> "Focus done. Time for a long break."
-        else -> "Break over. Back to focus."
+        PomodoroEngine.SHORT -> "Work done. Time for a break."
+        PomodoroEngine.LONG -> "Work done. Time for a long break."
+        else -> "Break over. Back to work."
     }
 
     private fun alert(c: Context, s: PomodoroState) {
@@ -180,7 +180,7 @@ object Pomodoro {
                 c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
-            val channel = NotificationChannel(CHANNEL, "Pomodoro timer", NotificationManager.IMPORTANCE_DEFAULT)
+            val channel = NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_DEFAULT)
             channel.setSound(null, null)
             channel.enableVibration(false)
             nm.createNotificationChannel(channel)
@@ -190,7 +190,7 @@ object Pomodoro {
             )
             val n = Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_timer)
-                .setContentTitle("Cues pomodoro")
+                .setContentTitle("Cues timer")
                 .setContentText(modeMessage(s.mode))
                 .setContentIntent(open)
                 .setAutoCancel(true)

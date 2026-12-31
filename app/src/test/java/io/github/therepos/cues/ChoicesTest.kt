@@ -17,6 +17,10 @@ class ChoicesTest {
         assertEquals(listOf("music", "sound", "dnd"), ButtonChoice.parse("music,sound,dnd"))
         // Do not disturb is still there to choose.
         assertTrue(ButtonChoice.DND in ButtonChoice.ALL)
+        // Pause is the last of the six choices; three at most are shown.
+        assertEquals(listOf("music", "sound", "dnd", "torch", "timer", "pause"), ButtonChoice.ALL)
+        assertEquals(listOf("sound", "timer", "pause"), ButtonChoice.parse("pause,timer,sound"))
+        assertEquals("Pause", ButtonChoice.label(ButtonChoice.PAUSE))
     }
 
     @Test

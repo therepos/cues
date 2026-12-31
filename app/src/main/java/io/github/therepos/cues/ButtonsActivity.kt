@@ -1,6 +1,9 @@
 package io.github.therepos.cues
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -11,7 +14,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Lets the user tick up to three buttons to show under the clock. */
+/** Lets the user tick up to three buttons to show under the clock. The timer and Pause exist only as their buttons. */
 class ButtonsActivity : Activity() {
 
     private lateinit var list: ListView
@@ -51,7 +54,17 @@ class ButtonsActivity : Activity() {
                 list.setItemChecked(position, false)
                 Toast.makeText(this, "Choose up to ${ButtonChoice.MAX}", Toast.LENGTH_SHORT).show()
             } else {
+                val had = ButtonChoice.TIMER in Prefs.buttons(this)
+                val has = ButtonChoice.TIMER in next
                 Prefs.setButtons(this, next)
+                // Without its button the timer cannot be seen or stopped: a session ends with it.
+                if (had && !has) Pomodoro.resetAll(this)
+                // The timer says when time is up while Cues is closed: that needs notifications.
+                if (!had && has && Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
+                }
                 DockState.notifyChanged()
             }
         }
