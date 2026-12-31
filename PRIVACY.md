@@ -1,6 +1,6 @@
 # Cues privacy policy
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 Cues is an Android app that shows a clock, your next calendar events and the
 notifications that need your attention while your phone rests on a charger or stand.
@@ -14,7 +14,8 @@ Cues only gets access to the things below after you switch each one on yourself.
 
 | What | Why Cues uses it | Where it goes |
 | --- | --- | --- |
-| **Your notifications** (which app sent each one, the sender or title, and the message text) | To show the ones that need you on the charging screen, to show the whole message when you tap a line, and to open or clear a notification when you ask | Shown on your screen only. Not saved, not shared, not sent anywhere |
+| **Your notifications** (which app sent each one, the sender or title, and the message text) | To show the ones that need you on the charging screen, to show the whole message when you tap a line, and to open or clear a notification when you ask. A music or video player's notification is left out, so no song or artist name is shown | Shown on your screen only. Not saved, not shared, not sent anywhere |
+| **The phone's lock screen settings for notifications** (whether notifications are shown on the lock screen and whether their content is hidden, and what each notification and its app allow there) | To show no more on a locked phone than the phone's own lock screen would: a hidden message shows only the app's name until you enter your reading PIN | Used at that moment only. Not saved |
 | **Which apps send messages, email or calls** (the app's package name, noted when such a notification arrives) | So those apps count as "needs attention" without you having to pick them | Only the package names are remembered, on your phone. No message is kept |
 | **Your calendar** (title and start time of upcoming events) | To show your next events on the charging screen | Shown on your screen only. Not saved, not shared, not sent anywhere |
 | **The list of apps on your phone** (names and icons) | So you can choose which apps count as "needs attention" | Only the apps you tick or untick are remembered, on your phone |
@@ -26,9 +27,19 @@ Cues only gets access to the things below after you switch each one on yourself.
 
 Only your settings (for example the clock style, your second city, the buttons you chose, the
 apps you ticked or unticked and the state of the pomodoro timer), the package names of apps
-that have sent a message, email or call notification, and the time and reason the screen last
-did not open by itself (for example "switched off with the power button"). They are kept in
-the app's private storage on your phone and are removed when you uninstall Cues.
+that have sent a message, email or call notification, and a short log: the last 60 times the
+screen opened, closed or did not open by itself, each with the time and the reason (for example
+"Closed: switched off with the power button"), and any time the phone refused one of the
+buttons. The log holds nothing from your notifications or calendar. They are all kept in the
+app's private storage on your phone and are removed when you uninstall Cues.
+
+If you set a reading PIN (for showing hidden messages on the charging screen while the phone
+stays locked), it is kept on your phone only, in scrambled form (a salted hash), together with
+the number of wrong tries. It never leaves the phone. It is a PIN of Cues's own, separate from
+your phone's PIN, pattern, password or fingerprint, which Cues never asks for and never sees.
+
+The log screen has a Copy button. It puts the log on your phone's clipboard as text, only when
+you tap it, so that you can paste it somewhere yourself. Cues sends it nowhere.
 
 ## What Cues does not do
 

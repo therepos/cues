@@ -11,8 +11,12 @@ class ChoicesTest {
         DockItem(key, "pkg.$key", "App", key, "text", 1_000_000L - minutesAgo * 60_000L, priority, kind, null, true)
 
     @Test
-    fun buttonsDefaultToMusicSoundAndDoNotDisturb() {
-        assertEquals(listOf("music", "sound", "dnd"), ButtonChoice.parse(null))
+    fun buttonsDefaultToMusicSoundAndTimer() {
+        assertEquals(listOf("music", "sound", "timer"), ButtonChoice.parse(null))
+        // A choice the user saved is kept as it is, whatever the default becomes.
+        assertEquals(listOf("music", "sound", "dnd"), ButtonChoice.parse("music,sound,dnd"))
+        // Do not disturb is still there to choose.
+        assertTrue(ButtonChoice.DND in ButtonChoice.ALL)
     }
 
     @Test
@@ -59,7 +63,7 @@ class ChoicesTest {
 
     @Test
     fun buttonSummaryNamesTheChosenOnes() {
-        assertEquals("Music, Sound mode, Do not disturb", ButtonChoice.summary(ButtonChoice.DEFAULT))
+        assertEquals("Music, Sound mode, Timer", ButtonChoice.summary(ButtonChoice.DEFAULT))
         assertEquals("Torch, Timer", ButtonChoice.summary(listOf("torch", "timer")))
     }
 
@@ -216,5 +220,141 @@ class ChoicesTest {
         assertEquals(9, Sections.hidden(10, 36, 60, openExtra = 80))
         assertEquals("8 more", Sections.moreLabel(8))
         assertEquals("", Sections.moreLabel(0))
+    }
+
+    private fun heights(room: Int, row: Int, counts: List<Int>, sideways: Boolean = false): List<Int> {
+        val shares = Sections.share(room, row, counts, sideways = sideways)
+        val tidied = shares.indices.map { Sections.tidy(shares[it], row, counts[it]) }
+        return Sections.fill(room, row, counts, tidied)
+    }
+
+    @Test
+    fun spareRoomAfterTidyingGoesToUpNextThenNowThenMail() {
+        // The sections are given in screen order: UP NEXT, NOW, MAIL.
+        // 264 for three long sections: 88 each, tidied to 72 each (two rows), which leaves 48:
+        // one more row, for UP NEXT.
+        assertEquals(listOf(72, 72, 72), listOf(88, 88, 88).map { Sections.tidy(it, 36, 10) })
+        assertEquals(listOf(108, 72, 72), heights(264, 36, listOf(10, 10, 10)))
+        // Room for two more rows: both go to UP NEXT.
+        assertEquals(listOf(144, 72, 72), Sections.fill(300, 36, listOf(10, 10, 10), listOf(72, 72, 72)))
+        // UP NEXT needs only one more row: the next goes to NOW.
+        assertEquals(listOf(108, 108, 72), Sections.fill(300, 36, listOf(3, 10, 10), listOf(72, 72, 72)))
+        // UP NEXT and NOW show everything already: the rows go to MAIL.
+        assertEquals(listOf(72, 72, 144), Sections.fill(300, 36, listOf(2, 2, 10), listOf(72, 72, 72)))
+    }
+
+    @Test
+    fun spareRoomIsOnlyHandedOutInWholeRowsAndNeverMoreThanThereIs() {
+        // Less than a row left over: nothing changes.
+        assertEquals(listOf(72, 72, 72), Sections.fill(250, 36, listOf(10, 10, 10), listOf(72, 72, 72)))
+        // Every row in sight already: the room stays empty.
+        assertEquals(listOf(72, 36, 36), Sections.fill(400, 36, listOf(2, 1, 1), listOf(72, 36, 36)))
+        // A hidden section gets nothing.
+        assertEquals(listOf(0, 216, 72), Sections.fill(300, 36, listOf(0, 10, 10), listOf(0, 72, 72)))
+        for (room in 80..700 step 7) {
+            for (counts in listOf(listOf(10, 6, 8), listOf(1, 12, 3), listOf(4, 0, 9), listOf(2, 2, 2))) {
+                val out = heights(room, 36, counts, sideways = room % 2 == 0)
+                val least = counts.count { it > 0 } * 36
+                // Never more than the room, unless one row each is already more than that.
+                assertTrue("room $room counts $counts gave $out", out.sum() <= maxOf(room, least))
+                for (i in counts.indices) {
+                    // Every shown section keeps a row and none gets more than it has.
+                    assertTrue(out[i] <= counts[i] * 36)
+                    assertTrue(if (counts[i] > 0) out[i] >= 36 else out[i] == 0)
+                }
+                // No room for a whole row is left unused while a section has rows out of sight.
+                val wanting = counts.indices.any { out[it] < counts[it] * 36 }
+                if (wanting && room > least) assertTrue("room $room counts $counts gave $out", room - out.sum() < 36)
+            }
+        }
+    }
+
+    @Test
+    fun theOpenedLineKeepsItsRoomWhenSpareRowsAreHandedOut() {
+        // The first section has the opened line (80 taller than a row) and all it needs: the spare
+        // row goes to the next one.
+        assertEquals(
+            listOf(116, 108, 72),
+            Sections.fill(300, 36, listOf(1, 10, 10), listOf(116, 72, 72), open = 0, openExtra = 80)
+        )
+    }
+
+    @Test
+    fun aMusicPlayersNotificationIsLeftOut() {
+        assertTrue(MediaNotice.isPlayback("transport", false, null))
+        assertTrue(MediaNotice.isPlayback(null, true, null))
+        assertTrue(MediaNotice.isPlayback(null, false, "android.app.Notification\$MediaStyle"))
+        assertTrue(MediaNotice.isPlayback(null, false, "android.app.Notification\$DecoratedMediaCustomViewStyle"))
+        // Messages, mail and plain notifications stay.
+        assertFalse(MediaNotice.isPlayback("msg", false, "android.app.Notification\$MessagingStyle"))
+        assertFalse(MediaNotice.isPlayback("email", false, "android.app.Notification\$BigTextStyle"))
+        assertFalse(MediaNotice.isPlayback(null, false, null))
+    }
+
+    private fun onLockScreen(
+        visibility: Int = LockScreen.VISIBILITY_PRIVATE,
+        override: Int = LockScreen.NO_OVERRIDE,
+        showNotifications: Boolean? = true,
+        showContent: Boolean? = true,
+        locked: Boolean = true,
+        follow: Boolean = true
+    ) = LockScreen.decide(locked, follow, visibility, override, showNotifications, showContent)
+
+    @Test
+    fun anUnlockedPhoneShowsEverything() {
+        assertEquals(LockScreen.FULL, onLockScreen(locked = false, showContent = false))
+        assertEquals(LockScreen.FULL, onLockScreen(locked = false, showNotifications = false))
+        assertEquals(LockScreen.FULL, onLockScreen(locked = false, visibility = LockScreen.VISIBILITY_SECRET))
+        assertEquals(LockScreen.FULL, onLockScreen(locked = false, override = LockScreen.VISIBILITY_PRIVATE))
+    }
+
+    @Test
+    fun withTheOptionOffALockedPhoneShowsEverythingToo() {
+        assertEquals(LockScreen.FULL, onLockScreen(follow = false, showContent = false))
+        assertEquals(LockScreen.FULL, onLockScreen(follow = false, showNotifications = false))
+        assertEquals(LockScreen.FULL, onLockScreen(follow = false, visibility = LockScreen.VISIBILITY_SECRET))
+    }
+
+    @Test
+    fun aLockedPhoneShowsWhatItsLockScreenShows() {
+        // The phone shows notifications and their content: as usual.
+        assertEquals(LockScreen.FULL, onLockScreen())
+        assertEquals(LockScreen.FULL, onLockScreen(visibility = LockScreen.VISIBILITY_PUBLIC))
+        // The phone hides content: a private notification keeps its line, without sender or text.
+        assertEquals(LockScreen.HIDDEN, onLockScreen(showContent = false))
+        // One that calls itself public is shown in full on the lock screen as well.
+        assertEquals(LockScreen.FULL, onLockScreen(visibility = LockScreen.VISIBILITY_PUBLIC, showContent = false))
+        // The user hid the content for this app or channel.
+        assertEquals(LockScreen.HIDDEN, onLockScreen(override = LockScreen.VISIBILITY_PRIVATE))
+        assertEquals(
+            LockScreen.HIDDEN,
+            onLockScreen(visibility = LockScreen.VISIBILITY_PUBLIC, override = LockScreen.VISIBILITY_PRIVATE)
+        )
+    }
+
+    @Test
+    fun whatTheLockScreenDoesNotShowAtAllIsLeftOut() {
+        assertEquals(LockScreen.LEFT_OUT, onLockScreen(showNotifications = false))
+        assertEquals(
+            LockScreen.LEFT_OUT,
+            onLockScreen(visibility = LockScreen.VISIBILITY_PUBLIC, showNotifications = false)
+        )
+        assertEquals(LockScreen.LEFT_OUT, onLockScreen(visibility = LockScreen.VISIBILITY_SECRET))
+        assertEquals(LockScreen.LEFT_OUT, onLockScreen(override = LockScreen.VISIBILITY_SECRET))
+        // Left out wins over hidden.
+        assertEquals(LockScreen.LEFT_OUT, onLockScreen(override = LockScreen.VISIBILITY_SECRET, showContent = false))
+    }
+
+    @Test
+    fun settingsThatCannotBeReadLeaveItToTheNotificationAndTheUsersChoice() {
+        assertEquals(LockScreen.FULL, onLockScreen(showNotifications = null, showContent = null))
+        assertEquals(
+            LockScreen.HIDDEN,
+            onLockScreen(override = LockScreen.VISIBILITY_PRIVATE, showNotifications = null, showContent = null)
+        )
+        assertEquals(
+            LockScreen.LEFT_OUT,
+            onLockScreen(visibility = LockScreen.VISIBILITY_SECRET, showNotifications = null, showContent = null)
+        )
     }
 }

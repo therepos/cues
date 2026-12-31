@@ -64,8 +64,9 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
     private var lastNote = ""
     private var lastNoteAt = 0L
     private val last = FloatArray(3)
-    private var sessionRef: FloatArray? = null
-    private var movedSince = 0L
+
+    /** Off the charger and showing: was the phone picked up, or only turned on its stand? */
+    private val pickUp = PickUpWatch()
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -83,7 +84,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                         DockState.dismissed = false
                         DockState.suppressed = false
                     }
-                    sessionRef = null
+                    pickUp.stop()
                     launchTries = 0
                     holdAwake(CHARGE_WINDOW_MS)
                     updateSensor()
@@ -96,8 +97,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                     handler.removeCallbacks(evaluateRunnable)
                     if (Prefs.openOnBattery(this@DockListenerService) && DockState.standbyVisible) {
                         // The screen stays open on battery; watch for the phone being picked up.
-                        sessionRef = last.clone()
-                        movedSince = 0L
+                        pickUp.start(last[0], last[1], last[2])
                     } else {
                         DockState.orientation = OrientationClassifier.NONE
                         candidate = OrientationClassifier.NONE
@@ -281,10 +281,22 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             val n = sbn.notification ?: continue
             if (sbn.isOngoing) continue
             if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) continue
+            var lockOverride = LockScreen.NO_OVERRIDE
             if (rankingMap != null && rankingMap.getRanking(sbn.key, ranking)) {
                 if (ranking.importance < NotificationManager.IMPORTANCE_LOW) continue
+                lockOverride = ranking.lockscreenVisibilityOverride
             }
             val extras = n.extras ?: continue
+            // A player's notification (a song, paused or playing) is not something to attend to,
+            // and no song or artist name is shown anywhere.
+            if (MediaNotice.isPlayback(
+                    n.category,
+                    extras.containsKey(Notification.EXTRA_MEDIA_SESSION),
+                    extras.getString(Notification.EXTRA_TEMPLATE)
+                )
+            ) {
+                continue
+            }
             val title = (extras.getCharSequence(Notification.EXTRA_TITLE)
                 ?: extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE))
                 ?.toString()?.trim().orEmpty()
@@ -329,7 +341,9 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
                     kind = kind,
                     contentIntent = n.contentIntent,
                     clearable = sbn.isClearable,
-                    fullText = if (fullText == text) "" else fullText
+                    fullText = if (fullText == text) "" else fullText,
+                    visibility = n.visibility,
+                    lockOverride = lockOverride
                 )
             )
         }
@@ -424,7 +438,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             startSensor()
         } else {
             stopSensor()
-            sessionRef = null
+            pickUp.stop()
             if (DockState.orientation != OrientationClassifier.NONE) {
                 DockState.orientation = OrientationClassifier.NONE
                 candidate = OrientationClassifier.NONE
@@ -502,21 +516,16 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
 
         if (DockState.charging) return
 
-        // Not charging and showing: close when the phone is picked up.
-        val ref = sessionRef
-        if (DockState.standbyVisible && ref != null) {
-            if (StillnessTracker.distance(x, y, z, ref[0], ref[1], ref[2]) > PICKED_UP_DISTANCE) {
-                if (movedSince == 0L) {
-                    movedSince = now
-                } else if (now - movedSince > 400) {
-                    movedSince = 0L
-                    sessionRef = null
+        // Not charging and showing: close when the phone is picked up. Turning it to another
+        // position Cues shows for, as from upright to sideways on its stand, is not that.
+        if (DockState.standbyVisible && pickUp.watching) {
+            when (pickUp.update(x, y, z, now, DockState.restsRight(this, raw))) {
+                PickUpWatch.TURNED -> DockLog.say("sensor: turned to another resting position, staying open")
+                PickUpWatch.PICKED_UP -> {
                     DockState.dismissed = true
                     DockState.pickedUp = true
                     DockState.notifyChanged()
                 }
-            } else {
-                movedSince = 0L
             }
         }
     }
@@ -633,8 +642,7 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
             lastLaunchAt = now
             launchTries++
             if (onBattery) {
-                sessionRef = last.clone()
-                movedSince = 0L
+                pickUp.start(last[0], last[1], last[2])
                 // Keep the tilt sensor running until the screen is up, even if the watch ends first.
                 if (windowUntil < now + LAUNCH_HOLD_MS) {
                     windowUntil = now + LAUNCH_HOLD_MS
@@ -660,14 +668,14 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
         scheduleEvaluate(OpenRules.LAUNCH_GAP_MS + 200)
     }
 
-    /** Keeps the reason for the options screen: "Last time it did not open". */
+    /** Writes the reason into the log: "Did not open: ...". */
     private fun rememberWhy(blocked: Blocked, locked: Boolean, screenOn: Boolean, now: Long) {
         val note = OpenRules.noteFor(blocked, locked, screenOn) ?: return
         val since = if (lastNoteAt == 0L) Long.MAX_VALUE else now - lastNoteAt
         if (!OpenRules.worthWriting(note, lastNote, since)) return
         lastNote = note
         lastNoteAt = now
-        Prefs.setLastBlocked(this, System.currentTimeMillis(), note)
+        CueLog.add(this, LogBook.NOT_OPENED, note)
     }
 
     companion object {
@@ -691,9 +699,6 @@ class DockListenerService : NotificationListenerService(), SensorEventListener {
 
         /** A charger back within this time of dropping out does not count as plugging in again. */
         private const val DROP_OUT_MS = 10_000L
-
-        /** Change in the tilt reading that counts as the phone being picked up. */
-        private const val PICKED_UP_DISTANCE = 3.5f
 
         const val MIN_BATTERY_PERCENT = OpenRules.MIN_BATTERY_PERCENT
 

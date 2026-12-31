@@ -36,7 +36,7 @@ data class OpenInputs(
 
 /**
  * Why the screen may not open now. [retryMs] is 0 when only a new event can change the answer.
- * [note] is the reason in plain words for the options screen ("Last time it did not open"), or
+ * [note] is the reason in plain words for the log ("Did not open: ..."), or
  * null when it is not worth telling: a short wait, or a phone that is simply in use.
  */
 data class Blocked(val reason: String, val retryMs: Long = 0L, val note: String? = null)
@@ -74,10 +74,8 @@ object OpenRules {
     fun blocked(i: OpenInputs): Blocked? = when {
         !i.autoLaunch -> Blocked("opening by itself is switched off")
         i.showing -> Blocked("already showing")
-        i.dismissed -> Blocked(
-            "closed by the user until the next lock",
-            note = "closed by you, opens again after the next lock"
-        )
+        // No note: the log already says "Closed: you left it" (or "picked up") for this.
+        i.dismissed -> Blocked("closed by the user until the next lock")
         i.suppressed -> Blocked(
             "switched off with the power button until the next unlock",
             note = "switched off with the power button, waits for the next unlock"

@@ -16,6 +16,12 @@
                                what their headings say, and which section lists the line with <text>
   ui.py idtext <name> <id>     the text of the node with that resource id in the saved dump, or "none"
   ui.py idcenter <id>          print "x y" for the node on screen with that resource id
+  ui.py classcenter <class> [n] print "x y" for the nth node on screen of that class, for example EditText
+  ui.py padlock <name>         where the padlock is in the saved dump <name>: inside the button row,
+                               last in it, and as large as the battery circle and the other buttons
+  ui.py clear <name> <a> <b> <inset>
+                               whether the node with id <a> stays clear of the picture of the node
+                               with id <b>, which starts <inset> pixels inside it
 """
 import os
 import re
@@ -74,7 +80,7 @@ def layout(name):
     put("now_top", now and now[1])
     put("mail_top", mail and mail[1])
     put("next_top", nxt and nxt[1])
-    put("lists_left", now and now[0])
+    put("lists_left", nxt and nxt[0])
     put("panel_right", panel and panel[2])
     put("panel_bottom", panel and panel[3])
     put("panel_width", panel and panel[2] - panel[0])
@@ -131,8 +137,9 @@ def sections(name, needle=None):
         box = by_id(rows)
         lines = list(box) if box is not None else []
         out.append(f"{key}_listed={len(lines)}")
-        if key == "next":
-            out.append(f"next_bottom={b[3] if b else 'none'}")
+        # MAIL is the last section on the screen: nothing may be cut off below it.
+        if key == "mail":
+            out.append(f"mail_bottom={b[3] if b else 'none'}")
         # One whole plain row: the tallest that is not the opened line (which has an Open app button).
         for line in lines:
             lb = bounds(line)
@@ -142,6 +149,12 @@ def sections(name, needle=None):
     out.append(f"row={row}")
     lists = bounds(by_id("lists"))
     out.append(f"lists_bottom={lists[3] if lists else 'none'}")
+    # The room left unused above the first section and below the last one.
+    shown = [b for b in (bounds(by_id(sec)) for sec in ("sec_now", "sec_mail", "sec_next")) if b]
+    if lists and shown:
+        out.append(f"unused={(min(b[1] for b in shown) - lists[1]) + (lists[3] - max(b[3] for b in shown))}")
+    else:
+        out.append("unused=none")
     for key in ("now_more", "mail_more", "next_more", "now_count", "mail_count"):
         out.append(f"{key}={number(by_id(key))}")
     if needle:
@@ -156,6 +169,59 @@ def sections(name, needle=None):
                     break
         out.append(f"line_in={where}")
     return " ".join(out)
+
+
+def saved_boxes(name):
+    """The boxes of the nodes in the saved dump <name>, by resource id (the first of each)."""
+    try:
+        saved = nodes(open(f"{OUT}/{name}.xml", "rb").read())
+    except OSError:
+        saved = []
+    out = {}
+    order = []
+    for n in saved:
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        rid = (n.get("resource-id") or "").rpartition(":id/")[2]
+        if m:
+            box = list(map(int, m.groups()))
+            order.append((rid, box, n))
+            if rid and rid not in out:
+                out[rid] = box
+    return out, order
+
+
+def padlock(name):
+    """The padlock against the button row it belongs in."""
+    boxes, order = saved_boxes(name)
+    lock, row, battery = boxes.get("lock_button"), boxes.get("button_row"), boxes.get("battery_ring")
+    if not lock or not row or not battery:
+        return "padlock=none"
+    inside = int(row[0] <= lock[0] and lock[2] <= row[2] and row[1] <= lock[1] and lock[3] <= row[3])
+    # The circles of the row: every node drawn directly inside it.
+    circles = [b for rid, b, n in order
+               if b != row and row[0] <= b[0] and b[2] <= row[2] and row[1] <= b[1] and b[3] <= row[3]]
+    last = int(all(b[2] <= lock[2] for b in circles) and lock[2] == row[2])
+    sizes = sorted({(b[2] - b[0], b[3] - b[1]) for b in circles})
+    eye = boxes.get("eye_button")
+    before = int(eye is not None and eye[2] <= lock[0] and all(b[2] <= eye[2] or b == lock for b in circles))
+    return (f"inside={inside} last={last} circles={len(circles)} eye_before_padlock={before} "
+            f"lock_width={lock[2] - lock[0]} "
+            f"lock_height={lock[3] - lock[1]} battery_width={battery[2] - battery[0]} "
+            f"battery_height={battery[3] - battery[1]} sizes={len(sizes)}")
+
+
+def clear_of(name, a, b, inset):
+    """Whether node <a> stays out of the picture of node <b>."""
+    boxes, _ = saved_boxes(name)
+    first, second = boxes.get(a), boxes.get(b)
+    if not first:
+        return "first=none"
+    if not second:
+        return "second=none"
+    pic = [second[0] + inset, second[1] + inset, second[2] - inset, second[3] - inset]
+    over = first[0] < pic[2] and first[2] > pic[0] and first[1] < pic[3] and first[3] > pic[1]
+    beside = int(first[1] < second[3] and first[3] > second[1])
+    return f"overlap={int(over)} beside={beside} first_right={first[2]} second_left={second[0]}"
 
 
 def main():
@@ -183,6 +249,12 @@ def main():
     if cmd == "layout":
         print(layout(arg))
         return 0
+    if cmd == "padlock":
+        print(padlock(arg))
+        return 0
+    if cmd == "clear":
+        print(clear_of(arg, sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 0))
+        return 0
     if cmd == "sections":
         print(sections(arg, sys.argv[3] if len(sys.argv) > 3 else None))
         return 0
@@ -197,6 +269,19 @@ def main():
                 print(" ".join((n.get("text") or "").split()) or "empty")
                 return 0
         print("none")
+        return 1
+    if cmd == "classcenter":
+        # The centre of the nth node on screen (from 1) whose class ends with these words.
+        want_n = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+        seen = 0
+        for n in nodes(dump()):
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+            if m and (n.get("class") or "").endswith(arg):
+                seen += 1
+                if seen == want_n:
+                    x1, y1, x2, y2 = map(int, m.groups())
+                    print((x1 + x2) // 2, (y1 + y2) // 2)
+                    return 0
         return 1
     if cmd == "idcenter":
         for n in nodes(dump()):

@@ -55,6 +55,11 @@
             android:label="Buttons" />
 
         <activity
+            android:name=".LogActivity"
+            android:exported="false"
+            android:label="Log" />
+
+        <activity
             android:name=".CityPickerActivity"
             android:exported="false"
             android:label="Second clock"

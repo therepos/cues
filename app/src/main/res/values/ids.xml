@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The padlock in the button row, made in code (StandbyActivity.buildButtons). -->
+    <item name="lock_button" type="id" />
+    <!-- The eye before it, which shows hidden messages after the reading PIN. -->
+    <item name="eye_button" type="id" />
+</resources>

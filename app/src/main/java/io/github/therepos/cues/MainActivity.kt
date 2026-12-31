@@ -13,16 +13,16 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.text.format.DateFormat
+import android.text.InputFilter
+import android.text.InputType
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 /** Setup and options. */
 class MainActivity : Activity() {
@@ -81,6 +81,10 @@ class MainActivity : Activity() {
         }
         bindSwitch(R.id.switch_analog, Prefs.analogClock(this)) { Prefs.setAnalogClock(this, it) }
         bindSwitch(R.id.switch_previews, Prefs.showPreviews(this)) { Prefs.setShowPreviews(this, it) }
+        bindSwitch(R.id.switch_follow_lock, Prefs.followLockScreen(this)) {
+            Prefs.setFollowLockScreen(this, it)
+            DockState.notifyChanged()
+        }
         bindSwitch(R.id.switch_pomo, Prefs.pomodoroShown(this)) { on ->
             Prefs.setPomodoroShown(this, on)
             if (on) {
@@ -99,6 +103,10 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.button_apps).setOnClickListener {
             startActivity(Intent(this, AppPickerActivity::class.java))
+        }
+        findViewById<Button>(R.id.button_read_pin).setOnClickListener { readingPinDialog() }
+        findViewById<Button>(R.id.button_log).setOnClickListener {
+            startActivity(Intent(this, LogActivity::class.java))
         }
         findViewById<Button>(R.id.button_buttons).setOnClickListener {
             startActivity(Intent(this, ButtonsActivity::class.java))
@@ -161,21 +169,6 @@ class MainActivity : Activity() {
         view.setOnCheckedChangeListener { _, checked -> if (!syncing) onChange(checked) }
     }
 
-    /** "Today 9:42 pm", "Yesterday 21:42" or "Mon 28 Dec 21:42", in the phone's own time style. */
-    private fun whenText(at: Long): String {
-        val now = System.currentTimeMillis()
-        val zone = TimeZone.getDefault()
-        val offsetNow = zone.getOffset(now)
-        val offsetAt = zone.getOffset(at)
-        val days = Math.floorDiv(now + offsetNow, 86_400_000L) - Math.floorDiv(at + offsetAt, 86_400_000L)
-        val day = when (days) {
-            0L -> "Today"
-            1L -> "Yesterday"
-            else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(at))
-        }
-        return "$day ${DateFormat.getTimeFormat(this).format(Date(at))}"
-    }
-
     private fun preview(demo: Boolean) {
         startActivity(
             Intent(this, StandbyActivity::class.java)
@@ -212,6 +205,80 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("No thanks", null)
             .show()
+    }
+
+    /**
+     * Sets, changes or removes the reading PIN. This screen is only reached on an unlocked phone,
+     * so the old PIN is not asked for.
+     */
+    private fun readingPinDialog() {
+        if (!ReadingPin.isSet(Prefs.readPin(this))) {
+            setReadingPin()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Reading PIN")
+            .setMessage("A reading PIN is set. It shows hidden messages on Cues while your phone stays locked.")
+            .setPositiveButton("Change") { _, _ -> setReadingPin() }
+            .setNeutralButton("Remove") { _, _ ->
+                Prefs.setReadPin(this, null)
+                DockState.notifyChanged()
+                refreshStatus()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun pinField(hint: String): EditText {
+        val field = EditText(this)
+        field.hint = hint
+        field.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        field.filters = arrayOf(InputFilter.LengthFilter(ReadingPin.MAX_DIGITS))
+        field.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        return field
+    }
+
+    private fun setReadingPin() {
+        val first = pinField("New PIN, ${ReadingPin.MIN_DIGITS} to ${ReadingPin.MAX_DIGITS} digits")
+        val again = pinField("The same PIN again")
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        box.setPadding(pad, 0, pad, 0)
+        box.addView(first)
+        box.addView(again)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Reading PIN")
+            .setMessage(
+                "For reading hidden messages on Cues while your phone stays locked. " +
+                    "Choose one that is not your phone's PIN."
+            )
+            .setView(box)
+            .setPositiveButton("Save", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.setOnShowListener {
+            // Set here so that a PIN that will not do keeps the dialog open.
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val pin = first.text.toString()
+                when {
+                    !ReadingPin.valid(pin) -> Toast.makeText(
+                        this, "Use ${ReadingPin.MIN_DIGITS} to ${ReadingPin.MAX_DIGITS} digits", Toast.LENGTH_SHORT
+                    ).show()
+                    pin != again.text.toString() -> Toast.makeText(
+                        this, "The two do not match. Type the same PIN twice", Toast.LENGTH_SHORT
+                    ).show()
+                    else -> {
+                        // Only a scrambled form is kept, never the PIN itself.
+                        Prefs.setReadPin(this, ReadingPin.store(pin))
+                        DockState.notifyChanged()
+                        dialog.dismiss()
+                        refreshStatus()
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun askForNotifications() {
@@ -277,14 +344,8 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.apps_summary).text =
             AttentionApps.summary(Prefs.addedApps(this).size, Prefs.removedApps(this).size)
         findViewById<TextView>(R.id.buttons_summary).text = ButtonChoice.summary(Prefs.buttons(this))
-
-        val blockedAt = Prefs.lastBlockedAt(this)
-        val blockedText = Prefs.lastBlockedText(this)
-        findViewById<TextView>(R.id.last_blocked).text = if (blockedAt == 0L || blockedText.isEmpty()) {
-            "Nothing yet"
-        } else {
-            "${whenText(blockedAt)}: $blockedText"
-        }
+        findViewById<TextView>(R.id.read_pin_summary).text =
+            if (ReadingPin.isSet(Prefs.readPin(this))) "Set" else "Not set"
 
         // The timer can also be shown or hidden with its button on the charging screen.
         syncing = true
@@ -350,6 +411,13 @@ object TestHook {
                 "notbusy" -> DemoData.busy = false
                 "longstrips" -> DockState.stripMs = 60_000L
                 "shortstrips" -> DockState.stripMs = 6000L
+                // Hints ("Vibrate", "The phone did not allow that") that stay long enough to be looked at.
+                "longhints" -> DockState.hintMs = 12_000L
+                "shorthints" -> DockState.hintMs = 2000L
+                "followlock" -> Prefs.setFollowLockScreen(activity, true)
+                "nofollowlock" -> Prefs.setFollowLockScreen(activity, false)
+                "clearlog" -> CueLog.clear(activity)
+                "noreadpin" -> Prefs.setReadPin(activity, null)
                 "onbattery" -> Prefs.setOpenOnBattery(activity, true)
                 "nobattery" -> Prefs.setOpenOnBattery(activity, false)
                 "flat" -> Prefs.setOpenFlat(activity, true)
@@ -373,9 +441,11 @@ object TestHook {
                     Prefs.setFocusMin(activity, 25)
                     Pomodoro.resetAll(activity)
                 }
-                // "buttons=music+torch+timer", or "buttons=" for none.
+                // "buttons=music+torch+timer", or "buttons=" for none; "readpin=2580" sets the reading PIN.
                 else -> if (t.startsWith("buttons=")) {
                     Prefs.setButtons(activity, t.substringAfter('=').split('+'))
+                } else if (t.startsWith("readpin=")) {
+                    Prefs.setReadPin(activity, ReadingPin.store(t.substringAfter('=')))
                 }
             }
         }

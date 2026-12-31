@@ -108,3 +108,70 @@ class StillnessTracker(private val threshold: Float = 1.0f) {
             abs(ax - bx) + abs(ay - by) + abs(az - bz)
     }
 }
+
+/**
+ * Off the charger: tells a phone that was picked up from one that was only turned, for example
+ * from upright to sideways on its stand.
+ *
+ * The readings moving away from where the phone rested starts a short wait. A phone that comes
+ * to rest in a position Cues shows for within that time was turned: the watch goes on from
+ * there. One that is still away, or still moving, when the time is up was picked up.
+ */
+class PickUpWatch(
+    private val movedDistance: Float = 3.5f,
+    private val turnMs: Long = 4000L,
+    private val restMs: Long = 1500L,
+    restThreshold: Float = 0.6f
+) {
+    private var ref: FloatArray? = null
+    private var movedSince = 0L
+
+    /** A hand is never as still as a stand: the new rest must hold this closely. */
+    private val rest = StillnessTracker(restThreshold)
+
+    val watching: Boolean
+        get() = ref != null
+
+    /** Starts watching from where the phone rests now. */
+    fun start(x: Float, y: Float, z: Float) {
+        ref = floatArrayOf(x, y, z)
+        movedSince = 0L
+        rest.reset()
+    }
+
+    fun stop() {
+        ref = null
+        movedSince = 0L
+    }
+
+    /**
+     * Feeds one tilt reading. [resting]: this reading is a position Cues shows for (sideways,
+     * upright, or flat when that option is on). Returns [SAME], [MOVING], [TURNED] or [PICKED_UP];
+     * after [PICKED_UP] the watch has stopped.
+     */
+    fun update(x: Float, y: Float, z: Float, nowMs: Long, resting: Boolean): Int {
+        val restedMs = rest.update(x, y, z, nowMs)
+        val from = ref ?: return SAME
+        if (StillnessTracker.distance(x, y, z, from[0], from[1], from[2]) <= movedDistance) {
+            movedSince = 0L
+            return SAME
+        }
+        if (movedSince == 0L) movedSince = nowMs
+        if (resting && restedMs >= restMs) {
+            start(x, y, z)
+            return TURNED
+        }
+        if (nowMs - movedSince > turnMs) {
+            stop()
+            return PICKED_UP
+        }
+        return MOVING
+    }
+
+    companion object {
+        const val SAME = 0
+        const val MOVING = 1
+        const val TURNED = 2
+        const val PICKED_UP = 3
+    }
+}

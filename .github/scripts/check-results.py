@@ -19,6 +19,8 @@ OPEN = [
     "flat_open_on_charger",
     "flat_battery_open_when_still",
     "opens_with_screen_lock_pin",
+    "battery_turn_keeps_open",
+    "lock_option_off_shows_text",
     "reopen_after_unlock_prompt_screen_off",
     # Still on the charging screen after using what is on it.
     "line_opens_in_place",
@@ -123,8 +125,21 @@ def main():
           "with message text off a tap should go to the app and show no text")
 
     # The button row and its strips.
-    check("default_buttons", want(battery=1, music=1, sound=1, dnd=1),
-          "the battery circle, Music, Sound mode and Do not disturb should be under the clock")
+    check("default_buttons", want(battery=1, music=1, sound=1, timer=1, dnd=0, padlock=1, eye=0),
+          "the battery circle, Music, Sound mode, Timer and the padlock should be under the clock")
+
+    def padlock_in_row(d, circles=5):
+        n = nums(d)
+        return (want(inside=1, last=1, sizes=1)(d) and n.get("circles", 0) == circles
+                and n.get("lock_width", 0) == n.get("battery_width", -1) > 0
+                and n.get("lock_height", 0) == n.get("battery_height", -1) > 0)
+
+    for name in ("padlock_in_button_row_sideways", "padlock_in_button_row_upright"):
+        check(name, padlock_in_row,
+              "the padlock should be the last of five circles in the button row, the same size as the others")
+    check("padlock_locks_upright", lambda d: want(locked=1, open_app=0, still_locked=1, unlocked=1)(d)
+          and d.endswith("hint=Hold the padlock to unlock"),
+          "the padlock in the row should lock touches, say how to unlock on a tap, and unlock when held")
     check("music_hold_shows_strip", want(previous=1, play=1, next=1, quieter=1, louder=1, close=1, battery=0),
           "holding Music should turn the button row into the music strip")
     check("music_strip_stays_while_used", want(louder=1), "the music strip should stay open while it is used")
@@ -145,6 +160,12 @@ def main():
                                                     "Do not disturb, off")
           and re.search(r"on \[zen=[1-9]", d) is not None,
           "a tap should switch do not disturb on, on the phone itself, and the next one off")
+    check("sound_mode_hints", lambda d: d == "Vibrate / Mute / Sound",
+          "each tap on Sound mode should name the new state in a hint")
+    check("do_not_disturb_hints", lambda d: d == "Do not disturb on / Do not disturb off",
+          "each tap on Do not disturb should name the new state in a hint")
+    check("buttons_not_refused", want(refused=0),
+          "the emulator lets Sound mode and Do not disturb switch: nothing should be logged as refused")
     check("torch_toggles", lambda d: steps(d, "Torch, off", "Torch, on", "Torch, off"),
           "a tap should switch the torch on and the next one off")
     check("timer_button_shows_timer", want(pomodoro=1, button=1), "the Timer button should show the timer")
@@ -159,8 +180,8 @@ def main():
     # Options: the buttons chooser, the apps chooser and the reason it last stayed shut.
     check("buttons_fourth_is_refused", lambda d: "music=true" in d and "torch=false" in d,
           "a fourth button should be refused")
-    check("buttons_swap_one", lambda d: "dnd=false" in d and "torch=true" in d,
-          "after unticking one button another can be ticked")
+    check("buttons_swap_one", lambda d: "timer=false" in d and "torch=true" in d and "dnd_offered=yes" in d,
+          "after unticking one button another can be ticked, and Do not disturb is still offered")
     check("buttons_summary", lambda d: d == "Music, Sound mode, Torch",
           "the options screen should name the chosen buttons")
     check("apps_covered_app_ticked", lambda d: d == "shell=true",
@@ -172,8 +193,69 @@ def main():
           and nums(d).get("count_before", 0) >= 1
           and "count_after=none" in d and "line_in=now" in d,
           "an unticked app's lines should stay listed under NOW but no longer be counted beside the heading")
-    check("last_time_it_did_not_open", lambda d: d.startswith("Today ") and "power button" in d,
-          "the options screen should say it was switched off with the power button")
+    # The log, on a screen of its own behind "Review log".
+    check("review_log_button", lambda d: d == "present=yes old_line=no",
+          "the setup screen should have a Review log button in place of the Last time it did not open line")
+    check("review_log_opens_log_screen", lambda d: "LogActivity" in d and want(title=1, newest_first=1, copy=1)(d),
+          "Review log should open the log screen, with its title, its sub-line and a Copy button")
+    check("log_screen_shows_why", lambda d: "LogActivity" in d and want(today=1, not_opened=1, opened=1,
+                                                                       closed_by_you=0)(d)
+          and nums(d).get("closed", 0) >= 1,
+          "the log should say it opened, was switched off with the power button, and then did not open")
+    check("log_newest_first", want(in_order=1), "the log should list the newest entry first")
+    check("log_copy_says_copied", lambda d: d == "yes", "Copy should say Copied")
+    check("lock_screen_option", lambda d: d == "present=yes on=true note=yes",
+          "the option that follows the phone's lock screen setting should be on the setup screen, switched on")
+    check("reading_pin_option", lambda d: d.startswith("before=Not set dialog=yes mismatch_keeps_dialog=yes after=Set ")
+          and d.endswith("removed=Not set"),
+          "the options should let a reading PIN be set (typed twice), say Set, and let it be removed")
+
+    # A turn on the stand, off the charger, is not a pick-up; being carried is.
+    check("battery_turn_keeps_open", lambda d: want(picked_up=0)(d) and nums(d).get("turned", 0) >= 1,
+          "turning the phone from sideways to upright off the charger should not count as picked up")
+    check("battery_close_when_picked_up", lambda d: nums(d).get("picked_up", 0) >= 1,
+          "carrying the phone off should close the screen as picked up")
+
+    # A music player's notification is not listed.
+    check("media_player_left_out", lambda d: want(listed=0, title_listed=0)(d) and nums(d).get("on_phone", 0) >= 1
+          and nums(d).get("others", 0) >= 1,
+          "a music player's notification should be left out of the lists, the others kept")
+
+    # On a locked phone Cues shows what the phone's own lock screen would, until the reading PIN.
+    def at_least(d, **least):
+        return all(nums(d).get(k, 0) >= v for k, v in least.items())
+
+    check("lock_option_off_shows_text", want(text=1, hidden=0, eye=0),
+          "with the option off a locked phone should show message text whatever the phone's setting")
+    check("lock_screen_hides_text", lambda d: want(text=0, sender=0, now=1, eye=1, unlock_words=0)(d)
+          and at_least(d, hidden=1, dots=1, app_name=1),
+          "with content hidden on the lock screen a line should show the app's name and dots, and the eye")
+    check("eye_in_button_row", lambda d: padlock_in_row(d, 6) and want(eye_before_padlock=1)(d),
+          "the eye should be in the button row just before the padlock, the same size as the others")
+    check("no_reading_pin_shows_hint", lambda d: want(keypad=0, text=0)(d)
+          and d.endswith("hint=Set a reading PIN in the Cues options"),
+          "with no reading PIN set a tap on the eye should only say to set one")
+    check("lock_screen_setting_shows_text", lambda d: want(hidden=0, text=1, eye=0)(d) and at_least(d, sender=1),
+          "with content shown on the lock screen the lines should show sender and text, and no eye")
+    check("lock_screen_without_notifications_lists_none", want(now=0, text=0, sender=0, hidden=0, eye=1),
+          "with notifications off on the lock screen none should be listed on a locked phone, and the eye shows")
+    check("eye_shows_keypad", lambda d: want(title=1, cancel=1, delete=1, digits=10, text=0)(d)
+          and "StandbyActivity" in d,
+          "a tap on the eye should show the keypad for the reading PIN, in Cues")
+    check("hidden_line_tap_shows_keypad", want(title=1, text=0),
+          "a tap on a hidden line should show the keypad too")
+    check("keypad_cancel_closes", want(title=0, text=0), "Cancel should close the keypad and show nothing")
+    check("wrong_pin_reveals_nothing", lambda d: want(text=0, wrong=1, title=1, reading=0)(d),
+          "a wrong reading PIN should say Wrong PIN and show nothing")
+    check("right_pin_reveals_text", lambda d: want(text=1, title=0, hidden=0, eye_on=1)(d)
+          and at_least(d, sender=1, still_locked=1) and "StandbyActivity" in d,
+          "the right reading PIN should show the text and turn the eye on, with the phone still locked")
+    check("eye_again_hides_text", lambda d: want(text=0, eye=1, eye_on=0)(d) and at_least(d, hidden=1),
+          "a tap on the amber eye should hide the text again")
+    check("reading_off_after_screen_off", lambda d: want(text=0, eye=1, eye_on=0)(d) and at_least(d, hidden=1),
+          "after the screen went off and Cues came back, reading should be off again")
+    check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "=none" not in d and "overlap=0" in d,
+          "the N more beside the top heading should stay out of the rotate button")
 
     # Where things are on the screen, in pixels. The layout shifts by a few pixels against
     # burn-in, the same for everything on it, so only differences are compared.
@@ -181,8 +263,8 @@ def main():
         n = nums(d)
         if any(k not in n for k in ("now_top", "mail_top", "next_top", "lists_left", "panel_right", "panel_bottom")):
             return False
-        ordered = n["now_top"] < n["mail_top"] < n["next_top"]
-        return ordered and (n["lists_left"] > n["panel_right"] if sideways else n["now_top"] >= n["panel_bottom"])
+        ordered = n["next_top"] < n["now_top"] < n["mail_top"]
+        return ordered and (n["lists_left"] > n["panel_right"] if sideways else n["next_top"] >= n["panel_bottom"])
 
     def row_centred(d):
         n = nums(d)
@@ -194,7 +276,7 @@ def main():
 
     for name, sideways in (("layout_sideways", True), ("layout_upright", False)):
         check(name, lambda d, s=sideways: sections(d, s) and row_centred(d) and clock_fills(d),
-              "NOW, MAIL and UP NEXT in that order on the lists side, the button row centred, "
+              "UP NEXT, NOW and MAIL in that order on the lists side, the button row centred, "
               "the clock as wide as its side")
     check("layout_sideways_dial", lambda d: sections(d, True) and row_centred(d)
           and nums(d).get("dial_size", 0) >= 0.6 * nums(d).get("panel_height", 10 ** 6),
@@ -208,14 +290,15 @@ def main():
     TOL = 8
 
     def fits(d):
-        """All three headings once and in order, at least one whole row under each, nothing cut off below."""
+        """All three headings once and in the order UP NEXT, NOW, MAIL, at least one whole row under each,
+        nothing cut off below."""
         n = nums(d)
-        keys = ("now_top", "mail_top", "next_top", "now_rows", "mail_rows", "next_rows", "row", "next_bottom",
+        keys = ("now_top", "mail_top", "next_top", "now_rows", "mail_rows", "next_rows", "row", "mail_bottom",
                 "lists_bottom")
         if any(k not in n for k in keys) or not want(now=1, mail=1, next=1)(d) or n["row"] <= 0:
             return False
         whole = all(n[k] >= n["row"] - TOL for k in ("now_rows", "mail_rows", "next_rows"))
-        return n["now_top"] < n["mail_top"] < n["next_top"] and whole and n["next_bottom"] <= n["lists_bottom"]
+        return n["next_top"] < n["now_top"] < n["mail_top"] and whole and n["mail_bottom"] <= n["lists_bottom"]
 
     def one_row(n, key):
         return abs(n.get(key, -100) - n.get("row", 0)) <= TOL
@@ -227,10 +310,20 @@ def main():
         check(name, fits, "NOW, MAIL and UP NEXT should all be on the screen, each with at least one whole row")
     check("three_sections_fit_upright_dial_timer", lambda d: fits(d) and want(open_app=0)(d),
           "with the dial and the timer NOW, MAIL and UP NEXT should still all be on the screen")
-    # The padlock's picture starts 12 dp (31 pixels) inside its button.
-    check("more_clear_of_padlock", lambda d: "more_right" in nums(d) and "padlock_left" in nums(d)
-          and nums(d)["more_right"] <= nums(d)["padlock_left"] + 31,
-          "sideways the N more beside the top heading should stop short of the padlock")
+    check("more_reaches_the_edge", lambda d: all(k in nums(d) for k in ("next_right", "now_right", "lists_right"))
+          and nums(d)["next_right"] == nums(d)["now_right"] == nums(d)["lists_right"],
+          "with the padlock in the button row the N more beside the top heading should reach the edge of the lists")
+
+    def no_spare_row(d):
+        """Less than a whole row unused while a section still has rows out of sight."""
+        n = nums(d)
+        if "unused" not in n or n.get("row", 0) <= 0:
+            return False
+        wanting = any(n.get(k, 0) > 0 for k in ("now_more", "mail_more", "next_more"))
+        return not wanting or n["unused"] < n["row"]
+
+    for name in ("no_spare_row_sideways", "no_spare_row_upright"):
+        check(name, no_spare_row, "room for a whole row should not be left unused while rows are out of sight")
     check("more_in_headings", lambda d: all(nums(d).get(k, 0) >= 1 for k in ("now_more", "mail_more", "next_more"))
           and want(more_rows=3, other_apps_row=0, show_less=0)(d),
           "each heading should say how many more there are, with no separate rows for more")
@@ -250,7 +343,7 @@ def main():
     check("opened_line_squeezes_others_sideways",
           lambda d: want(open_app=1, mail=1, next=1)(d) and one_row(nums(d), "mail_rows")
           and one_row(nums(d), "next_rows") and rows(nums(d), "now_rows", 3)
-          and nums(d).get("next_bottom", 10 ** 6) <= nums(d).get("lists_bottom", 0),
+          and nums(d).get("mail_bottom", 10 ** 6) <= nums(d).get("lists_bottom", 0),
           "sideways the section with the opened line should take the room, the other two keeping one row each")
     check("closing_line_restores_sections", lambda d: want(open_app=0)(d) and rows(nums(d), "mail_rows", 2)
           and rows(nums(d), "next_rows", 2),

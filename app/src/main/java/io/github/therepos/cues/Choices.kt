@@ -10,7 +10,9 @@ object ButtonChoice {
 
     /** Every button, in the order they are listed and shown. */
     val ALL = listOf(MUSIC, SOUND, DND, TORCH, TIMER)
-    val DEFAULT = listOf(MUSIC, SOUND, DND)
+
+    /** Shown until the user saves a choice of their own; a saved choice is kept as it is. */
+    val DEFAULT = listOf(MUSIC, SOUND, TIMER)
     const val MAX = 3
 
     /** The stored choice as a list in screen order. Nothing stored yet gives the default. */
@@ -69,7 +71,7 @@ object AttentionApps {
     }
 }
 
-/** How the lists side of the charging screen is split into NOW, MAIL and UP NEXT, and how they share its room. */
+/** How the lists side of the charging screen is split into UP NEXT, NOW and MAIL, and how they share its room. */
 object Sections {
     /**
      * [now] and [mail] list the items that need attention first, then the ones from other apps
@@ -155,6 +157,38 @@ object Sections {
     }
 
     /**
+     * [heights] (already shared out and tidied) with the room that is left over handed back, a
+     * whole row at a time, to the sections that still have rows out of sight, in the order they
+     * are given, which is the order on the screen: UP NEXT first, then NOW, then MAIL. Tidying ends every section on a whole row, which could leave room for
+     * a row unused at the bottom. [open] and [openExtra] as in [share].
+     */
+    fun fill(
+        room: Int,
+        row: Int,
+        counts: List<Int>,
+        heights: List<Int>,
+        open: Int = -1,
+        openExtra: Int = 0
+    ): List<Int> {
+        if (row <= 0) return heights
+        val out = heights.toMutableList()
+        var spare = room - heights.sum()
+        for (i in out.indices) {
+            if (spare < row) break
+            if (i >= counts.size || counts[i] <= 0) continue
+            val need = counts[i] * row + (if (i == open) openExtra.coerceAtLeast(0) else 0)
+            val missing = need - out[i]
+            if (missing <= 0) continue
+            // Whole rows only, and no more than the section has.
+            val rows = minOf(spare / row, (missing + row - 1) / row)
+            val more = minOf(rows * row, missing)
+            out[i] += more
+            spare -= more
+        }
+        return out
+    }
+
+    /**
      * How many of a section's [count] rows are out of sight in [height] before any scrolling.
      * A row counts as seen once three quarters of it shows; the opened line counts as one row.
      */
@@ -166,4 +200,66 @@ object Sections {
 
     /** Text beside a section's heading, empty when every row is in sight. */
     fun moreLabel(hidden: Int): String = if (hidden > 0) "$hidden more" else ""
+}
+
+/** Notifications that only show what a music or video player is playing. */
+object MediaNotice {
+    /**
+     * True for a player's notification: its category is "transport", it carries a media session,
+     * or it uses one of the media styles. These are left out of the lists: no song or artist is shown.
+     */
+    fun isPlayback(category: String?, hasMediaSession: Boolean, template: String?): Boolean =
+        category == "transport" || hasMediaSession ||
+            (template != null && template.substringAfterLast('$').contains("Media"))
+}
+
+/**
+ * What a notification may show on Cues while the phone is locked: the same as the phone's own
+ * lock screen would. Cues must not be a way round the phone's lock screen setting.
+ */
+object LockScreen {
+    /** Shown as usual. */
+    const val FULL = 0
+
+    /** The line is listed, with the app's name for the sender and dots for the text. */
+    const val HIDDEN = 1
+
+    /** Not listed and not counted. */
+    const val LEFT_OUT = 2
+
+    /** Notification.VISIBILITY_ values. */
+    const val VISIBILITY_PUBLIC = 1
+    const val VISIBILITY_PRIVATE = 0
+    const val VISIBILITY_SECRET = -1
+
+    /** The app or its channel has no lock screen setting of its own (NotificationManager.VISIBILITY_NO_OVERRIDE). */
+    const val NO_OVERRIDE = -1000
+
+    /** Shown in place of a hidden message: six dots. */
+    const val HIDDEN_TEXT = "\u2022\u2022\u2022\u2022\u2022\u2022"
+
+    /**
+     * [locked]: the lock screen is up on a phone with a PIN, pattern or password. [follow]: the
+     * option "On a locked phone, hide what the lock screen hides". [visibility]: what the
+     * notification asks for itself. [override]: what the user chose for that app or channel.
+     * [showNotifications] and [showContent]: the phone's settings for notifications on the lock
+     * screen and for their content, or null when they cannot be read; then only the
+     * notification's own visibility and the override decide, and a private notification is
+     * shown, as its text cannot be told from one the phone would show.
+     */
+    fun decide(
+        locked: Boolean,
+        follow: Boolean,
+        visibility: Int,
+        override: Int,
+        showNotifications: Boolean?,
+        showContent: Boolean?
+    ): Int = when {
+        !locked || !follow -> FULL
+        showNotifications == false -> LEFT_OUT
+        visibility == VISIBILITY_SECRET || override == VISIBILITY_SECRET -> LEFT_OUT
+        override == VISIBILITY_PRIVATE -> HIDDEN
+        visibility == VISIBILITY_PRIVATE && showContent == false -> HIDDEN
+        else -> FULL
+    }
 }

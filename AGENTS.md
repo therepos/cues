@@ -60,11 +60,19 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `OpenRules.kt`: the decision itself as a pure function (`OpenRules.blocked`, unit-tested), and
     `ScreenOffWatch`.
   - `StandbyActivity.kt`: the charging screen. Clock side: clock, pomodoro, and the button row (battery
-    circle plus up to three chosen buttons). Lists side: NOW, MAIL and UP NEXT, one line each, sized by
-    `sizeSections()`. Also the touch lock and the rotate button.
+    circle, up to three chosen buttons, the eye when something is hidden, the padlock). Lists side: UP NEXT,
+    NOW and MAIL, one line each, sized by `sizeSections()`. Also the touch lock, the hint above the button row,
+    the keypad for the reading PIN and the rotate button.
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
     `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
-    `share`: the height each section gets, `tidy`: no sliver of a row at its end, `hidden`: the "N more" count).
+    `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
+    handed back, `hidden`: the "N more" count), `MediaNotice` (which notifications are a player's) and
+    `LockScreen.decide` (what a locked phone may show: in full, hidden, or left out).
+  - `LogBook.kt`: the log, pure and unit-tested (`LogBook`: adding, the limit of 60, no repeats, day
+    headings, the text for Copy), and `CueLog`, which keeps it in the app's own storage. `LogActivity.kt`
+    shows it.
+  - `ReadingPin.kt`: pure and unit-tested. `ReadingPin` (the salted, stretched hash and its check) and
+    `PinTries` (the wait after wrong tries).
   - `SectionScrollView.kt`: the scrolling rows of one section; fades at its bottom edge only.
   - `Controls.kt`: `MusicControl` (the playing app's media session, through notification access) and `Torch`.
   - `BatteryRingView.kt`: the battery circle, amber while charging and grey otherwise.
@@ -72,7 +80,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - `ButtonsActivity.kt`, `AppPickerActivity.kt`: the choosers for the buttons and for the apps that need attention.
   - `DockState.kt`: shared state, `DockLog` (logcat tag `Cues`), `Prefs`.
   - `PomodoroEngine.kt` (pure state machine, unit-tested), `Pomodoro.kt` (storage, alarm, alert).
-  - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, formatting.
+  - `TimeUtil.kt`: `OrientationClassifier`, `StillnessTracker`, `PickUpWatch` (picked up, or only turned), formatting.
   - `AnalogClockView.kt`, `PomodoroRingView.kt`, `SwipeDismissTouchListener.kt`, pickers, `DemoData.kt`.
 - `app/src/main/res/layout/` and `layout-land/`: `activity_standby.xml` includes `panel_time` and `panel_attention`;
   a notification is `item_line` or, tapped open, `item_line_open`; a calendar event is `item_event`.
@@ -175,20 +183,32 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Every text uses the phone's own font (`sans-serif-medium`): the owner found a separate clock font looked odd
   next to the second clock. Space Grotesk in `store/fonts/` is only for the store banner's title.
 - Lists side, decided by the owner after UP NEXT was pushed off the bottom of his phone sideways:
-  - NOW, MAIL and UP NEXT are always on the screen together. The lists side as a whole never scrolls: each
+  - The order is UP NEXT, NOW, MAIL, in both orientations (the owner, 31 Dec 2026): the everyday use is keeping
+    an eye on what is next in the calendar while working, without opening the calendar; notifications come
+    second, as some need a decision; mail can wait. The order lives in `panel_attention.xml` and in the `SEC_`
+    numbers of `StandbyActivity`; `Sections` works on the sections in the order it is given them.
+  - UP NEXT, NOW and MAIL are always on the screen together. The lists side as a whole never scrolls: each
     section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that edge
     cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on a
     sliver of a row (under half of it), which showed the edge of an icon and no text (`Sections.tidy`). An
     empty section is hidden and the others share its room; a short one gives its spare room away;
     every shown section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it
-    before each draw, as the room is only known after layout).
+    before each draw, as the room is only known after layout). Room for whole rows that tidying leaves over
+    goes back to the sections that still have rows out of sight, in screen order: UP NEXT, NOW, MAIL
+    (`Sections.fill`); on the owner's phone sideways a row's worth sat unused at the bottom.
   - "N more" sits in each heading, right-aligned and grey: the rows out of sight before any scrolling
     (`Sections.hidden`). There are no "N more" rows, no "more from other apps" row and nothing to expand.
-    Sideways the padlock sits over the right end of the top heading, so that heading's "N more" stops short of
-    it, and of the rotate button when that shows (emulator check `more_clear_of_padlock`).
+    Sideways the rotate button, when it shows, sits over the right end of the top heading (UP NEXT, or the
+    first one shown), so that heading's "N more" stops short of it (emulator check
+    `more_clear_of_rotate_button`). Otherwise every "N more" reaches the edge (`more_reaches_the_edge`).
   - Other apps are folded in, in grey: NOW lists the attention items that are not mail, then the other apps'
     notifications that are not mail; MAIL lists attention mail, then other mail. Newest first inside each
     group. The amber badge counts only the attention items and is hidden at 0. UP NEXT loads up to 10 events.
+    Grey lines are dim on purpose (the owner asked for dimmer, 31 Dec 2026): name `grey_name` #7C7C7C in
+    regular weight, text `grey_text` #5C5C5C, age `grey_age` #4A4A4A, icon at 45%.
+  - A music or video player's notification is left out of the lists (`MediaNotice.isPlayback`: category
+    transport, a media session, or a media style): a paused song showed as a grey line under NOW, and no song
+    or artist name may be shown.
   - A tap opens a line in place (whole text, "Open app") and never asks for the unlock; only "Open app" does
     (`open(item)`). With message text switched off a tap goes straight to `open(item)`, so no text is revealed
     on a locked phone. The opened line is amber at 40% over black with light text, as solid colours
@@ -206,14 +226,66 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Buttons: Music, Sound mode, Do not disturb, Torch, Timer, at most 3, in that order (`ButtonChoice`). None needs
   a permission: music and do not disturb ride on notification access (hooks in `DockState`, like
   `cancelNotification`), the torch uses `CameraManager.setTorchMode`. A button whose permission would have to be
-  added is left out instead. Every call is wrapped: a refusal shows "The phone did not allow that".
+  added is left out instead. Every call is wrapped: a refusal shows "The phone did not allow that" and goes
+  into the log.
+- The default buttons are Music, Sound mode, Timer: the owner does not use do not disturb, which stays in the
+  chooser. A choice the user saved is kept.
+- Sound mode and Do not disturb answer every tap, as the owner found they "do not really do anything": the icon
+  changes with the state (speaker with waves, phone with vibration marks, speaker with a cross; a circle with a
+  bar for do not disturb, amber when on, not a moon, which suggests sleep), and a hint above the button row
+  names the new state ("Sound", "Vibrate", "Mute", "Do not disturb on", "Do not disturb off"). The state is
+  read back a moment after the call (`soundCheck`, `dndCheck`), never assumed.
+- The padlock (touch lock) is the last circle of the button row, the same size as the others: easier to find
+  and larger than in the corner (the owner, 31 Dec 2026). Outline when touches work, amber with a closed
+  padlock when locked; a tap locks, a hold unlocks. The shield over the screen lets only touches on the padlock
+  through (`touchShield`'s touch listener). The rotate button took the padlock's old corner.
+- The hint (`lock_hint`) is placed in code just above the button row (`placeHint`); it is invisible, not gone,
+  between hints, so that it can be placed before it shows.
 - No song, artist or player name is read or shown: `PRIVACY.md` says so.
 - A strip (music controls, "Stop timer?") replaces the button row in place; nothing floats over other content.
   It goes back on a choice, on Close, on a touch elsewhere, or after `DockState.stripMs` without a touch.
 - The Timer button never stops a running session without asking ("Stop timer?", Cancel, Stop).
-- "Last time it did not open" on the options screen comes from `Blocked.note`: give every new reason in
-  `OpenRules.blocked` either a note in plain words that says what to do, or none when it is only a short wait
-  or a phone in use. It is recorded only when the phone was locked or its screen off (`OpenRules.noteFor`).
+- The log ("Review log" on the setup screen, under the first switch) replaced the single line "Last time it did
+  not open": the owner wanted to look back over more than the last reason. It keeps the last 60 entries, on the
+  phone only: "Opened: <how it rested>, <charging or not>", "Closed: <why>", "Did not open: <why>", and a
+  button the phone refused. Only showings that opened by themselves are logged, each once (`noteOpened`,
+  `close(why)`): every new way of closing goes through `close` with a plain sentence. Copy puts the log on
+  the clipboard.
+- "Did not open" comes from `Blocked.note`: give every new reason in `OpenRules.blocked` either a note in
+  plain words that says what to do, or none when it is only a short wait or a phone in use. It is recorded
+  only when the phone was locked or its screen off (`OpenRules.noteFor`). "Closed by the user" has no note:
+  the log's "Closed: you left it" covers it. The same sentence is not written again within a minute, nor
+  within 10 minutes while it is still the newest entry (`LogBook.add`).
+- Off the charger, turning the phone to another position Cues shows for (upright, sideways, flat with that
+  option) is not picking it up: Cues stays open and the pick-up watch goes on from the new position
+  (`PickUpWatch`, unit-tested). The owner's Cues closed, and stayed shut until the next lock, whenever he
+  turned the phone on its stand. A turn must come to rest within 4 seconds and hold still for 1.5 seconds,
+  more closely than a hand does; anything else is picked up, 4 seconds after it began (it was 0.4 seconds).
+- On a locked phone Cues shows no more of a notification than the phone's own lock screen would
+  (`LockScreen.decide`; option "On a locked phone, hide what the lock screen hides", on by default): Cues must
+  not be a way round the phone's own setting. "Locked" needs a PIN, pattern or password. In full, hidden (the
+  app's name for the sender and six dots for the text) or left out, from the notification's visibility, the
+  app's or channel's override, and the phone's settings `lock_screen_show_notifications` and
+  `lock_screen_allow_private_notifications` (read in a try/catch; unreadable means only the first two decide).
+  "Show message text" off still shows no text for anything.
+- Hidden messages are shown after the reading PIN, a PIN of Cues's own typed on Cues's own keypad (the eye in
+  the button row, or a tap on a hidden line). The owner's reasons: a docked phone is awkward for a fingerprint;
+  the reading PIN keeps the phone itself locked; Cues cannot lock the phone again, so the phone's real unlock
+  (`requestDismissKeyguard`) was rejected for this; and the phone's own PIN is never asked for or seen by Cues.
+  - The eye shows only while something is hidden or left out, or while reading is on: crossed and outlined
+    ("Show hidden messages"), amber and open ("Hide messages"). No line of text on the screen says so.
+  - Reading is never kept: it ends on a tap on the amber eye, when the screen goes off, when Cues leaves the
+    display, and when the phone is seen unlocked. On an unlocked phone everything shows and there is no eye.
+  - The keypad takes the place of the clock side and covers nothing of the lists. It closes on Cancel, on the
+    right PIN, after 20 seconds without a touch, when the screen goes off and when touches are locked.
+    "Wrong PIN" stays until the next key.
+  - After 5 wrong tries in a row the keypad refuses for 30 seconds, doubling with each further 5 up to 10
+    minutes (`PinTries`); the count is kept, so closing Cues does not reset it.
+  - Only a salted, stretched hash is kept (`ReadingPin`: PBKDF2WithHmacSHA256, 100,000 rounds, compared in
+    constant time), with the number of digits, so the keypad knows when the PIN is complete. It is checked off
+    the main thread. Set, changed or removed under the option, without the old PIN: the options screen is only
+    reached on an unlocked phone. With none set, the eye says "Set a reading PIN in the Cues options".
+  - "Open app" still asks for the phone's own unlock, as before (`afterUnlock`).
 - The launcher icon (`ic_launcher_fg.xml`) is a clock ring cut into four parts with a dot at the centre, on black
   like the screen: the top part is full amber, the others fade round the clock. The owner chose it to sit beside
   Stacks and Places: flat colours, one bold shape, no glow or gradients, every part on the circle. It is drawn at
@@ -254,6 +326,16 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   as short or missing, never as overflowing: `ui.py sections` gives each section's shown height and one row's
   height, and the checks ask for at least one whole row under each heading. `drag_inside <id> <pixels>` scrolls
   a section; `ui.py idtext` reads the number beside a heading (`none` when it is hidden).
+- Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
+  from a saved dump with `idtext <name> lock_hint`.
+- The keypad's digits are called "Digit 1" and so on (`tap_exact "Digit 1"`): a bare "1" is also what a count
+  beside a heading says. A hidden line is called "<app>, message hidden".
+- The part with the PIN locks the phone three times (no reading PIN; a reading PIN; the option off), as
+  options can only be set on an unlocked phone: `locksettings clear`, `wake`, the tokens, `set-pin`, sleep.
+  `readpin=2580` and `noreadpin` set and remove the reading PIN; `followlock` and `nofollowlock` the option.
+- `clearlog` empties the log; part 3 starts with it, so the log screen shows only what that part did.
+- Being carried is acted out with tilt readings that keep changing; one reading held still in a position Cues
+  shows for is a turn, not a pick-up.
 - `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
   and Torch buttons do.
 
@@ -290,8 +372,15 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Checked only in the emulator, not yet on the owner's phone: the lists (NOW, MAIL, UP NEXT), lines opening in
   place; the three sections always on the screen together and scrolling inside themselves, "N more" in the
   headings, other apps' lines in grey, the amber opened line and how the other sections make room for it
-  sideways; the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
-  Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone. Also lying flat with the
+  sideways; the button row and its strips, the buttons and apps choosers; and what the
+  Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone (in the emulator "Mute" also
+  switches do not disturb on, and from Android 15 a request for do not disturb from an app becomes a mode of
+  that app's own rather than the phone's main switch: on Samsung neither is known). Also everything built on
+  31 Dec 2026: the order UP NEXT, NOW, MAIL; the padlock and the eye in the button row; the new icons and the
+  hints; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
+  music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
+  settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and
+  its keypad. Also lying flat with the
   rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
   steps 4 and 5.
 - Decided by the owner: the analog hands stay drawn over the date and second-city windows. With the windows on

@@ -14,6 +14,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.graphics.Typeface
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -25,6 +26,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.CalendarContract
+import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.Spanned
@@ -42,6 +44,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.window.OnBackInvokedDispatcher
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -56,10 +59,11 @@ import java.util.concurrent.Executors
 
 /**
  * The charging screen. Clock side: time (digital or analog, with an optional pomodoro) and a row
- * with the battery circle and the chosen buttons. Lists side: the notifications that need
- * attention (NOW, MAIL) and the next calendar events (UP NEXT), one line each. The three
- * sections are always on the screen together: each has a share of the height and scrolls
- * inside itself.
+ * with the battery circle, the chosen buttons, the eye that shows hidden messages (after the
+ * reading PIN, on Cues's own keypad) and the padlock that locks touches. Lists side: the next
+ * calendar events (UP NEXT) and the notifications that need attention (NOW, MAIL), in that
+ * order, one line each. The three sections are always on the screen together: each has a share
+ * of the height and scrolls inside itself.
  * Lays out side by side in landscape and stacked in portrait.
  */
 class StandbyActivity : Activity() {
@@ -84,6 +88,7 @@ class StandbyActivity : Activity() {
     private lateinit var pomoProgress: ProgressBar
     private lateinit var pomoDots: LinearLayout
     private lateinit var timeSpacer: View
+    private lateinit var buttonArea: View
     private lateinit var buttonRow: LinearLayout
     private lateinit var batteryRing: BatteryRingView
     private lateinit var strip: LinearLayout
@@ -106,6 +111,8 @@ class StandbyActivity : Activity() {
     private lateinit var touchShield: View
     private lateinit var lockHint: TextView
     private lateinit var lockButton: ImageView
+    private lateinit var eyeButton: ImageView
+    private lateinit var keypad: LinearLayout
     private lateinit var rotateButton: ImageView
 
     private val handler = Handler(Looper.getMainLooper())
@@ -114,25 +121,44 @@ class StandbyActivity : Activity() {
     private val tick = object : Runnable {
         override fun run() {
             renderPomodoro()
+            if (keypadOpen) renderKeypad()
             handler.postDelayed(this, 1000L - (System.currentTimeMillis() % 1000L) + 20L)
         }
     }
     private val autoLockRunnable = Runnable { if (Prefs.autoLock(this) && !locked) setLocked(true) }
-    private val hideHint = Runnable { lockHint.visibility = View.GONE }
+    private val hideHint = Runnable { lockHint.visibility = View.INVISIBLE }
 
     /** A strip left alone goes back to the button row. */
     private val stripTimeout = Runnable { hideStrip() }
 
-    /** A moment after asking for do not disturb: say so if the phone did not follow. */
+    /** A moment after asking for do not disturb: name what the phone did, or say it did not follow. */
     private val dndCheck = Runnable {
-        if (DockState.readDnd?.invoke() != dndWanted) showHint(HINT_REFUSED)
+        val on = DockState.readDnd?.invoke()
+        DockLog.say("button: do not disturb wanted ${if (dndWanted) "on" else "off"}, the phone says $on")
+        if (on != dndWanted) {
+            refused(ButtonChoice.label(ButtonChoice.DND))
+        } else {
+            showHint(if (dndWanted) "Do not disturb on" else "Do not disturb off")
+        }
+        renderButtons()
+    }
+
+    /** The same for the sound mode: the phone is asked what it is in now, not taken at its word. */
+    private val soundCheck = Runnable {
+        val now = ringerMode()
+        DockLog.say("button: sound mode was $soundBefore, wanted $soundWanted, the phone says $now")
+        if (now == soundWanted || now != soundBefore) {
+            showHint(soundName(now))
+        } else {
+            refused(ButtonChoice.label(ButtonChoice.SOUND))
+        }
         renderButtons()
     }
     private val batteryTimeout = Runnable {
         // Off the charger the screen only stays open for the time chosen in the options.
         DockLog.say("screen: battery time limit reached, closing")
         DockState.suppressed = true
-        finish()
+        close("the time limit when not charging was reached")
     }
 
     /**
@@ -143,7 +169,7 @@ class StandbyActivity : Activity() {
     private val lingerCheck = Runnable {
         if (!started && !isFinishing && !isDestroyed && !waitingForUnlock) {
             DockLog.say("screen: did not come back after opening, closing")
-            finish()
+            close("the phone did not bring it to the front")
         }
     }
 
@@ -152,7 +178,7 @@ class StandbyActivity : Activity() {
         val screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true
         if (started && !screenOn && !isFinishing && !isDestroyed) {
             DockLog.say("screen: the phone stayed dark after opening, closing")
-            finish()
+            close("the phone stayed dark")
         }
     }
 
@@ -165,7 +191,7 @@ class StandbyActivity : Activity() {
     /** Key of the line that is opened up in place, or null. */
     private var openKey: String? = null
 
-    /** Rows in NOW, MAIL and UP NEXT as last drawn. */
+    /** Rows in UP NEXT, NOW and MAIL (by their SEC_ numbers) as last drawn. */
     private val sectionCounts = intArrayOf(0, 0, 0)
 
     /** The opened line's view and its section (SEC_NOW or SEC_MAIL), or null and -1. */
@@ -200,6 +226,8 @@ class StandbyActivity : Activity() {
     private val buttonViews = LinkedHashMap<String, ImageView>()
     private var builtButtons: List<String>? = null
     private var dndWanted = false
+    private var soundBefore = AudioManager.RINGER_MODE_NORMAL
+    private var soundWanted = AudioManager.RINGER_MODE_NORMAL
     private var clockDigits = 0
     private lateinit var music: MusicControl
     private var torchId: String? = null
@@ -226,6 +254,38 @@ class StandbyActivity : Activity() {
     private var started = false
     private var waitingForUnlock = false
 
+    /** This showing has been written into the log as opened, and as closed. */
+    private var openLogged = false
+    private var closeLogged = false
+
+    /** Keys of the lines whose sender and text are hidden while the phone is locked. */
+    private var hiddenKeys: Set<String> = emptySet()
+
+    /** How many notifications are hidden or left out just now, as on the phone's lock screen. */
+    private var concealed = 0
+
+    /**
+     * Reading is on: the reading PIN was entered, and hidden messages show although the phone is
+     * still locked. Never kept: it ends when the screen goes off, when this screen leaves the
+     * display and when the phone is seen unlocked.
+     */
+    private var reading = false
+    private var keypadOpen = false
+    private val pinEntry = StringBuilder()
+    private var pinChecking = false
+    private var keypadDots: TextView? = null
+    private var keypadNote: TextView? = null
+    private val keypadTimeout = Runnable { closeKeypad() }
+    private var lastLockNote = ""
+
+    /** The phone's lock screen settings changed: what may be shown on a locked phone changed too. */
+    private val lockSettingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (!isFinishing && !isDestroyed) renderLists()
+        }
+    }
+    private var observing = false
+
     /** When the unlock prompt for a tapped notification last went away without an unlock, or 0. */
     private var unlockEndedAt = 0L
 
@@ -241,11 +301,14 @@ class StandbyActivity : Activity() {
                     renderLists()
                 }
                 AudioManager.RINGER_MODE_CHANGED_ACTION -> renderButtons()
+                // Unlocked: lines that were hidden as on the lock screen may be shown again.
+                Intent.ACTION_USER_PRESENT -> renderLists()
                 Intent.ACTION_BATTERY_CHANGED -> {
                     lastBattery = intent
                     updateBattery(intent)
                 }
                 Intent.ACTION_SCREEN_OFF -> {
+                    stopReading()
                     // This screen wakes the phone as it opens, and the system can deliver the
                     // "screen went off" notice from just before that only afterwards. If the
                     // screen is on right now, the notice is stale: ignore it.
@@ -266,7 +329,7 @@ class StandbyActivity : Activity() {
                         if (atPrompt) DockState.dismissed = false
                         DockLog.say("screen: phone screen went off, wasShowing=$started, atUnlockPrompt=$atPrompt, closing")
                         DockState.standbyAlive = false
-                        finish()
+                        close(if (atPrompt) CLOSED_AT_PROMPT else CLOSED_POWER_BUTTON)
                     }
                 }
             }
@@ -292,6 +355,7 @@ class StandbyActivity : Activity() {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         if (Build.VERSION.SDK_INT >= 33) {
@@ -301,6 +365,13 @@ class StandbyActivity : Activity() {
         }
         receiverRegistered = true
         DockState.addListener(stateListener)
+        try {
+            for (key in arrayOf(LOCK_SHOW_NOTIFICATIONS, LOCK_SHOW_CONTENT)) {
+                contentResolver.registerContentObserver(Settings.Secure.getUriFor(key), false, lockSettingsObserver)
+            }
+            observing = true
+        } catch (_: Exception) {
+        }
 
         // Android 13 and later deliver the back gesture here; older versions use onBackPressed.
         if (Build.VERSION.SDK_INT >= 33) {
@@ -312,7 +383,23 @@ class StandbyActivity : Activity() {
 
     private fun closeByUser() {
         DockState.dismissed = true
+        close(CLOSED_LEFT)
+    }
+
+    /** Closes this screen. A showing that opened by itself gets one line in the log saying why. */
+    private fun close(why: String) {
+        if (auto && !closeLogged) {
+            closeLogged = true
+            CueLog.add(this, LogBook.CLOSED, why)
+        }
         finish()
+    }
+
+    /** Writes "Opened: ..." into the log, once for a showing that opened by itself. */
+    private fun noteOpened() {
+        if (!auto || openLogged || !started) return
+        openLogged = true
+        CueLog.add(this, LogBook.OPENED, LogBook.opened(DockState.orientation, DockState.charging))
     }
 
     private fun readIntent(intent: Intent) {
@@ -336,6 +423,7 @@ class StandbyActivity : Activity() {
         // that the listener's next try opens a fresh one.
         applyOptions()
         renderAll()
+        noteOpened()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -344,7 +432,8 @@ class StandbyActivity : Activity() {
     }
 
     /**
-     * The phone's unlock prompt, asked for by a tap on a notification, is up or went away only
+     * The phone's unlock prompt, asked for by a tap on a notification ("Open app", or a line whose
+     * text is hidden while the phone is locked), is up or went away only
      * moments ago. The screen going off then is the prompt timing out, not the user switching
      * this screen off. The phone withdraws the prompt as its screen goes off, which can be
      * noticed here just before the screen is seen to be off.
@@ -376,6 +465,7 @@ class StandbyActivity : Activity() {
         handler.post(tick)
         music.start()
         watchTorch(true)
+        noteOpened()
     }
 
     override fun onResume() {
@@ -388,6 +478,7 @@ class StandbyActivity : Activity() {
 
     override fun onStop() {
         started = false
+        stopReading()
         DockState.standbyVisible = false
         val screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true
         val settled = settled()
@@ -402,21 +493,21 @@ class StandbyActivity : Activity() {
                 // by the user", so it opens again as after any lock.
                 DockState.dismissed = false
                 DockLog.say("screen: phone screen went off at the unlock prompt, closing")
-                finish()
+                close(CLOSED_AT_PROMPT)
             } else if (!screenOn) {
                 // This screen keeps the display on, so the display going off means the user
                 // pressed the power button: stay off until they unlock, replug or move the phone.
                 // Decided here rather than on the screen-off broadcast, which can arrive late.
                 if (auto) DockState.suppressed = true
                 DockLog.say("screen: switched off with the power button, closing")
-                finish()
+                close(CLOSED_POWER_BUTTON)
             } else if (!waitingForUnlock) {
                 // Left for another app or the home screen while the phone is in use: close rather
                 // than linger in the background, so the next lock starts cleanly. Not while the
                 // unlock prompt for a tapped notification is up.
                 DockLog.say("screen: left while the phone is in use, closing")
                 DockState.dismissed = true
-                finish()
+                close(CLOSED_LEFT)
             }
         }
         handler.removeCallbacks(tick)
@@ -450,6 +541,7 @@ class StandbyActivity : Activity() {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             armAutoLock()
+            if (keypadOpen) armKeypad()
             if (stripMode != STRIP_NONE) {
                 // A touch on the strip keeps it open; a touch anywhere else puts the buttons back.
                 if (inside(strip, ev)) armStrip() else hideStrip()
@@ -474,6 +566,13 @@ class StandbyActivity : Activity() {
             } catch (_: Exception) {
             }
             receiverRegistered = false
+        }
+        if (observing) {
+            try {
+                contentResolver.unregisterContentObserver(lockSettingsObserver)
+            } catch (_: Exception) {
+            }
+            observing = false
         }
         io.shutdown()
         super.onDestroy()
@@ -544,6 +643,7 @@ class StandbyActivity : Activity() {
         pomoProgress = findViewById(R.id.pomo_progress)
         pomoDots = findViewById(R.id.pomo_dots)
         timeSpacer = findViewById(R.id.time_spacer)
+        buttonArea = findViewById(R.id.button_area)
         buttonRow = findViewById(R.id.button_row)
         batteryRing = findViewById(R.id.battery_ring)
         strip = findViewById(R.id.strip)
@@ -579,8 +679,14 @@ class StandbyActivity : Activity() {
         panelTime.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
         lists.gravity = if (landscape) Gravity.CENTER_VERTICAL else Gravity.TOP
         touchShield = findViewById(R.id.touch_shield)
+        keypad = findViewById(R.id.keypad)
+        // A new layout has no keypad open.
+        keypadOpen = false
+        keypadDots = null
+        keypadNote = null
+        pinEntry.setLength(0)
+        handler.removeCallbacks(keypadTimeout)
         lockHint = findViewById(R.id.lock_hint)
-        lockButton = findViewById(R.id.lock_button)
         rotateButton = findViewById(R.id.rotate_button)
         clockView.typeface = displayFace
         pomoReadout.typeface = displayFace
@@ -599,14 +705,17 @@ class StandbyActivity : Activity() {
         attachPomodoroGestures(pomoRing)
         attachPomodoroGestures(pomoReadout)
 
-        lockButton.setOnClickListener {
-            if (locked) showHint(HINT_LOCKED) else setLocked(true)
+        // The padlock is the last circle of the button row, which lies under the shield: a touch
+        // on the padlock goes through to it, any other touch stops at the shield.
+        touchShield.setOnTouchListener { _, event ->
+            if (inside(lockButton, event)) {
+                false
+            } else {
+                if (event.actionMasked == MotionEvent.ACTION_UP) showHint(HINT_LOCKED)
+                true
+            }
         }
-        lockButton.setOnLongClickListener {
-            if (locked) setLocked(false)
-            true
-        }
-        touchShield.setOnClickListener { showHint(HINT_LOCKED) }
+        buildButtons(Prefs.buttons(this))
         setLocked(locked)
 
         shiftIndex = 0
@@ -729,12 +838,12 @@ class StandbyActivity : Activity() {
         if (auto && DockState.pickedUp) {
             DockState.pickedUp = false
             DockLog.say("screen: phone picked up, closing")
-            finish()
+            close("picked up")
             return
         }
         if (auto && !DockState.mayShow(this)) {
             DockLog.say("screen: no longer resting on a charger or stand (charging=${DockState.charging}, orientation=${DockState.orientation}), closing")
-            finish()
+            close("no longer on a charger or stand")
             return
         }
         updateRotateButton()
@@ -786,7 +895,7 @@ class StandbyActivity : Activity() {
             // Too little battery left to keep the screen on.
             DockLog.say("screen: battery below the limit, closing")
             DockState.suppressed = true
-            finish()
+            close("the battery was below ${DockListenerService.MIN_BATTERY_PERCENT}%")
             return
         }
         batteryRing.set(pct, plugged)
@@ -1021,21 +1130,57 @@ class StandbyActivity : Activity() {
 
     private fun setLocked(value: Boolean) {
         locked = value
+        // A strip has no padlock in it: the button row comes back first.
+        if (value && stripMode != STRIP_NONE) hideStrip()
+        if (value && keypadOpen) closeKeypad()
         touchShield.visibility = if (value) View.VISIBLE else View.GONE
-        lockButton.setImageResource(if (value) R.drawable.ic_lock else R.drawable.ic_lock_open)
-        lockButton.contentDescription = if (value) "Touches locked. Hold to unlock" else "Lock touches"
+        styleButton(
+            lockButton, if (value) R.drawable.ic_lock else R.drawable.ic_lock_open, value, true,
+            if (value) "Touches locked. Hold to unlock" else "Lock touches"
+        )
         if (!value) {
-            lockHint.visibility = View.GONE
+            lockHint.visibility = View.INVISIBLE
             armAutoLock()
         }
     }
 
-    /** A short message next to the padlock: how to unlock, or that the phone refused a button. */
+    /**
+     * A short message just above the button row: how to unlock, what a button switched to, or
+     * that the phone refused it.
+     */
     private fun showHint(text: String) {
         lockHint.text = text
         lockHint.visibility = View.VISIBLE
+        placeHint()
         handler.removeCallbacks(hideHint)
-        handler.postDelayed(hideHint, 2000)
+        handler.postDelayed(hideHint, DockState.hintMs)
+    }
+
+    /** Centres the hint on the button row, just above it, and keeps it on the screen. */
+    private fun placeHint() {
+        val root = lockHint.parent as? View ?: return
+        if (root.width <= 0 || root.height <= 0) return
+        lockHint.measure(
+            View.MeasureSpec.makeMeasureSpec(root.width, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val area = IntArray(2)
+        val origin = IntArray(2)
+        buttonArea.getLocationInWindow(area)
+        root.getLocationInWindow(origin)
+        val edge = dp(8f)
+        val width = lockHint.measuredWidth
+        val x = area[0] - origin[0] + (buttonArea.width - width) / 2
+        val y = area[1] - origin[1] - lockHint.measuredHeight - dp(6f)
+        lockHint.x = x.coerceIn(edge, maxOf(edge, root.width - width - edge)).toFloat()
+        lockHint.y = y.coerceAtLeast(edge).toFloat()
+    }
+
+    /** The phone did not do what a button asked: say so, and keep it in the log. */
+    private fun refused(button: String) {
+        showHint(HINT_REFUSED)
+        DockLog.say("button: $button, the phone did not allow that")
+        CueLog.add(this, LogBook.BUTTON, "$button: the phone did not allow that")
     }
 
     private fun armAutoLock() {
@@ -1047,7 +1192,7 @@ class StandbyActivity : Activity() {
 
     private fun buildButtons(chosen: List<String>) {
         hideStrip()
-        // The battery circle comes first and stays; the chosen buttons follow it.
+        // The battery circle comes first and stays; the chosen buttons and the padlock follow it.
         while (buttonRow.childCount > 1) buttonRow.removeViewAt(buttonRow.childCount - 1)
         buttonViews.clear()
         for (id in chosen) {
@@ -1068,7 +1213,39 @@ class StandbyActivity : Activity() {
             buttonRow.addView(button, params)
             buttonViews[id] = button
         }
+        // The eye comes before the padlock, and only shows while something is hidden (updateEye).
+        val eye = ImageView(this)
+        eye.id = R.id.eye_button
+        eye.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val eyePad = dp(14f)
+        eye.setPadding(eyePad, eyePad, eyePad, eyePad)
+        eye.isClickable = true
+        eye.setOnClickListener { onEye() }
+        val eyeParams = LinearLayout.LayoutParams(dp(48f), dp(48f))
+        eyeParams.marginStart = dp(6f)
+        buttonRow.addView(eye, eyeParams)
+        eyeButton = eye
+        updateEye()
+        // The padlock is always the last circle: a tap locks touches, a hold unlocks them.
+        val lock = ImageView(this)
+        lock.id = R.id.lock_button
+        lock.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val lockPad = dp(14f)
+        lock.setPadding(lockPad, lockPad, lockPad, lockPad)
+        lock.isClickable = true
+        lock.setOnClickListener {
+            if (locked) showHint(HINT_LOCKED) else setLocked(true)
+        }
+        lock.setOnLongClickListener {
+            if (locked) setLocked(false)
+            true
+        }
+        val lockParams = LinearLayout.LayoutParams(dp(48f), dp(48f))
+        lockParams.marginStart = dp(6f)
+        buttonRow.addView(lock, lockParams)
+        lockButton = lock
         builtButtons = chosen
+        setLocked(locked)
     }
 
     private fun styleButton(view: ImageView, icon: Int, on: Boolean, enabled: Boolean, description: String) {
@@ -1134,34 +1311,45 @@ class StandbyActivity : Activity() {
             ButtonChoice.DND -> toggleDnd()
             ButtonChoice.TORCH -> {
                 val camera = torchId
-                if (camera == null || !Torch.set(this, camera, !torchOn)) showHint(HINT_REFUSED)
+                if (camera == null || !Torch.set(this, camera, !torchOn)) refused(ButtonChoice.label(id))
             }
             ButtonChoice.TIMER -> onTimerButton()
         }
         renderButtons()
     }
 
-    /** Sound, then vibrate, then mute, then sound again. */
+    private fun soundName(mode: Int): String = when (mode) {
+        AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"
+        AudioManager.RINGER_MODE_SILENT -> "Mute"
+        else -> "Sound"
+    }
+
+    /**
+     * Sound, then vibrate, then mute, then sound again. What the phone made of it is read back a
+     * moment later (soundCheck) and named in a hint, so that every tap is seen to do something.
+     */
     private fun stepSoundMode() {
+        handler.removeCallbacks(soundCheck)
         try {
             val audio = getSystemService(AudioManager::class.java)
             if (audio == null) {
-                showHint(HINT_REFUSED)
+                refused(ButtonChoice.label(ButtonChoice.SOUND))
                 return
             }
-            val before = audio.ringerMode
-            audio.ringerMode = when (before) {
+            soundBefore = audio.ringerMode
+            soundWanted = when (soundBefore) {
                 AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
                 AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
                 else -> AudioManager.RINGER_MODE_NORMAL
             }
-            val after = audio.ringerMode
-            DockLog.say("button: sound mode $before -> $after")
-            if (after == before) showHint(HINT_REFUSED)
+            audio.ringerMode = soundWanted
         } catch (e: Exception) {
+            // Some phones only let an app with do not disturb access switch to or from mute.
             DockLog.say("button: sound mode refused, $e")
-            showHint(HINT_REFUSED)
+            refused(ButtonChoice.label(ButtonChoice.SOUND))
+            return
         }
+        handler.postDelayed(soundCheck, CHECK_SOUND_MS)
     }
 
     private fun toggleDnd() {
@@ -1170,15 +1358,15 @@ class StandbyActivity : Activity() {
             showHint("Switch on notification access first")
             return
         }
+        handler.removeCallbacks(dndCheck)
         dndWanted = DockState.readDnd?.invoke() != true
         val accepted = set(dndWanted)
         DockLog.say("button: do not disturb asked ${if (dndWanted) "on" else "off"}, accepted=$accepted")
         if (!accepted) {
-            showHint(HINT_REFUSED)
+            refused(ButtonChoice.label(ButtonChoice.DND))
             return
         }
-        handler.removeCallbacks(dndCheck)
-        handler.postDelayed(dndCheck, 1500)
+        handler.postDelayed(dndCheck, CHECK_DND_MS)
     }
 
     /** Shows the timer, or hides it. A running session is only stopped after asking. */
@@ -1321,12 +1509,54 @@ class StandbyActivity : Activity() {
 
     private fun currentItems(): List<DockItem> = if (demo) DemoData.items() else DockState.items
 
+    /** The phone's settings for the lock screen: 1 or 0, or null when it cannot be read. */
+    private fun lockSetting(key: String, problems: StringBuilder): Boolean? = try {
+        Settings.Secure.getInt(contentResolver, key) != 0
+    } catch (e: Exception) {
+        // Not set on this phone, or not readable by an app. Then the notification's own
+        // visibility and the user's choice for its app decide (LockScreen.decide).
+        problems.append(" ").append(key).append(":").append(e.javaClass.simpleName)
+        null
+    }
+
     private fun renderLists() {
-        val all = currentItems()
+        // On a locked phone a line shows no more than the phone's own lock screen would.
+        // "Locked" needs a PIN, pattern or password: without one the lock screen hides nothing.
+        val km = getSystemService(KeyguardManager::class.java)
+        val phoneLocked = km != null && km.isKeyguardLocked && km.isDeviceSecure
+        // Seen unlocked: reading is not kept for the next time the phone is locked.
+        if (!phoneLocked && reading) stopReading(render = false)
+        val follow = Prefs.followLockScreen(this)
+        val problems = StringBuilder()
+        val showNotifications = lockSetting(LOCK_SHOW_NOTIFICATIONS, problems)
+        val showContent = lockSetting(LOCK_SHOW_CONTENT, problems)
+        val lockNote = "lockscreen: locked=$phoneLocked follow=$follow reading=$reading " +
+            "show_notifications=$showNotifications " +
+            "show_content=$showContent$problems"
+        if (lockNote != lastLockNote) {
+            lastLockNote = lockNote
+            DockLog.say(lockNote)
+        }
+        val hidden = HashSet<String>()
+        var leftOut = 0
+        val all = currentItems().filter { item ->
+            // With reading on (the reading PIN was entered) everything shows as on an unlocked phone.
+            val level = LockScreen.decide(
+                phoneLocked && !reading, follow, item.visibility, item.lockOverride, showNotifications,
+                showContent
+            )
+            if (level == LockScreen.HIDDEN) hidden.add(item.key)
+            if (level == LockScreen.LEFT_OUT) leftOut++
+            level != LockScreen.LEFT_OUT
+        }
+        hiddenKeys = hidden
+        concealed = hidden.size + leftOut
+        if (concealed == 0 && keypadOpen) closeKeypad()
+        updateEye()
         val split = Sections.split(all)
         val showPreviews = Prefs.showPreviews(this)
         val now = System.currentTimeMillis()
-        if (openKey != null && all.none { it.key == openKey }) openKey = null
+        if (openKey != null && (all.none { it.key == openKey } || openKey in hidden)) openKey = null
         openRow = null
         openSection = -1
 
@@ -1388,9 +1618,10 @@ class StandbyActivity : Activity() {
         sizedWidth = lists.width
         sizedHeight = lists.height
 
-        val sections = arrayOf(secNow, secMail, secNext)
-        val scrolls = arrayOf(nowScroll, mailScroll, nextScroll)
-        val mores = arrayOf(nowMore, mailMore, nextMore)
+        // In screen order, as the SEC_ numbers are.
+        val sections = arrayOf(secNext, secNow, secMail)
+        val scrolls = arrayOf(nextScroll, nowScroll, mailScroll)
+        val mores = arrayOf(nextMore, nowMore, mailMore)
         val row = rowHeight()
         val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
         val anyHeight = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -1416,19 +1647,21 @@ class StandbyActivity : Activity() {
             openExtra = (opened.measuredHeight + params.topMargin + params.bottomMargin - row).coerceAtLeast(0)
         }
 
-        val shares = Sections.share(room, row, sectionCounts.toList(), openSection, openExtra, landscape)
-        // Sideways the padlock (and the rotate button, when it shows) sits over the right end of
-        // the top heading: its "N more" stops short of them.
-        val inset = when {
-            !landscape -> 0
-            rotateButton.visibility == View.VISIBLE -> dp(80f)
-            else -> dp(36f)
+        val counts = sectionCounts.toList()
+        val shares = Sections.share(room, row, counts, openSection, openExtra, landscape)
+        val tidied = shares.indices.map { i ->
+            Sections.tidy(shares[i], row, counts[i], if (i == openSection) openExtra else 0)
         }
+        // Room that tidying left over goes back as whole rows, to UP NEXT first, then NOW, then MAIL.
+        val heights = Sections.fill(room, row, counts, tidied, openSection, openExtra)
+        // Sideways the rotate button, when it shows, sits over the right end of the top heading:
+        // its "N more" stops short of it.
+        val inset = if (landscape && rotateButton.visibility == View.VISIBLE) dp(36f) else 0
         val top = sectionCounts.indexOfFirst { it > 0 }
         var changed = false
         for (i in sections.indices) {
             val extra = if (i == openSection) openExtra else 0
-            val height = Sections.tidy(shares[i], row, sectionCounts[i], extra)
+            val height = heights[i]
             val params = scrolls[i].layoutParams
             if (params.height != height) {
                 params.height = height
@@ -1464,6 +1697,8 @@ class StandbyActivity : Activity() {
     /** One notification as a line, or opened up in place with its whole text. */
     private fun lineFor(item: DockItem, parent: ViewGroup, showPreviews: Boolean, now: Long, last: Boolean): View {
         val opened = showPreviews && item.key == openKey
+        // Hidden as on the phone's lock screen: the app's name, and no sender or text.
+        val hidden = !opened && item.key in hiddenKeys
         val row = LayoutInflater.from(this).inflate(
             if (opened) R.layout.item_line_open else R.layout.item_line, parent, false
         )
@@ -1474,7 +1709,8 @@ class StandbyActivity : Activity() {
                 else -> R.drawable.ic_bell
             }
         )
-        row.findViewById<TextView>(R.id.time).text = TimeUtil.ago(now, item.postTime)
+        val age = row.findViewById<TextView>(R.id.time)
+        age.text = TimeUtil.ago(now, item.postTime)
         val sender = row.findViewById<TextView>(R.id.sender)
         if (opened) {
             sender.text = if (item.title == item.appLabel) item.title else "${item.title} · ${item.appLabel}"
@@ -1484,10 +1720,12 @@ class StandbyActivity : Activity() {
             full.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
             row.findViewById<View>(R.id.open_app).setOnClickListener { open(item) }
         } else {
-            sender.text = item.title
+            sender.text = if (hidden) item.appLabel else item.title
             val preview = row.findViewById<TextView>(R.id.preview)
-            if (showPreviews && item.text.isNotEmpty()) {
-                preview.text = item.text
+            val text = if (hidden) LockScreen.HIDDEN_TEXT else item.text
+            if (showPreviews && text.isNotEmpty()) {
+                preview.text = text
+                if (hidden) preview.setTextColor(getColor(R.color.text_4))
                 preview.visibility = View.VISIBLE
             } else {
                 preview.visibility = View.GONE
@@ -1496,19 +1734,27 @@ class StandbyActivity : Activity() {
             if (!item.priority) {
                 // From an app that does not need attention: the same line, in grey.
                 sender.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                sender.setTextColor(getColor(R.color.text_3))
-                preview.setTextColor(getColor(R.color.text_4))
+                sender.setTextColor(getColor(R.color.grey_name))
+                preview.setTextColor(getColor(R.color.grey_text))
+                age.setTextColor(getColor(R.color.grey_age))
                 val badge = row.findViewById<View>(R.id.icon).parent as View
-                badge.alpha = 0.6f
+                badge.alpha = 0.45f
             }
         }
-        row.contentDescription = "${item.title}, ${item.appLabel}"
+        row.contentDescription = if (hidden) {
+            "${item.appLabel}, message hidden"
+        } else {
+            "${item.title}, ${item.appLabel}"
+        }
         row.setOnTouchListener(
             SwipeDismissTouchListener(
                 row,
                 canDismiss = item.clearable,
                 onClick = {
-                    if (showPreviews) {
+                    if (hidden) {
+                        // Nothing is shown before the reading PIN: the same as a tap on the eye.
+                        onEye()
+                    } else if (showPreviews) {
                         // Opens the line up where it is; a second tap closes it again.
                         openKey = if (opened) null else item.key
                         revealOpen = openKey != null
@@ -1538,15 +1784,237 @@ class StandbyActivity : Activity() {
     private fun open(item: DockItem) {
         val pending = item.contentIntent ?: DockState.testContentIntent ?: return
         DockState.dismissed = true
+        afterUnlock("for a tapped notification") {
+            DockState.dismissed = true
+            send(pending)
+        }
+    }
+
+    // ---- Hidden messages: the eye, the reading PIN and its keypad ----
+
+    /** The eye shows only while something is hidden or left out, or while reading is on. */
+    private fun updateEye() {
+        eyeButton.visibility = if (reading || concealed > 0) View.VISIBLE else View.GONE
+        val description = if (reading) "Hide messages" else "Show hidden messages"
+        styleButton(eyeButton, if (reading) R.drawable.ic_eye else R.drawable.ic_eye_off, reading, true, description)
+        eyeButton.tooltipText = description
+    }
+
+    /**
+     * A tap on the eye, or on a hidden line. Reading on: off again at once. Else the keypad for
+     * the reading PIN, which is Cues's own; the phone stays locked throughout.
+     */
+    private fun onEye() {
+        if (reading) {
+            stopReading()
+            return
+        }
+        if (!ReadingPin.isSet(Prefs.readPin(this))) {
+            showHint(HINT_SET_PIN)
+            return
+        }
+        openKeypad()
+    }
+
+    private fun stopReading(render: Boolean = true) {
+        val was = reading
+        reading = false
+        if (keypadOpen) closeKeypad()
+        if (was) {
+            DockLog.say("keypad: reading off")
+            if (render && !isFinishing && !isDestroyed) renderLists()
+        }
+    }
+
+    private fun armKeypad() {
+        handler.removeCallbacks(keypadTimeout)
+        handler.postDelayed(keypadTimeout, KEYPAD_MS)
+    }
+
+    private fun closeKeypad() {
+        handler.removeCallbacks(keypadTimeout)
+        keypadOpen = false
+        pinEntry.setLength(0)
+        keypadDots = null
+        keypadNote = null
+        keypad.visibility = View.GONE
+        keypad.removeAllViews()
+    }
+
+    /** The keypad takes the place of the clock side; the lists stay as they are. */
+    private fun openKeypad() {
+        val root = keypad.parent as? View ?: return
+        if (panelTime.width <= 0 || panelTime.height <= 0) return
+        hideStrip()
+        lockHint.visibility = View.INVISIBLE
+        pinEntry.setLength(0)
+        keypad.removeAllViews()
+
+        val at = IntArray(2)
+        val origin = IntArray(2)
+        panelTime.getLocationInWindow(at)
+        root.getLocationInWindow(origin)
+        val place = keypad.layoutParams as FrameLayout.LayoutParams
+        place.gravity = Gravity.TOP or Gravity.LEFT
+        place.width = panelTime.width
+        place.height = panelTime.height
+        place.leftMargin = at[0] - origin[0] - root.paddingLeft
+        place.topMargin = at[1] - origin[1] - root.paddingTop
+        keypad.layoutParams = place
+
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.gravity = Gravity.CENTER_HORIZONTAL
+
+        val title = TextView(this)
+        title.text = "Reading PIN"
+        title.typeface = displayFace
+        title.gravity = Gravity.CENTER
+        title.setTextColor(getColor(R.color.text_2))
+        title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
+        box.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val dots = TextView(this)
+        dots.gravity = Gravity.CENTER
+        dots.letterSpacing = 0.3f
+        dots.setTextColor(getColor(R.color.accent))
+        dots.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
+        box.addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        keypadDots = dots
+
+        val note = TextView(this)
+        note.gravity = Gravity.CENTER
+        note.typeface = displayFace
+        note.maxLines = 1
+        note.setTextColor(getColor(R.color.accent))
+        note.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
+        box.addView(note, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        keypadNote = note
+
+        val rows = arrayOf(arrayOf("1", "2", "3"), arrayOf("4", "5", "6"), arrayOf("7", "8", "9"), arrayOf("Cancel", "0", "Delete"))
+        for (labels in rows) {
+            val line = LinearLayout(this)
+            line.orientation = LinearLayout.HORIZONTAL
+            for (label in labels) {
+                val key = TextView(this)
+                key.gravity = Gravity.CENTER
+                key.typeface = displayFace
+                key.maxLines = 1
+                key.setTextColor(getColor(R.color.text))
+                key.isClickable = true
+                when (label) {
+                    "Cancel" -> {
+                        key.text = label
+                        key.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+                        key.setOnClickListener { closeKeypad() }
+                    }
+                    "Delete" -> {
+                        key.text = label
+                        key.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+                        key.setOnClickListener { onKeypadDelete() }
+                    }
+                    else -> {
+                        key.text = label
+                        key.contentDescription = "Digit $label"
+                        key.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21f)
+                        key.setBackgroundResource(R.drawable.key_bg)
+                        key.setOnClickListener { onKeypadDigit(label) }
+                    }
+                }
+                val keyParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                keyParams.setMargins(dp(3f), dp(3f), dp(3f), dp(3f))
+                line.addView(key, keyParams)
+            }
+            box.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        // As large as the clock side allows, up to a size that is easy to reach.
+        keypad.addView(
+            box,
+            LinearLayout.LayoutParams(minOf(panelTime.width, dp(300f)), minOf(panelTime.height, dp(330f)))
+        )
+        keypadOpen = true
+        keypad.visibility = View.VISIBLE
+        renderKeypad()
+        armKeypad()
+        DockLog.say("keypad: shown for the reading PIN")
+    }
+
+    /** The dots for the digits entered so far, and the note under them. */
+    private fun renderKeypad(message: String? = null) {
+        val digits = ReadingPin.digits(Prefs.readPin(this)).coerceAtLeast(ReadingPin.MIN_DIGITS)
+        val entered = pinEntry.length.coerceAtMost(digits)
+        keypadDots?.let {
+            it.text = "\u25CF".repeat(entered) + "\u25CB".repeat(digits - entered)
+            it.contentDescription = "$entered of $digits digits entered"
+        }
+        val wait = PinTries.remainingMs(Prefs.pinWrong(this), Prefs.pinWrongAt(this), System.currentTimeMillis())
+        keypadNote?.let {
+            when {
+                wait > 0 -> it.text = PinTries.waitText(wait)
+                message != null -> it.text = message
+                // The wait is over: its note goes, "Wrong PIN" stays until the next digit.
+                it.text.startsWith("Try again") -> it.text = ""
+            }
+        }
+    }
+
+    private fun onKeypadDelete() {
+        if (pinChecking) return
+        if (pinEntry.isNotEmpty()) pinEntry.setLength(pinEntry.length - 1)
+        renderKeypad("")
+    }
+
+    private fun onKeypadDigit(digit: String) {
+        if (pinChecking) return
+        val stored = Prefs.readPin(this)
+        if (PinTries.remainingMs(Prefs.pinWrong(this), Prefs.pinWrongAt(this), System.currentTimeMillis()) > 0) {
+            // Too many wrong tries: the keypad takes nothing until the wait is over.
+            pinEntry.setLength(0)
+            renderKeypad()
+            return
+        }
+        pinEntry.append(digit)
+        renderKeypad("")
+        if (pinEntry.length < ReadingPin.digits(stored) || io.isShutdown) return
+        val pin = pinEntry.toString()
+        pinChecking = true
+        // Checking the PIN takes a moment by design (it is stretched): not on the main thread.
+        io.execute {
+            val right = try {
+                ReadingPin.verify(pin, stored)
+            } catch (_: Exception) {
+                false
+            }
+            handler.post {
+                pinChecking = false
+                if (isFinishing || isDestroyed || !keypadOpen) return@post
+                pinEntry.setLength(0)
+                if (right) {
+                    Prefs.setPinWrong(this, 0, 0L)
+                    closeKeypad()
+                    reading = true
+                    DockLog.say("keypad: right PIN, reading on")
+                    renderLists()
+                } else {
+                    val wrong = Prefs.pinWrong(this) + 1
+                    Prefs.setPinWrong(this, wrong, System.currentTimeMillis())
+                    DockLog.say("keypad: wrong PIN, $wrong in a row")
+                    renderKeypad("Wrong PIN")
+                }
+            }
+        }
+    }
+
+    /** Runs [then] at once on an unlocked phone, else after the phone's own unlock prompt succeeds. */
+    private fun afterUnlock(what: String, then: () -> Unit) {
         val km = getSystemService(KeyguardManager::class.java)
         if (km != null && km.isKeyguardLocked) {
             waitingForUnlock = true
-            DockLog.say("screen: asking the phone to unlock for a tapped notification")
+            DockLog.say("screen: asking the phone to unlock $what")
             km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
                     waitingForUnlock = false
-                    DockState.dismissed = true
-                    send(pending)
+                    then()
                 }
 
                 override fun onDismissCancelled() {
@@ -1558,7 +2026,7 @@ class StandbyActivity : Activity() {
                 }
             })
         } else {
-            send(pending)
+            then()
         }
     }
 
@@ -1575,7 +2043,7 @@ class StandbyActivity : Activity() {
             }
         } catch (_: Exception) {
         }
-        finish()
+        close("a line was opened in its app")
     }
 
     companion object {
@@ -1589,15 +2057,35 @@ class StandbyActivity : Activity() {
         /** Heights the layouts give a section heading and one line (item_line, item_event), in dp. */
         private const val HEADING_DP = 24f
         private const val LINE_DP = 35f
-        private const val SEC_NOW = 0
-        private const val SEC_MAIL = 1
-        private const val SEC_NEXT = 2
+
+        /** The sections in the order they are on the screen: UP NEXT, NOW, MAIL. */
+        private const val SEC_NEXT = 0
+        private const val SEC_NOW = 1
+        private const val SEC_MAIL = 2
         private const val AUTO_LOCK_MS = 10_000L
         private const val STRIP_NONE = 0
         private const val STRIP_MUSIC = 1
         private const val STRIP_CONFIRM = 2
         private const val HINT_LOCKED = "Hold the padlock to unlock"
         private const val HINT_REFUSED = "The phone did not allow that"
+        private const val HINT_SET_PIN = "Set a reading PIN in the Cues options"
+
+        /** The keypad for the reading PIN closes after this long without a touch. */
+        private const val KEYPAD_MS = 20_000L
+        private const val CLOSED_LEFT = "you left it"
+        private const val CLOSED_POWER_BUTTON = "switched off with the power button"
+        private const val CLOSED_AT_PROMPT = "the screen went off at the unlock prompt"
+
+        /** How long after a tap the sound mode and do not disturb are read back. */
+        private const val CHECK_SOUND_MS = 400L
+        private const val CHECK_DND_MS = 1000L
+
+        /**
+         * The phone's own settings for notifications on the lock screen, and for their content
+         * (Settings.Secure; the names are not in the public API but apps may read them).
+         */
+        private const val LOCK_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
+        private const val LOCK_SHOW_CONTENT = "lock_screen_allow_private_notifications"
 
         /** Leaving the display sooner than this after opening is part of the phone waking up. */
         private const val SETTLE_MS = 2000L

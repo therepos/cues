@@ -112,6 +112,10 @@ num() { local v; v=$(echo "$1" | tr ' ' '\n' | grep -m1 "^$2=[0-9][0-9]*$" | cut
 apart() { local d=$(( $1 - $2 )); echo "${d#-}"; }
 sections() { python3 .github/scripts/ui.py sections "$@"; }
 on_screen() { if python3 .github/scripts/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
+# The text of the view with this id in a saved dump ("none" when it is not on the screen).
+idtext() { python3 .github/scripts/ui.py idtext "$1" "$2" 2>/dev/null | tr -d '\r'; }
+# How many lines of the phone's log so far contain the words.
+logged() { adb logcat -d -s Cues:I 2>/dev/null | grep -c -- "$1" || true; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
 result() { echo "$1" | tee -a "$RESULTS"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
 # How many lines of a saved screen dump contain the words.
@@ -213,6 +217,51 @@ result "alarm_button_opens_settings: $(focus)"
 shot 01d_alarms_and_reminders_setting
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+# 1c. "Review log" under the first switch opens the log on a screen of its own, and the option
+# that follows the phone's lock screen setting is there, on to begin with.
+find_scroll "Review log"
+shot 01f_setup_review_log
+result "review_log_button: present=$(on_screen "Review log") old_line=$(on_screen "Last time it did not open")"
+tap_exact "Review log" && front LogActivity 6 && sleep 1
+shot 01g_log_screen_empty
+result "review_log_opens_log_screen: $(focus) title=$(label 01g_log_screen_empty Log) newest_first=$(has 01g_log_screen_empty "Newest first") copy=$(label 01g_log_screen_empty Copy)"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+find_scroll "hide what the lock screen hides"
+shot 01h_setup_lock_screen_option
+result "lock_screen_option: present=$(on_screen "hide what the lock screen hides") on=$(python3 .github/scripts/ui.py checked "hide what the lock screen hides") note=$(on_screen "Follows your phone's lock screen notification setting")"
+# 1d. The reading PIN: set by typing it twice (two that differ keep the dialog open), then "Set";
+# removed again from the same button.
+find_scroll "Not set"
+shot 01i_setup_reading_pin
+pin_before=$(idtext 01i_setup_reading_pin read_pin_summary)
+tap_exact "Reading PIN" && sleep 2
+shot 01j_reading_pin_dialog
+pin_dialog=$(on_screen "not your phone's PIN")
+field() { local xy; if xy=$(python3 .github/scripts/ui.py classcenter EditText "$1"); then adb shell input tap $xy; sleep 1; fi; }
+field 1
+adb shell input text 2580
+field 2
+adb shell input text 2581
+sleep 1
+tap_exact "Save" && sleep 2
+pin_mismatch=$(on_screen "not your phone's PIN")
+field 2
+adb shell input keyevent KEYCODE_MOVE_END
+adb shell input keyevent KEYCODE_DEL
+adb shell input text 0
+sleep 1
+tap_exact "Save" && sleep 3
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+find_scroll "Reading PIN"
+shot 01k_setup_reading_pin_set
+pin_after=$(idtext 01k_setup_reading_pin_set read_pin_summary)
+tap_exact "Reading PIN" && sleep 2
+shot 01l_reading_pin_change_or_remove
+tap_exact "Remove" && sleep 2
+shot 01m_setup_reading_pin_removed
+result "reading_pin_option: before=$pin_before dialog=$pin_dialog mismatch_keeps_dialog=$pin_mismatch after=$pin_after change_offered=$(label 01l_reading_pin_change_or_remove Change) removed=$(idtext 01m_setup_reading_pin_removed read_pin_summary)"
 find_scroll "Read the privacy policy"
 result "privacy_link_present: $(on_screen "Read the privacy policy")"
 shot 01e_setup_privacy
@@ -236,9 +285,9 @@ tap_on "Client finance team" && sleep 2
 shot 02d_line_closed
 result "line_closes_on_second_tap: open_app=$(label 02d_line_closed "Open app")"
 
-# 2c. The button row: the battery circle and the three default buttons. Holding Music turns the
-# row into the music strip, in place; the row comes back on Close.
-result "default_buttons: battery=$(has 02_land_digital "Battery ") music=$(has 02_land_digital "Music, ") sound=$(has 02_land_digital "Sound mode: ") dnd=$(has 02_land_digital "Do not disturb, ")"
+# 2c. The button row: the battery circle, the three default buttons (Music, Sound mode, Timer) and
+# the padlock. Holding Music turns the row into the music strip, in place; the row comes back on Close.
+result "default_buttons: battery=$(has 02_land_digital "Battery ") music=$(has 02_land_digital "Music, ") sound=$(has 02_land_digital "Sound mode: ") timer=$(has 02_land_digital "Timer, ") dnd=$(has 02_land_digital "Do not disturb, ") padlock=$(has 02_land_digital "Lock touches") eye=$(has 02_land_digital "hidden messages")"
 hold_on "Music, " && sleep 1
 shot 02e_music_strip
 result "music_hold_shows_strip: previous=$(label 02e_music_strip Previous) play=$(grep -c "\] \(Play\|Pause\)$" "$OUT/02e_music_strip.txt") next=$(label 02e_music_strip Next) quieter=$(label 02e_music_strip Quieter) louder=$(label 02e_music_strip Louder) close=$(label 02e_music_strip Close) battery=$(has 02e_music_strip "Battery ")"
@@ -258,33 +307,45 @@ shot 02h_music_strip_tap_elsewhere
 result "music_strip_closes_on_tap_elsewhere: louder=$(label 02h_music_strip_tap_elsewhere Louder) battery=$(has 02h_music_strip_tap_elsewhere "Battery ")"
 
 # 2d. The buttons themselves. Music has nothing to play here: it must only do no harm. Sound
-# mode steps on at each tap and comes back to sound; do not disturb goes on and off. The lines
-# also say what the phone itself reports (its ringer mode and its do not disturb setting).
+# mode steps on at each tap and comes back to sound; do not disturb goes on and off. Every tap
+# shows a hint that names the new state, and the icon changes with it. The lines also say what
+# the phone itself reports (its ringer mode and its do not disturb setting). Do not disturb is
+# no longer one of the default buttons, so it is chosen here; "longhints" keeps a hint up long
+# enough to be captured.
+open "longhints,longstrips,buttons=music+sound+dnd,digital,nopomo,nocity,previews,landscape,demo,standby"
+refused0=$(logged "the phone did not allow that")
 m0=$(desc "Music, ")
 tap_on "Music, " && sleep 2
 result "info_music_no_player: $m0 -> $(desc "Music, ")"
 s0="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
-tap_on "Sound mode" && sleep 2
+tap_on "Sound mode" && sleep 1
+shot 02i_sound_mode_vibrate
 s1="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
-tap_on "Sound mode" && sleep 2
+tap_on "Sound mode" && sleep 1
+shot 02i2_sound_mode_mute
 s2="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
-tap_on "Sound mode" && sleep 2
+tap_on "Sound mode" && sleep 1
+shot 02i3_sound_mode_sound
 s3="$(desc "Sound mode") [$(ringer)zen=$(zen)]"
 result "sound_mode_steps: $s0 -> $s1 -> $s2 -> $s3 hint=$(on_screen "did not allow")"
+result "sound_mode_hints: $(idtext 02i_sound_mode_vibrate lock_hint) / $(idtext 02i2_sound_mode_mute lock_hint) / $(idtext 02i3_sound_mode_sound lock_hint)"
 quiet_off
 sleep 2
 d0="$(desc "Do not disturb") [zen=$(zen)]"
-tap_on "Do not disturb" && sleep 3
+tap_on "Do not disturb" && sleep 2
+shot 02i4_do_not_disturb_on
 d1="$(desc "Do not disturb") [zen=$(zen)]"
-shot 02i_do_not_disturb_tapped
-tap_on "Do not disturb" && sleep 3
+tap_on "Do not disturb" && sleep 2
+shot 02i5_do_not_disturb_off
 d2="$(desc "Do not disturb") [zen=$(zen)]"
 result "do_not_disturb_toggles: $d0 -> $d1 -> $d2 hint=$(on_screen "did not allow")"
+result "do_not_disturb_hints: $(idtext 02i4_do_not_disturb_on lock_hint) / $(idtext 02i5_do_not_disturb_off lock_hint)"
+result "buttons_not_refused: refused=$(( $(logged "the phone did not allow that") - refused0 ))"
 quiet_off
 result "buttons_keep_cues_open: $(focus)"
 
 # 2e. Left alone, a strip goes back to the button row after about 6 seconds.
-open "shortstrips,digital,nopomo,nocity,landscape,demo,standby"
+open "shortstrips,shorthints,defaultbuttons,digital,nopomo,nocity,landscape,demo,standby"
 hold_on "Music, " && sleep 10
 shot 02j_music_strip_timed_out
 result "music_strip_times_out: louder=$(label 02j_music_strip_timed_out Louder) battery=$(has 02j_music_strip_timed_out "Battery ")"
@@ -363,6 +424,20 @@ result "swipe_clears_sample_line: jia_hui=$(has 11_after_swipe_demo "Jia Hui") m
 # 12-14. Portrait
 open "digital,nopomo,city,portrait,demo,standby"
 shot 12_port_digital
+# 12b. Upright the padlock is in the button row too: a tap locks, a tap anywhere else then only
+# says how to unlock, and holding the padlock unlocks.
+open "longhints" 2
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+open "digital,nopomo,city,portrait,demo,standby"
+tap_on "Lock touches" && sleep 1
+shot 12b_port_locked
+tap_on "Client finance team" ; sleep 1
+shot 12c_port_locked_after_tap
+hold_on "Touches locked" && sleep 1
+shot 12d_port_unlocked
+result "padlock_locks_upright: locked=$(has 12b_port_locked "Touches locked") open_app=$(label 12c_port_locked_after_tap "Open app") still_locked=$(has 12c_port_locked_after_tap "Touches locked") unlocked=$(has 12d_port_unlocked "Lock touches") hint=$(idtext 12c_port_locked_after_tap lock_hint)"
+open "shorthints" 2
 open "digital,pomo,city,pomoreset,portrait,demo,standby"
 shot 13_port_digital_pomodoro
 open "analog,pomo,city,portrait,demo,standby"
@@ -382,8 +457,11 @@ shot 40_land_busy
 at_rest=$(sections 40_land_busy)
 result "three_sections_fit_sideways: now=$(label 40_land_busy NOW) mail=$(label 40_land_busy MAIL) next=$(label 40_land_busy "UP NEXT") $at_rest"
 result "more_in_headings: $(echo "$at_rest" | grep -o "[a-z]*_more=[0-9]*" | tr '\n' ' ')more_rows=$(grep -c "\] [0-9]* more$" "$OUT/40_land_busy.txt") other_apps_row=$(has 40_land_busy "more from other apps") show_less=$(has 40_land_busy "Show less")"
-# Sideways the padlock sits over the right end of the top heading: "N more" must stop short of it.
-result "more_clear_of_padlock: more_right=$(python3 .github/scripts/ui.py idbox 40_land_busy now_more | cut -d' ' -f3) padlock_left=$(python3 .github/scripts/ui.py idbox 40_land_busy lock_button | cut -d' ' -f1)"
+# The padlock no longer sits over the top heading (UP NEXT): its "N more" reaches the right edge
+# of the lists, like the others.
+result "more_reaches_the_edge: next_right=$(python3 .github/scripts/ui.py idbox 40_land_busy next_more | cut -d' ' -f3) now_right=$(python3 .github/scripts/ui.py idbox 40_land_busy now_more | cut -d' ' -f3) lists_right=$(python3 .github/scripts/ui.py idbox 40_land_busy lists | cut -d' ' -f3)"
+# No room for a whole row is left unused while a section has rows out of sight.
+result "no_spare_row_sideways: $at_rest"
 
 # 40b. A drag up that starts on a line scrolls NOW by itself: a later line comes into sight, and
 # MAIL and UP NEXT stay where they are.
@@ -436,6 +514,7 @@ open "busy,digital,nopomo,nocity,previews,portrait,demo,standby"
 shot 43_port_busy
 upright=$(sections 43_port_busy)
 result "three_sections_fit_upright: now=$(label 43_port_busy NOW) mail=$(label 43_port_busy MAIL) next=$(label 43_port_busy "UP NEXT") $upright"
+result "no_spare_row_upright: $upright"
 tap_on "Jia Hui" && sleep 2
 shot 43b_port_busy_line_open
 opened=$(sections 43b_port_busy_line_open)
@@ -455,10 +534,14 @@ open "notbusy,digital,nopomo,nocity" 2
 
 # Real notifications, and the apps and buttons choosers.
 stretch_choosers() {
-# 16. Real notifications through the listener, then swipe one to clear it from the phone
+# 16. Real notifications through the listener, then swipe one to clear it from the phone.
+# A music player's notification is on the phone too and must not be listed.
+adb shell "cmd notification post -S media -t 'The Dream of sample songs' n9 'Bear McSample'" >> "$STEPS" 2>&1
+sleep 2
 before=$(count_notifs)
 open "digital,nopomo,nocity,shellapps,landscape,standby"
 shot 16_real_notifications
+result "media_player_left_out: on_phone=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "MediaStyle" || true) listed=$(has 16_real_notifications "Bear McSample") title_listed=$(has 16_real_notifications "The Dream of") others=$(has 16_real_notifications "Marcus")"
 if xy=$(python3 .github/scripts/ui.py center "Out for delivery today"); then
   set -- $xy
   adb shell input swipe "$1" "$2" "$(( $1 + 900 ))" "$2" 200
@@ -497,9 +580,9 @@ find_scroll "Choose buttons under the clock" && tap_on "Choose buttons under the
 tap_on "Light on or off" && sleep 2
 shot 17d_buttons_chooser
 result "buttons_fourth_is_refused: music=$(python3 .github/scripts/ui.py checked "Play or pause") torch=$(python3 .github/scripts/ui.py checked "Light on or off")"
-tap_on "On or off" && sleep 1
+tap_on "Show or hide the timer" && sleep 1
 tap_on "Light on or off" && sleep 1
-result "buttons_swap_one: dnd=$(python3 .github/scripts/ui.py checked "On or off") torch=$(python3 .github/scripts/ui.py checked "Light on or off")"
+result "buttons_swap_one: timer=$(python3 .github/scripts/ui.py checked "Show or hide the timer") torch=$(python3 .github/scripts/ui.py checked "Light on or off") dnd_offered=$(on_screen "Do not disturb")"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 adb shell input swipe 540 1500 540 1100 300
@@ -595,11 +678,27 @@ adb shell wm dismiss-keyguard
 sleep 2
 adb shell input keyevent KEYCODE_HOME
 sleep 1
-# The options screen says why it stayed shut: "Last time it did not open".
+# The log says what happened and why, newest first: it did not open (still switched off), it was
+# switched off with the power button, and before that it had opened.
 open "digital" 3
-find_scroll_sideways "Today "
-shot 21c_last_time_it_did_not_open
-result "last_time_it_did_not_open: $(desc "Today ")"
+find_scroll_sideways "Review log"
+tap_exact "Review log" && front LogActivity 6 && sleep 1
+shot 21c_log_screen
+result "log_screen_shows_why: $(focus) today=$(label 21c_log_screen TODAY) not_opened=$(has 21c_log_screen "Did not open: switched off with the power button, waits for the next unlock") closed=$(label 21c_log_screen "Closed: switched off with the power button") opened=$(has 21c_log_screen "Opened: sideways, charging") closed_by_you=$(has 21c_log_screen "closed by you")"
+result "log_newest_first: $(python3 - "$OUT/21c_log_screen.txt" <<'PY'
+import re, sys
+tops = {}
+for line in open(sys.argv[1], errors="replace"):
+    m = re.match(r"\[(\d+),(\d+)\]\[\d+,\d+\] (Did not open: switched off|Closed: switched off|Opened: sideways)", line)
+    if m and m.group(3) not in tops:
+        tops[m.group(3)] = int(m.group(2))
+order = [tops.get(k, -1) for k in ("Did not open: switched off", "Closed: switched off", "Opened: sideways")]
+print("in_order=%d" % int(-1 not in order and order == sorted(order) and len(set(order)) == 3))
+PY
+)"
+find_scroll_sideways "Copy"
+tap_exact "Copy" && sleep 1
+result "log_copy_says_copied: $(on_screen "Copied")"
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 adb shell input keyevent KEYCODE_SLEEP
@@ -660,10 +759,23 @@ sleep 10
 result "battery_open_when_still: $(focus)"
 shot 25_on_battery
 
-# 26. Picking the phone up closes it
-adb emu sensor set acceleration 2:6:6 >> "$STEPS" 2>&1
-sleep 4
-result "battery_close_when_picked_up: $(focus)"
+# 25b. Turning the phone on its stand, from sideways to upright, is not picking it up: Cues stays
+# open and the log does not say it was picked up.
+picked0=$(logged "screen: phone picked up")
+turned0=$(logged "sensor: turned to another resting position")
+adb emu sensor set acceleration 0:9.8:0 >> "$STEPS" 2>&1
+sleep 8
+shot 25b_on_battery_turned_upright
+result "battery_turn_keeps_open: $(focus) picked_up=$(( $(logged "screen: phone picked up") - picked0 )) turned=$(( $(logged "sensor: turned to another resting position") - turned0 ))"
+
+# 26. Picking the phone up and carrying it closes it: the readings keep changing, as in a hand,
+# and end in no position Cues shows for.
+for reading in 2:6:6 5:4:6 1:7:5 4:3:7 2:6:6 5:4:6 1:7:5 4:3:7 3:3:8; do
+  adb emu sensor set acceleration $reading >> "$STEPS" 2>&1
+  sleep 0.5
+done
+sleep 5
+result "battery_close_when_picked_up: $(focus) picked_up=$(( $(logged "screen: phone picked up") - picked0 ))"
 
 # 27. Below 20% battery it stays shut
 wake
@@ -698,6 +810,10 @@ result "flat_open_on_charger: $(focus)"
 shot 29_flat_on_charger
 tap_on "Rotate layout" && sleep 4
 shot 30_flat_after_rotate
+# The rotate button sits where the padlock used to: the top heading's "N more" must stay out of it.
+# The top heading is UP NEXT, or NOW when the calendar has nothing.
+rotate_clear() { echo "$1[next:$(python3 .github/scripts/ui.py clear "$1" next_more rotate_button 31) now:$(python3 .github/scripts/ui.py clear "$1" now_more rotate_button 31)]"; }
+result "more_clear_of_rotate_button: $(rotate_clear 29_flat_on_charger) $(rotate_clear 30_flat_after_rotate)"
 
 # 30b. Both options on: opens lying flat without a charger; with the flat option off it stays shut
 wake
@@ -731,9 +847,19 @@ PIN_RAN=yes
 # Needs a screen lock PIN, or there is no unlock prompt; the PIN is removed again afterwards.
 # The sample notifications open nothing when tapped (the shell may not give them anything to
 # open), so "tapopens" lends them something for this test.
-open "noflat,nobattery,tapopens" 2
+#
+# 30a. Before that, on the same locked phone: Cues shows no more of a notification than the phone's
+# own lock screen would, until the reading PIN is entered on Cues's own keypad. The phone stays
+# locked throughout. First with no reading PIN set: the phone hides content, so each line shows
+# the app's name and dots, the crossed eye is in the button row, and a tap on it only says to
+# set a PIN ("longhints" keeps that hint up long enough to be captured).
+hidden_lines() { echo "hidden=$(has "$1" "message hidden") text=$(has "$1" "badminton") eye=$(has "$1" "Show hidden messages") eye_on=$(has "$1" "Hide messages")"; }
+type_pin() { local d; for d in "$@"; do tap_exact "Digit $d"; sleep 0.5; done; sleep 3; }
+open "noflat,nobattery,tapopens,followlock,noreadpin,longhints" 2
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234 >> "$STEPS" 2>&1
+adb shell settings put secure lock_screen_show_notifications 1
+adb shell settings put secure lock_screen_allow_private_notifications 0
 adb emu sensor set proximity 10 >> "$STEPS" 2>&1
 adb emu sensor set acceleration 9.8:0:0 >> "$STEPS" 2>&1
 adb shell dumpsys battery set ac 1
@@ -741,7 +867,60 @@ adb shell dumpsys battery set status 2
 sleep 4
 adb shell input keyevent KEYCODE_SLEEP
 sleep 12
+shot 30a_locked_text_hidden
+result "lock_screen_hides_text: $(hidden_lines 30a_locked_text_hidden) dots=$(label 30a_locked_text_hidden "••••••") sender=$(has 30a_locked_text_hidden "Marcus") app_name=$(label 30a_locked_text_hidden "Shell") now=$(label 30a_locked_text_hidden NOW) unlock_words=$(has 30a_locked_text_hidden "Unlock to read")"
+result "eye_in_button_row: $(python3 .github/scripts/ui.py padlock 30a_locked_text_hidden)"
+tap_on "Show hidden messages" && sleep 1
+shot 30a1_no_reading_pin
+result "no_reading_pin_shows_hint: keypad=$(label 30a1_no_reading_pin "Reading PIN") text=$(has 30a1_no_reading_pin "badminton") hint=$(idtext 30a1_no_reading_pin lock_hint)"
+# A reading PIN is set from the unlocked phone, and the phone locked again.
+adb shell locksettings clear --old 1234 >> "$STEPS" 2>&1
+wake
+open "readpin=2580,shorthints" 2
+adb shell input keyevent KEYCODE_HOME
+adb shell locksettings set-pin 1234 >> "$STEPS" 2>&1
+sleep 3
+adb shell input keyevent KEYCODE_SLEEP
+sleep 12
 result "opens_with_screen_lock_pin: $(focus)"
+# The phone shows content: so does Cues, as soon as the setting changes, and there is no eye.
+adb shell settings put secure lock_screen_allow_private_notifications 1
+sleep 4
+shot 30a2_locked_text_shown
+result "lock_screen_setting_shows_text: $(hidden_lines 30a2_locked_text_shown) sender=$(label 30a2_locked_text_shown "Marcus")"
+# The phone shows no notifications on its lock screen: none are listed, and the eye says so.
+adb shell settings put secure lock_screen_show_notifications 0
+sleep 4
+shot 30a3_locked_none_listed
+result "lock_screen_without_notifications_lists_none: $(hidden_lines 30a3_locked_none_listed) now=$(label 30a3_locked_none_listed NOW) sender=$(has 30a3_locked_none_listed "Marcus")"
+adb shell settings put secure lock_screen_show_notifications 1
+adb shell settings put secure lock_screen_allow_private_notifications 0
+sleep 4
+# The eye shows the keypad, in Cues; Cancel closes it; a tap on a hidden line shows it as well.
+tap_on "Show hidden messages" && sleep 2
+shot 30a4_keypad
+result "eye_shows_keypad: $(focus) title=$(label 30a4_keypad "Reading PIN") cancel=$(label 30a4_keypad Cancel) delete=$(label 30a4_keypad Delete) digits=$(grep -o 'content-desc="Digit [0-9]"' "$OUT/30a4_keypad.xml" | sort -u | wc -l | tr -d ' ') text=$(has 30a4_keypad "badminton")"
+tap_exact "Cancel" && sleep 1
+shot 30a5_keypad_cancelled
+result "keypad_cancel_closes: title=$(label 30a5_keypad_cancelled "Reading PIN") text=$(has 30a5_keypad_cancelled "badminton")"
+tap_on "message hidden" && sleep 2
+shot 30a6_keypad_from_line
+result "hidden_line_tap_shows_keypad: title=$(label 30a6_keypad_from_line "Reading PIN") text=$(has 30a6_keypad_from_line "badminton")"
+# A wrong PIN shows nothing; the right one shows the text and turns the eye on, with the phone
+# still locked; a tap on the eye hides it all again.
+type_pin 1 1 1 1
+shot 30a7_wrong_pin
+result "wrong_pin_reveals_nothing: text=$(has 30a7_wrong_pin "badminton") wrong=$(label 30a7_wrong_pin "Wrong PIN") title=$(label 30a7_wrong_pin "Reading PIN") reading=$(logged "keypad: right PIN")"
+type_pin 2 5 8 0
+shot 30a8_reading_on
+result "right_pin_reveals_text: $(focus) $(hidden_lines 30a8_reading_on) sender=$(label 30a8_reading_on "Marcus") title=$(label 30a8_reading_on "Reading PIN") still_locked=$(logged "lockscreen: locked=true follow=true reading=true")"
+tap_on "Hide messages" && sleep 2
+shot 30a9_reading_off
+result "eye_again_hides_text: $(hidden_lines 30a9_reading_off)"
+# Reading on again for what follows, which opens a line: after the screen has gone off at the
+# unlock prompt and Cues is back, reading must be off.
+tap_on "Show hidden messages" && sleep 2
+type_pin 2 5 8 0
 screen_offs() { adb logcat -d -s Cues:I 2>/dev/null | grep -c "event: SCREEN_OFF" || true; }
 offs_before=$(screen_offs)
 # With the unlock prompt up, let the phone's own screen timeout switch the screen off.
@@ -763,8 +942,25 @@ adb shell settings put system screen_off_timeout 1800000
 sleep 12
 result "reopen_after_unlock_prompt_screen_off: $(focus) screen_off_by=$off_by"
 shot 30b3_after_unlock_prompt_screen_off
+result "reading_off_after_screen_off: $(hidden_lines 30b3_after_unlock_prompt_screen_off)"
 adb shell locksettings clear --old 1234 >> "$STEPS" 2>&1
 wake
+# 30b4. With the option switched off Cues shows the text on the locked phone whatever the phone's
+# own lock screen hides, as it did before, and there is no eye.
+open "nofollowlock" 2
+adb shell input keyevent KEYCODE_HOME
+adb shell locksettings set-pin 1234 >> "$STEPS" 2>&1
+sleep 3
+adb shell input keyevent KEYCODE_SLEEP
+sleep 12
+shot 30b4_locked_option_off
+result "lock_option_off_shows_text: $(focus) $(hidden_lines 30b4_locked_option_off)"
+# For information: what reading the phone's lock screen settings gave.
+result "info_lock_screen_settings_read: $(adb logcat -d -s Cues:I 2>/dev/null | grep -o "lockscreen: .*" | tr -d '\r' | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+adb shell settings put secure lock_screen_allow_private_notifications 1
+adb shell locksettings clear --old 1234 >> "$STEPS" 2>&1
+wake
+open "followlock,noreadpin" 2
 
 # 30c. During a call the call screen shows over the lock screen, so Cues must not cover it.
 # For information only, not part of the verdict: how a call plays out is up to the emulator's
@@ -819,6 +1015,9 @@ if [ -z "$missing" ]; then result "screens_rendered: ok"; else result "screens_r
 result "old_cards_and_charging_text_gone: $old"
 # Where things are: NOW above MAIL above UP NEXT, all on the lists side; the button row centred
 # under the clock; the clock as wide as its side; the dial large when it is the only clock.
+# The padlock is the last circle of the button row, as large as the others.
+result "padlock_in_button_row_sideways: $(python3 .github/scripts/ui.py padlock 02_land_digital)"
+result "padlock_in_button_row_upright: $(python3 .github/scripts/ui.py padlock 12_port_digital)"
 result "layout_sideways: $(python3 .github/scripts/ui.py layout 02_land_digital)"
 result "layout_upright: $(python3 .github/scripts/ui.py layout 12_port_digital)"
 result "layout_sideways_dial: $(python3 .github/scripts/ui.py layout 04_land_analog)"
@@ -909,7 +1108,7 @@ case "$PART" in
     # the timer at rest and hidden; Cues closed, the home screen showing.
     give_access
     post_samples without_parcel
-    open "digital,nopomo,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips" 3
+    open "digital,nopomo,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog" 3
     adb shell input keyevent KEYCODE_HOME
     sleep 1
     stretch_charger

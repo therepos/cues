@@ -156,7 +156,8 @@ class OpenRulesTest {
 
     @Test
     fun reasonsWorthTellingTheUserArePutInPlainWords() {
-        assertEquals("closed by you, opens again after the next lock", note(ready.copy(dismissed = true)))
+        // Closed by the user: the log already has "Closed: you left it" for that.
+        assertNull(note(ready.copy(dismissed = true)))
         assertEquals(
             "switched off with the power button, waits for the next unlock",
             note(ready.copy(suppressed = true))

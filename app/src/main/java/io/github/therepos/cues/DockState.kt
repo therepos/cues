@@ -18,7 +18,11 @@ data class DockItem(
     val contentIntent: PendingIntent?,
     val clearable: Boolean,
     /** The whole message, shown when a line is opened. Empty when there is no more than [text]. */
-    val fullText: String = ""
+    val fullText: String = "",
+    /** What the notification asks to show on the lock screen (Notification.VISIBILITY_...). */
+    val visibility: Int = LockScreen.VISIBILITY_PRIVATE,
+    /** What the user chose for that app or channel on the lock screen, or LockScreen.NO_OVERRIDE. */
+    val lockOverride: Int = LockScreen.NO_OVERRIDE
 ) {
     companion object {
         const val KIND_CHAT = 0
@@ -69,6 +73,9 @@ object DockState {
      */
     @Volatile var stripMs = 6000L
 
+    /** How long a hint ("Vibrate", "Hold the padlock to unlock") stays. Changed only by TestHook. */
+    @Volatile var hintMs = 2000L
+
     /** The phone was picked up during a session that is running on battery. */
     @Volatile var pickedUp = false
 
@@ -91,7 +98,10 @@ object DockState {
     }
 
     /** True when the phone is resting in a way Cues should show for. */
-    fun standing(c: Context): Boolean = when (orientation) {
+    fun standing(c: Context): Boolean = restsRight(c, orientation)
+
+    /** True when [position] (an OrientationClassifier value) is one Cues shows for. */
+    fun restsRight(c: Context, position: Int): Boolean = when (position) {
         OrientationClassifier.LANDSCAPE -> true
         OrientationClassifier.UPRIGHT -> Prefs.openUpright(c)
         // Without a charger this also needs the open-without-a-charger option (see mayShow).
@@ -177,6 +187,23 @@ object Prefs {
     fun pomodoroVibrate(c: Context) = bool(c, "pomo_vibrate", true)
     fun setPomodoroVibrate(c: Context, v: Boolean) = setBool(c, "pomo_vibrate", v)
 
+    /** On a locked phone, show no more of a notification than the phone's own lock screen would. */
+    fun followLockScreen(c: Context) = bool(c, "follow_lock_screen", true)
+    fun setFollowLockScreen(c: Context, v: Boolean) = setBool(c, "follow_lock_screen", v)
+
+    /** The reading PIN as a salted, stretched hash (ReadingPin.store), or null when none is set. */
+    fun readPin(c: Context): String? = sp(c).getString("read_pin", null)?.takeIf { it.isNotEmpty() }
+
+    /** Setting or removing the PIN starts the count of wrong tries afresh. */
+    fun setReadPin(c: Context, stored: String?) =
+        sp(c).edit().putString("read_pin", stored ?: "").remove("read_pin_wrong").remove("read_pin_wrong_at").apply()
+
+    /** Wrong tries at the reading PIN in a row, and when the last one was (see PinTries). */
+    fun pinWrong(c: Context) = int(c, "read_pin_wrong", 0)
+    fun pinWrongAt(c: Context): Long = sp(c).getLong("read_pin_wrong_at", 0L)
+    fun setPinWrong(c: Context, wrong: Int, at: Long) =
+        sp(c).edit().putInt("read_pin_wrong", wrong).putLong("read_pin_wrong_at", at).apply()
+
     fun autoLock(c: Context) = bool(c, "auto_lock", false)
     fun setAutoLock(c: Context, v: Boolean) = setBool(c, "auto_lock", v)
 
@@ -218,9 +245,4 @@ object Prefs {
 
     fun clearButtons(c: Context) = sp(c).edit().remove("buttons").apply()
 
-    /** When and why the screen last stayed shut at a moment it could have opened; 0 when never. */
-    fun lastBlockedAt(c: Context): Long = sp(c).getLong("last_blocked_at", 0L)
-    fun lastBlockedText(c: Context): String = sp(c).getString("last_blocked_text", "") ?: ""
-    fun setLastBlocked(c: Context, at: Long, text: String) =
-        sp(c).edit().putLong("last_blocked_at", at).putString("last_blocked_text", text).apply()
 }
