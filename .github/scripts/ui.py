@@ -12,6 +12,10 @@
   ui.py idbox <name> <id>      the same for the node with that resource id, for example "panel_time"
   ui.py layout <name>          where the sections, the clock side and the button row are in the
                                saved dump <name>
+  ui.py sections <name> [text] how tall the rows of NOW, MAIL and UP NEXT are in the saved dump <name>,
+                               what their headings say, and which section lists the line with <text>
+  ui.py idtext <name> <id>     the text of the node with that resource id in the saved dump, or "none"
+  ui.py idcenter <id>          print "x y" for the node on screen with that resource id
 """
 import os
 import re
@@ -82,6 +86,78 @@ def layout(name):
     return " ".join(out)
 
 
+def sections(name, needle=None):
+    """The lists side in the saved dump <name>: where the headings are, how tall each section's
+    scrolling rows are (as far as they show), one row's height, the counts beside the headings,
+    and the section that lists the line with <needle>."""
+    try:
+        root = ET.fromstring(open(f"{OUT}/{name}.xml", "rb").read())
+    except (OSError, ET.ParseError):
+        return "none"
+    parent = {child: node for node in root.iter() for child in node}
+
+    def rid(n):
+        return (n.get("resource-id") or "").rpartition(":id/")[2]
+
+    def bounds(n):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", "")) if n is not None else None
+        return list(map(int, m.groups())) if m else None
+
+    def by_id(want):
+        for n in root.iter("node"):
+            if rid(n) == want:
+                return n
+        return None
+
+    def by_text(label):
+        for n in root.iter("node"):
+            if n.get("text") == label:
+                return n
+        return None
+
+    def number(n):
+        m = re.match(r"\d+", (n.get("text") or "") if n is not None else "")
+        return int(m.group()) if m else 0
+
+    out = []
+    for key, label in (("now", "NOW"), ("mail", "MAIL"), ("next", "UP NEXT")):
+        b = bounds(by_text(label))
+        out.append(f"{key}_top={b[1] if b else 'none'}")
+    row = 0
+    for key, scroll, rows in (("now", "now_scroll", "now_rows"), ("mail", "mail_scroll", "mail_rows"),
+                              ("next", "next_scroll", "events")):
+        b = bounds(by_id(scroll))
+        out.append(f"{key}_rows={b[3] - b[1] if b else 0}")
+        box = by_id(rows)
+        lines = list(box) if box is not None else []
+        out.append(f"{key}_listed={len(lines)}")
+        if key == "next":
+            out.append(f"next_bottom={b[3] if b else 'none'}")
+        # One whole plain row: the tallest that is not the opened line (which has an Open app button).
+        for line in lines:
+            lb = bounds(line)
+            plain = all(n.get("text") != "Open app" for n in line.iter("node"))
+            if lb and plain:
+                row = max(row, lb[3] - lb[1])
+    out.append(f"row={row}")
+    lists = bounds(by_id("lists"))
+    out.append(f"lists_bottom={lists[3] if lists else 'none'}")
+    for key in ("now_more", "mail_more", "next_more", "now_count", "mail_count"):
+        out.append(f"{key}={number(by_id(key))}")
+    if needle:
+        where = "none"
+        for n in root.iter("node"):
+            if needle.lower() in "|".join([n.get("text") or "", n.get("content-desc") or ""]).lower():
+                up = n
+                while up is not None and rid(up) not in ("now_rows", "mail_rows", "events"):
+                    up = parent.get(up)
+                if up is not None:
+                    where = {"now_rows": "now", "mail_rows": "mail", "events": "next"}[rid(up)]
+                    break
+        out.append(f"line_in={where}")
+    return " ".join(out)
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -107,6 +183,29 @@ def main():
     if cmd == "layout":
         print(layout(arg))
         return 0
+    if cmd == "sections":
+        print(sections(arg, sys.argv[3] if len(sys.argv) > 3 else None))
+        return 0
+    if cmd == "idtext":
+        want = sys.argv[3] if len(sys.argv) > 3 else ""
+        try:
+            saved = open(f"{OUT}/{arg}.xml", "rb").read()
+        except OSError:
+            saved = b""
+        for n in nodes(saved):
+            if (n.get("resource-id") or "").endswith(":id/" + want):
+                print(" ".join((n.get("text") or "").split()) or "empty")
+                return 0
+        print("none")
+        return 1
+    if cmd == "idcenter":
+        for n in nodes(dump()):
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+            if m and (n.get("resource-id") or "").endswith(":id/" + arg):
+                x1, y1, x2, y2 = map(int, m.groups())
+                print((x1 + x2) // 2, (y1 + y2) // 2)
+                return 0
+        return 1
     data = b"" if cmd == "edges" else dump()
     if cmd in ("text", "checked"):
         for n in nodes(data):

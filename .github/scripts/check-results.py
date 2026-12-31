@@ -167,8 +167,11 @@ def main():
           "an app covered automatically should be listed ticked")
     check("apps_summary_after_untick", lambda d: d.endswith("1 removed"),
           "the options screen should say that one app was removed")
-    check("apps_untick_removes_its_lines", lambda d: want(now=0, marcus=0)(d) and nums(d).get("other_apps", 0) >= 1,
-          "an unticked app's lines should leave NOW and count as other apps")
+    check("apps_untick_greys_its_lines",
+          lambda d: want(now=1, other_apps_row=0)(d) and nums(d).get("marcus", 0) >= 1
+          and nums(d).get("count_before", 0) >= 1
+          and "count_after=none" in d and "line_in=now" in d,
+          "an unticked app's lines should stay listed under NOW but no longer be counted beside the heading")
     check("last_time_it_did_not_open", lambda d: d.startswith("Today ") and "power button" in d,
           "the options screen should say it was switched off with the power button")
 
@@ -199,6 +202,59 @@ def main():
     check("layout_upright_dial", lambda d: sections(d, False) and row_centred(d)
           and nums(d).get("dial_size", 0) >= 0.55 * nums(d).get("panel_width", 10 ** 6),
           "the dial alone should be large, with the button row centred under it")
+
+    # The lists side: NOW, MAIL and UP NEXT are always on the screen together, each scrolling inside
+    # itself. Heights are in pixels; TOL is the 3 dp the layout may shift by, on the emulated phone.
+    TOL = 8
+
+    def fits(d):
+        """All three headings once and in order, at least one whole row under each, nothing cut off below."""
+        n = nums(d)
+        keys = ("now_top", "mail_top", "next_top", "now_rows", "mail_rows", "next_rows", "row", "next_bottom",
+                "lists_bottom")
+        if any(k not in n for k in keys) or not want(now=1, mail=1, next=1)(d) or n["row"] <= 0:
+            return False
+        whole = all(n[k] >= n["row"] - TOL for k in ("now_rows", "mail_rows", "next_rows"))
+        return n["now_top"] < n["mail_top"] < n["next_top"] and whole and n["next_bottom"] <= n["lists_bottom"]
+
+    def one_row(n, key):
+        return abs(n.get(key, -100) - n.get("row", 0)) <= TOL
+
+    def rows(n, key, least):
+        return n.get("row", 0) > 0 and n.get(key, 0) >= least * n["row"] - TOL
+
+    for name in ("three_sections_fit_sideways", "three_sections_fit_upright", "three_sections_fit_upright_dial_timer"):
+        check(name, fits, "NOW, MAIL and UP NEXT should all be on the screen, each with at least one whole row")
+    check("more_in_headings", lambda d: all(nums(d).get(k, 0) >= 1 for k in ("now_more", "mail_more", "next_more"))
+          and want(more_rows=3, other_apps_row=0, show_less=0)(d),
+          "each heading should say how many more there are, with no separate rows for more")
+    check("section_scrolls_inside", lambda d: want(later_line_before=0, later_line_after=1, first_line_after=0,
+                                                   mail_line=1)(d)
+          and 0 <= nums(d).get("mail_moved", 99) <= TOL and 0 <= nums(d).get("next_moved", 99) <= TOL,
+          "a drag inside NOW should scroll NOW alone and leave MAIL and UP NEXT where they are")
+    check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0),
+          "a drag inside UP NEXT should bring a later event into sight")
+    check("vertical_drag_does_not_clear", want(jia_hui=1, marcus=1, open_app=0, now_count=5),
+          "dragging a section up and down should neither clear nor open a line")
+    check("vertical_drag_on_line_does_nothing", want(marcus=1, open_app=0, now_count=2),
+          "a drag down a line should neither clear nor open it")
+    check("other_apps_inside_sections", lambda d: want(now_count=2, now_listed=5, mail_count=3, other_apps_row=0)(d)
+          and "line_in=now" in d,
+          "lines from other apps should be listed under NOW, and the numbers count only what needs attention")
+    check("opened_line_squeezes_others_sideways",
+          lambda d: want(open_app=1, mail=1, next=1)(d) and one_row(nums(d), "mail_rows")
+          and one_row(nums(d), "next_rows") and rows(nums(d), "now_rows", 3)
+          and nums(d).get("next_bottom", 10 ** 6) <= nums(d).get("lists_bottom", 0),
+          "sideways the section with the opened line should take the room, the other two keeping one row each")
+    check("closing_line_restores_sections", lambda d: want(open_app=0)(d) and rows(nums(d), "mail_rows", 2)
+          and rows(nums(d), "next_rows", 2),
+          "closing the line should give MAIL and UP NEXT their rows back")
+    check("opened_line_upright_keeps_rows", lambda d: want(open_app=1)(d) and rows(nums(d), "mail_rows", 2)
+          and rows(nums(d), "next_rows", 2) and rows(nums(d), "now_rows", 3),
+          "upright an opened line should leave MAIL and UP NEXT more than one row")
+    check("opened_mail_line_upright_dial_timer", lambda d: want(open_app=1, next=1)(d) and "line_in=mail" in d
+          and rows(nums(d), "now_rows", 1) and rows(nums(d), "next_rows", 1),
+          "with the dial and the timer an opened line should still leave every section on the screen")
 
     # A check answered twice would let one answer hide the other.
     for name in sorted(twice & set(checked)):

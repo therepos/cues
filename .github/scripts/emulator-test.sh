@@ -96,6 +96,21 @@ find_scroll_sideways() {
   log "could not scroll to '$1'"
   return 1
 }
+# Drags a finger up by so many pixels inside the view with this id (down with a negative number),
+# starting on whatever is there, slowly so that little is flung.
+drag_inside() {
+  local xy x y from
+  if ! xy=$(python3 .github/scripts/ui.py idcenter "$1"); then log "could not find the view '$1'"; return 1; fi
+  x=${xy% *}; y=${xy#* }
+  if [ "$2" -ge 0 ]; then from=$(( y + 70 )); else from=$(( y - 70 )); fi
+  log "drag inside '$1' from $x,$from by $2"
+  adb shell input swipe "$x" "$from" "$x" "$(( from - $2 ))" 900
+}
+# One number out of a "key=123 key=45" line: num "<line>" <key>. Nothing found gives -1.
+num() { local v; v=$(echo "$1" | tr ' ' '\n' | grep -m1 "^$2=[0-9][0-9]*$" | cut -d= -f2); echo "${v:--1}"; }
+# How far apart two numbers are.
+apart() { local d=$(( $1 - $2 )); echo "${d#-}"; }
+sections() { python3 .github/scripts/ui.py sections "$@"; }
 on_screen() { if python3 .github/scripts/ui.py center "$1" > /dev/null; then echo yes; else echo no; fi; }
 count_notifs() { adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(" || true; }
 result() { echo "$1" | tee -a "$RESULTS"; adb shell log -t Cues "TEST ${1%%:*}" 2>/dev/null; }
@@ -356,6 +371,84 @@ open "analog,nopomo,nocity,portrait,demo,standby"
 shot 15_port_analog
 }
 
+# The lists side with more than fits, sideways: all three sections on the screen, each scrolling
+# inside itself, and the opened line taking the room of the other two.
+stretch_lists_sideways() {
+# 40. "busy" adds sample lines and events: 10 under NOW (5 of them from other apps), 6 under MAIL
+# and 8 events. All three headings must be on the screen with rows under each, "N more" beside
+# each heading, and no separate row for other apps.
+open "busy,digital,nopomo,nocity,previews,defaultbuttons,landscape,demo,standby"
+shot 40_land_busy
+at_rest=$(sections 40_land_busy)
+result "three_sections_fit_sideways: now=$(label 40_land_busy NOW) mail=$(label 40_land_busy MAIL) next=$(label 40_land_busy "UP NEXT") $at_rest"
+result "more_in_headings: $(echo "$at_rest" | grep -o "[a-z]*_more=[0-9]*" | tr '\n' ' ')more_rows=$(grep -c "\] [0-9]* more$" "$OUT/40_land_busy.txt") other_apps_row=$(has 40_land_busy "more from other apps") show_less=$(has 40_land_busy "Show less")"
+
+# 40b. A drag up that starts on a line scrolls NOW by itself: a later line comes into sight, and
+# MAIL and UP NEXT stay where they are.
+drag_inside now_scroll 300 && sleep 2
+shot 40b_land_busy_now_scrolled
+scrolled=$(sections 40b_land_busy_now_scrolled)
+result "section_scrolls_inside: later_line_before=$(has 40_land_busy "Daniel, Messages") later_line_after=$(has 40b_land_busy_now_scrolled "Daniel, Messages") first_line_after=$(has 40b_land_busy_now_scrolled "Jia Hui, Messages") mail_moved=$(apart "$(num "$scrolled" mail_top)" "$(num "$at_rest" mail_top)") next_moved=$(apart "$(num "$scrolled" next_top)" "$(num "$at_rest" next_top)") mail_line=$(has 40b_land_busy_now_scrolled "Client finance team, Work mail")"
+
+# 40c. UP NEXT scrolls the same way.
+drag_inside next_scroll 300 && sleep 2
+shot 40c_land_busy_next_scrolled
+result "up_next_scrolls: later_event_before=$(has 40_land_busy "Dentist") later_event_after=$(has 40c_land_busy_next_scrolled "Dentist") first_event_after=$(has 40c_land_busy_next_scrolled "Dinner with family")"
+
+# 40d. Dragging back down brings the first lines back. Neither drag, both begun on a line, may
+# clear a line or open one.
+drag_inside now_scroll -600 && sleep 2
+shot 40d_land_busy_scrolled_back
+result "vertical_drag_does_not_clear: jia_hui=$(has 40d_land_busy_scrolled_back "Jia Hui, Messages") marcus=$(has 40d_land_busy_scrolled_back "Marcus, Phone") open_app=$(label 40d_land_busy_scrolled_back "Open app") now_count=$(num "$(sections 40d_land_busy_scrolled_back)" now_count)"
+
+# 41. Sideways a tapped line opens in amber and its section takes the room: MAIL and UP NEXT
+# keep one row each and stay on the screen. Closing it gives the room back.
+tap_on "Jia Hui" && sleep 2
+shot 41_land_busy_line_open
+result "opened_line_squeezes_others_sideways: open_app=$(label 41_land_busy_line_open "Open app") mail=$(label 41_land_busy_line_open MAIL) next=$(label 41_land_busy_line_open "UP NEXT") $(sections 41_land_busy_line_open)"
+tap_on "Jia Hui" && sleep 2
+shot 41b_land_busy_line_closed
+result "closing_line_restores_sections: open_app=$(label 41b_land_busy_line_closed "Open app") $(sections 41b_land_busy_line_closed)"
+open "notbusy" 2
+}
+
+# The same upright, where there is room: the sections keep their rows when a line opens.
+stretch_lists_upright() {
+# 42. The usual sample content: the lines from other apps (Reminder, the parcel, the briefing)
+# are listed under NOW after the two that need attention, and the number beside NOW counts
+# only those two.
+open "notbusy,digital,nopomo,nocity,previews,portrait,demo,standby"
+shot 42_port_other_apps_grey
+result "other_apps_inside_sections: $(sections 42_port_other_apps_grey "Morning briefing") other_apps_row=$(has 42_port_other_apps_grey "more from other apps")"
+# A drag down a line, where nothing can scroll, is not a swipe and not a tap.
+if xy=$(python3 .github/scripts/ui.py center "Marcus, Phone"); then
+  x=${xy% *}; y=${xy#* }
+  adb shell input swipe "$x" "$y" "$x" "$(( y + 260 ))" 500
+  sleep 2
+fi
+shot 42b_port_after_vertical_drag
+result "vertical_drag_on_line_does_nothing: marcus=$(has 42b_port_after_vertical_drag "Marcus, Phone") open_app=$(label 42b_port_after_vertical_drag "Open app") now_count=$(num "$(sections 42b_port_after_vertical_drag)" now_count)"
+
+# 43. With more than fits, upright.
+open "busy,digital,nopomo,nocity,previews,portrait,demo,standby"
+shot 43_port_busy
+upright=$(sections 43_port_busy)
+result "three_sections_fit_upright: now=$(label 43_port_busy NOW) mail=$(label 43_port_busy MAIL) next=$(label 43_port_busy "UP NEXT") $upright"
+tap_on "Jia Hui" && sleep 2
+shot 43b_port_busy_line_open
+opened=$(sections 43b_port_busy_line_open)
+result "opened_line_upright_keeps_rows: open_app=$(label 43b_port_busy_line_open "Open app") mail_rows_before=$(num "$upright" mail_rows) next_rows_before=$(num "$upright" next_rows) $opened"
+
+# 44. The least room upright: the dial with the timer under it.
+open "busy,analog,pomo,city,previews,pomoreset,portrait,demo,standby"
+shot 44_port_busy_dial_timer
+result "three_sections_fit_upright_dial_timer: now=$(label 44_port_busy_dial_timer NOW) mail=$(label 44_port_busy_dial_timer MAIL) next=$(label 44_port_busy_dial_timer "UP NEXT") $(sections 44_port_busy_dial_timer)"
+tap_on "Client finance team" && sleep 2
+shot 44b_port_busy_dial_timer_line_open
+result "opened_mail_line_upright_dial_timer: open_app=$(label 44b_port_busy_dial_timer_line_open "Open app") next=$(label 44b_port_busy_dial_timer_line_open "UP NEXT") $(sections 44b_port_busy_dial_timer_line_open "Open app")"
+open "notbusy,digital,nopomo,nocity" 2
+}
+
 # Real notifications, and the apps and buttons choosers.
 stretch_choosers() {
 # 16. Real notifications through the listener, then swipe one to clear it from the phone
@@ -374,7 +467,7 @@ fi
 shot 17_real_after_swipe
 
 # 17b. The apps chooser. An app that Cues covers by itself (here the shell, as if it had been
-# seen sending a message) is listed ticked; unticking it takes its lines out of NOW.
+# seen sending a message) is listed ticked; unticking it turns its lines grey and stops counting them.
 open "seenshell,autoapps" 3
 find_scroll "Choose apps that need attention" && tap_on "Choose apps that need attention" && sleep 4
 shot 17b_apps_chooser
@@ -388,7 +481,9 @@ sleep 2
 result "apps_summary_after_untick: $(desc "Automatic:")"
 open "digital,nopomo,nocity,landscape,standby"
 shot 17c_after_app_unticked
-result "apps_untick_removes_its_lines: now=$(label 17c_after_app_unticked NOW) marcus=$(has 17c_after_app_unticked "Marcus") other_apps=$(has 17c_after_app_unticked "more from other apps")"
+# Its lines stay listed under NOW, in grey after what needs attention, and no longer count: the
+# number beside NOW is gone. Before the untick that number counted them (17_real_after_swipe).
+result "apps_untick_greys_its_lines: now=$(label 17c_after_app_unticked NOW) marcus=$(has 17c_after_app_unticked "Marcus") count_before=$(python3 .github/scripts/ui.py idtext 17_real_after_swipe now_count) count_after=$(python3 .github/scripts/ui.py idtext 17c_after_app_unticked now_count) other_apps_row=$(has 17c_after_app_unticked "more from other apps") $(sections 17c_after_app_unticked Marcus | grep -o "line_in=[a-z]*")"
 # Back to the shell as a ticked app, for the steps below.
 open "shellapps,noseen" 2
 
@@ -773,6 +868,8 @@ case "$PART" in
     stretch_setup
     stretch_buttons
     stretch_screens
+    stretch_lists_sideways
+    stretch_lists_upright
     stretch_choosers
     stretch_pomodoro
     stretch_charger
@@ -788,6 +885,7 @@ case "$PART" in
     open "digital,nopomo,nocity,autoapps,focus25" 3
     stretch_buttons
     stretch_screens
+    stretch_lists_sideways
     checks_screens
     ;;
   2)
@@ -795,6 +893,7 @@ case "$PART" in
     # After it, the options the choosers expect: three default buttons, message text on,
     # nothing ticked or seen, the timer at rest.
     stretch_setup
+    stretch_lists_upright
     open "digital,nopomo,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
     stretch_choosers
     stretch_pomodoro

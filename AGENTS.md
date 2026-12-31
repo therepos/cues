@@ -216,8 +216,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   check in `.github/scripts/check-results.py`; pure logic gets a unit test.
 - The walkthrough runs in three parts, each on a fresh emulator (`PART=1|2|3`; unset runs all in order on one).
   The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which:
-  part 1 the sample screens, lines, button row and strips; part 2 setup, real notifications, the choosers and
-  the pomodoro; part 3 opening and closing by itself, the PIN and the call.
+  part 1 the sample screens, lines, button row and strips, and the lists sideways (`stretch_lists_sideways`);
+  part 2 setup, the lists upright (`stretch_lists_upright`), real notifications, the choosers and the pomodoro;
+  part 3 opening and closing by itself, the PIN and the call.
 - A part starts from nothing: it sets the options, notification access and notifications it needs in its own
   block at the end of the script. A new step goes into the stretch it belongs with; if it relies on state from
   another part, set that state in the part's block. A new stretch goes into the shortest part (about 7 minutes each).
@@ -237,6 +238,10 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   at one, and `shortstrips` to test the timeout.
 - The sample content has too few lines to make every section scroll: the `busy` token adds more lines and
   events (`notbusy` takes them away again). Lines scrolled out of a section are not in a screen dump.
+- A screen dump cuts every view down to what shows inside its parents, so a section pushed off the screen reads
+  as short or missing, never as overflowing: `ui.py sections` gives each section's shown height and one row's
+  height, and the checks ask for at least one whole row under each heading. `drag_inside <id> <pixels>` scrolls
+  a section; `ui.py idtext` reads the number beside a heading (`none` when it is hidden).
 - `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
   and Torch buttons do.
 
