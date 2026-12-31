@@ -102,9 +102,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
 - Every push to `main` runs `ci-build.yml` in three jobs: `build` (build, unit tests, lint), `walkthrough`
   (the emulator walkthrough on Android 14 and Android 16, each cut into four parts on four emulators, eight
-  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 14
-  minutes: 4 for the build, about 9 for the longest part with its emulator's start, 1 to publish (it was
-  18 to 19 with three parts, 126 checks).
+  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 13
+  minutes: 1 to 2 for the build, about 11 for the longest part (some 3 of them its emulator's start and
+  8 to 9 its steps), under 1 to publish (it was 18 to 19 with three parts, 126 checks).
   It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
@@ -117,7 +117,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     owner's. Run both before `main`; a run with one version never publishes.
   - While iterating, run only the parts the change touches: `-f parts=3`, or `-f parts=1,4`; it combines
     with the version (`-f android=16 -f parts=3`). Tests lists what each part holds. It saves emulators,
-    not waiting: every part takes about as long. Its verdict reads `PARTIAL parts 3: 25 checks passed`
+    not waiting: every part takes about as long. Its verdict reads `PARTIAL parts 3: 35 checks passed, the other parts did not run`
     at best, never `PASS`, and it never publishes, on `main` either. A part that was asked for and did
     not run to its end fails it. Before `main`, run the full set (no `parts`, both versions): only that
     shows a result line missing from a part, or a step that upset another part's stretch.
