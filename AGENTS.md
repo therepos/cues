@@ -346,10 +346,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which
   (`part_1` to `part_4`):
   part 1 the sample screens sideways and upright, lines, the button row and its strips (`stretch_buttons`,
-  `stretch_screens`, and `checks_screens` on their dumps);
+  `stretch_screens`, and `checks_screens` on their dumps) and the lists sideways (`stretch_lists_sideways`);
   part 2 setup, real notifications, the choosers and the pomodoro;
-  part 3 the lists sideways (`stretch_lists_sideways`), opening and closing by itself on a charger and
-  without one, lying flat, and Pause (`stretch_pause`);
+  part 3 opening and closing by itself on a charger and without one, lying flat, and Pause (`stretch_pause`);
   part 4 the lists upright (`stretch_lists_upright`), the locked phone, the reading PIN and the call.
 - A part starts from nothing: it sets the options, notification access and notifications it needs in its own
   function at the end of the script (`start_closed` is the state parts 3 and 4 open by themselves from). A new

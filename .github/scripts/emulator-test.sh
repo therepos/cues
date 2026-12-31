@@ -1171,7 +1171,8 @@ part_all() {
   checks_screens
 }
 
-# Part 1: the sample screens sideways and upright, lines, the button row and its strips.
+# Part 1: the sample screens sideways and upright, lines, the button row and its strips, and the
+# lists sideways.
 part_1() {
   # Starts from: notification access given, the sample notifications posted, and the options
   # as the setup stretch leaves them.
@@ -1180,6 +1181,7 @@ part_1() {
   open "digital,nocity,autoapps,focus25" 3
   stretch_buttons
   stretch_screens
+  stretch_lists_sideways
   checks_screens
 }
 
@@ -1204,14 +1206,10 @@ start_closed() {
   sleep 1
 }
 
-# Part 3: the lists sideways, opening and closing by itself, and Pause.
+# Part 3: opening and closing by itself, and Pause.
 part_3() {
   give_access
   post_samples without_parcel
-  # The lists sideways come first, on the options of a fresh setup, before any step moves the
-  # tilt sensor or unplugs the charger.
-  open "digital,nocity,autoapps,focus25" 3
-  stretch_lists_sideways
   start_closed
   stretch_charger
   stretch_battery_flat
