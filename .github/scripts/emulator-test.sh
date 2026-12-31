@@ -382,6 +382,8 @@ shot 40_land_busy
 at_rest=$(sections 40_land_busy)
 result "three_sections_fit_sideways: now=$(label 40_land_busy NOW) mail=$(label 40_land_busy MAIL) next=$(label 40_land_busy "UP NEXT") $at_rest"
 result "more_in_headings: $(echo "$at_rest" | grep -o "[a-z]*_more=[0-9]*" | tr '\n' ' ')more_rows=$(grep -c "\] [0-9]* more$" "$OUT/40_land_busy.txt") other_apps_row=$(has 40_land_busy "more from other apps") show_less=$(has 40_land_busy "Show less")"
+# Sideways the padlock sits over the right end of the top heading: "N more" must stop short of it.
+result "more_clear_of_padlock: more_right=$(python3 .github/scripts/ui.py idbox 40_land_busy now_more | cut -d' ' -f3) padlock_left=$(python3 .github/scripts/ui.py idbox 40_land_busy lock_button | cut -d' ' -f1)"
 
 # 40b. A drag up that starts on a line scrolls NOW by itself: a later line comes into sight, and
 # MAIL and UP NEXT stay where they are.
@@ -438,11 +440,13 @@ tap_on "Jia Hui" && sleep 2
 shot 43b_port_busy_line_open
 opened=$(sections 43b_port_busy_line_open)
 result "opened_line_upright_keeps_rows: open_app=$(label 43b_port_busy_line_open "Open app") mail_rows_before=$(num "$upright" mail_rows) next_rows_before=$(num "$upright" next_rows) $opened"
+# The charging screen is the same one when it is opened again: close the line before going on.
+tap_on "Jia Hui" && sleep 2
 
 # 44. The least room upright: the dial with the timer under it.
 open "busy,analog,pomo,city,previews,pomoreset,portrait,demo,standby"
 shot 44_port_busy_dial_timer
-result "three_sections_fit_upright_dial_timer: now=$(label 44_port_busy_dial_timer NOW) mail=$(label 44_port_busy_dial_timer MAIL) next=$(label 44_port_busy_dial_timer "UP NEXT") $(sections 44_port_busy_dial_timer)"
+result "three_sections_fit_upright_dial_timer: open_app=$(label 44_port_busy_dial_timer "Open app") now=$(label 44_port_busy_dial_timer NOW) mail=$(label 44_port_busy_dial_timer MAIL) next=$(label 44_port_busy_dial_timer "UP NEXT") $(sections 44_port_busy_dial_timer)"
 tap_on "Client finance team" && sleep 2
 shot 44b_port_busy_dial_timer_line_open
 result "opened_mail_line_upright_dial_timer: open_app=$(label 44b_port_busy_dial_timer_line_open "Open app") next=$(label 44b_port_busy_dial_timer_line_open "UP NEXT") $(sections 44b_port_busy_dial_timer_line_open "Open app")"

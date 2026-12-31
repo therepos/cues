@@ -99,9 +99,9 @@ object Sections {
      * the room.
      *
      * [open] is the section with the opened line (or -1), which is [openExtra] taller than a row.
-     * That section gets room for the opened line whole, as far as the others can spare it while
-     * keeping one row each. With [sideways] it gets all it needs before the others get more than
-     * their one row.
+     * That section gets room for the opened line whole and the row after it, as far as the others
+     * can spare it while keeping one row each. With [sideways] it gets all it needs before the
+     * others get more than their one row.
      */
     fun share(
         room: Int,
@@ -121,7 +121,8 @@ object Sections {
         if (shown == 0 || room <= shown * row) return least.toList()
         if (open in counts.indices && need[open] > 0) {
             val most = room - (shown - 1) * row
-            val wanted = if (sideways) need[open] else row + extra
+            // Upright: the opened line and the row after it, so the section still reads as a list.
+            val wanted = if (sideways) need[open] else minOf(need[open], 2 * row + extra)
             least[open] = wanted.coerceIn(row, most)
         }
         // The highest level at which the sections, each kept between its least and its need, still fit.
@@ -137,6 +138,20 @@ object Sections {
             if (total(mid) <= room) low = mid else high = mid - 1
         }
         return need.indices.map { i -> if (need[i] > 0) low.coerceIn(least[i], need[i]) else 0 }
+    }
+
+    /**
+     * [height] without a sliver: when the last row in sight would show less than two fifths of
+     * itself (an edge of its icon and no text), the section ends on the row before it.
+     * Never less than one row. [openExtra] as in [share], for the section with the opened line.
+     */
+    fun tidy(height: Int, row: Int, count: Int, openExtra: Int = 0): Int {
+        val extra = openExtra.coerceAtLeast(0)
+        if (row <= 0 || count <= 0 || height >= count * row + extra) return height
+        val rows = height - extra
+        if (rows <= row) return height
+        val part = rows % row
+        return if (part * 5 < row * 2) height - part else height
     }
 
     /**

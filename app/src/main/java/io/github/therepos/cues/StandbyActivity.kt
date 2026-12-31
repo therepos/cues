@@ -1416,19 +1416,32 @@ class StandbyActivity : Activity() {
             openExtra = (opened.measuredHeight + params.topMargin + params.bottomMargin - row).coerceAtLeast(0)
         }
 
-        val heights = Sections.share(room, row, sectionCounts.toList(), openSection, openExtra, landscape)
+        val shares = Sections.share(room, row, sectionCounts.toList(), openSection, openExtra, landscape)
+        // Sideways the padlock (and the rotate button, when it shows) sits over the right end of
+        // the top heading: its "N more" stops short of them.
+        val inset = when {
+            !landscape -> 0
+            rotateButton.visibility == View.VISIBLE -> dp(80f)
+            else -> dp(36f)
+        }
+        val top = sectionCounts.indexOfFirst { it > 0 }
         var changed = false
         for (i in sections.indices) {
+            val extra = if (i == openSection) openExtra else 0
+            val height = Sections.tidy(shares[i], row, sectionCounts[i], extra)
             val params = scrolls[i].layoutParams
-            if (params.height != heights[i]) {
-                params.height = heights[i]
+            if (params.height != height) {
+                params.height = height
                 scrolls[i].layoutParams = params
                 changed = true
             }
-            val extra = if (i == openSection) openExtra else 0
-            mores[i].text = Sections.moreLabel(Sections.hidden(sectionCounts[i], row, heights[i], extra))
-            // No fade over a section that is down to its one row.
-            scrolls[i].isVerticalFadingEdgeEnabled = heights[i] >= row * 3 / 2
+            mores[i].text = Sections.moreLabel(Sections.hidden(sectionCounts[i], row, height, extra))
+            val moreParams = mores[i].layoutParams as ViewGroup.MarginLayoutParams
+            val end = if (i == top) inset else 0
+            if (moreParams.marginEnd != end) {
+                moreParams.marginEnd = end
+                mores[i].layoutParams = moreParams
+            }
         }
         return changed
     }

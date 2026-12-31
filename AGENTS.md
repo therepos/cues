@@ -169,12 +169,15 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   next to the second clock. Space Grotesk in `store/fonts/` is only for the store banner's title.
 - Lists side, decided by the owner after UP NEXT was pushed off the bottom of his phone sideways:
   - NOW, MAIL and UP NEXT are always on the screen together. The lists side as a whole never scrolls: each
-    section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge while there is
-    more below. An empty section is hidden and the others share its room; a short one gives its spare room away;
+    section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that edge
+    cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on a
+    sliver of a row, which showed the edge of an icon and no text (`Sections.tidy`). An empty section is hidden and the others share its room; a short one gives its spare room away;
     every shown section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it
     before each draw, as the room is only known after layout).
   - "N more" sits in each heading, right-aligned and grey: the rows out of sight before any scrolling
     (`Sections.hidden`). There are no "N more" rows, no "more from other apps" row and nothing to expand.
+    Sideways the padlock sits over the right end of the top heading, so that heading's "N more" stops short of
+    it, and of the rotate button when that shows (emulator check `more_clear_of_padlock`).
   - Other apps are folded in, in grey: NOW lists the attention items that are not mail, then the other apps'
     notifications that are not mail; MAIL lists attention mail, then other mail. Newest first inside each
     group. The amber badge counts only the attention items and is hidden at 0. UP NEXT loads up to 10 events.
@@ -183,7 +186,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     on a locked phone. The opened line is amber at 40% over black with light text, as solid colours
     (`open_panel` and the other `open_` colours), 12dp corners.
   - Sideways the section with the opened line takes the room it needs and the other two shrink to one row
-    each; upright it grows only as far as the opened line needs. Everything returns when the line closes.
+    each; upright it grows only as far as the opened line and the row after it need. Everything returns when
+    the line closes. An opened line stays open when the screen is opened again (it is the same screen).
   - The heights of a heading (24dp) and a line (35dp plus a 1dp divider) are fixed in the layouts and repeated
     in `StandbyActivity` (`HEADING_DP`, `LINE_DP`): change both together.
   - A mostly sideways drag on a line clears it, a mostly vertical one scrolls its section

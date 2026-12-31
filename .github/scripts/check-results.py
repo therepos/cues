@@ -223,8 +223,14 @@ def main():
     def rows(n, key, least):
         return n.get("row", 0) > 0 and n.get(key, 0) >= least * n["row"] - TOL
 
-    for name in ("three_sections_fit_sideways", "three_sections_fit_upright", "three_sections_fit_upright_dial_timer"):
+    for name in ("three_sections_fit_sideways", "three_sections_fit_upright"):
         check(name, fits, "NOW, MAIL and UP NEXT should all be on the screen, each with at least one whole row")
+    check("three_sections_fit_upright_dial_timer", lambda d: fits(d) and want(open_app=0)(d),
+          "with the dial and the timer NOW, MAIL and UP NEXT should still all be on the screen")
+    # The padlock's picture starts 12 dp (31 pixels) inside its button.
+    check("more_clear_of_padlock", lambda d: "more_right" in nums(d) and "padlock_left" in nums(d)
+          and nums(d)["more_right"] <= nums(d)["padlock_left"] + 31,
+          "sideways the N more beside the top heading should stop short of the padlock")
     check("more_in_headings", lambda d: all(nums(d).get(k, 0) >= 1 for k in ("now_more", "mail_more", "next_more"))
           and want(more_rows=3, other_apps_row=0, show_less=0)(d),
           "each heading should say how many more there are, with no separate rows for more")
@@ -250,8 +256,8 @@ def main():
           and rows(nums(d), "next_rows", 2),
           "closing the line should give MAIL and UP NEXT their rows back")
     check("opened_line_upright_keeps_rows", lambda d: want(open_app=1)(d) and rows(nums(d), "mail_rows", 2)
-          and rows(nums(d), "next_rows", 2) and rows(nums(d), "now_rows", 3),
-          "upright an opened line should leave MAIL and UP NEXT more than one row")
+          and rows(nums(d), "next_rows", 2) and rows(nums(d), "now_rows", 3) and nums(d).get("now_listed", 0) >= 2,
+          "upright an opened line should leave MAIL and UP NEXT more than one row, and NOW the row after it")
     check("opened_mail_line_upright_dial_timer", lambda d: want(open_app=1, next=1)(d) and "line_in=mail" in d
           and rows(nums(d), "now_rows", 1) and rows(nums(d), "next_rows", 1),
           "with the dial and the timer an opened line should still leave every section on the screen")

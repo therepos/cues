@@ -168,8 +168,10 @@ class ChoicesTest {
     fun uprightTheOpenedLineGrowsItsSectionOnlyAsFarAsNeeded() {
         // Enough room already: nothing changes.
         assertEquals(listOf(200, 200, 200), Sections.share(600, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
-        // Tight: the section grows to the opened line, the others share what is left.
-        assertEquals(listOf(82, 136, 82), Sections.share(300, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
+        // Tight: the section grows to the opened line and the row after it, the others share what is left.
+        assertEquals(listOf(64, 172, 64), Sections.share(300, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
+        // A section with nothing but the opened line needs no row after it.
+        assertEquals(listOf(82, 136, 82), Sections.share(300, 36, listOf(10, 1, 10), open = 1, openExtra = 100))
         // Very tight: the others are never below one row.
         assertEquals(listOf(36, 78, 36), Sections.share(150, 36, listOf(10, 10, 10), open = 1, openExtra = 100))
     }
@@ -178,6 +180,24 @@ class ChoicesTest {
     fun anOpenedLineInAHiddenSectionChangesNothing() {
         assertEquals(listOf(0, 150, 150), Sections.share(300, 36, listOf(0, 10, 10), open = 0, openExtra = 100, sideways = true))
         assertEquals(listOf(100, 100, 100), Sections.share(300, 36, listOf(10, 10, 10), open = 7, openExtra = 100))
+    }
+
+    @Test
+    fun aSectionDoesNotEndOnASliverOfARow() {
+        // A quarter of the next row shows only the edge of its icon: end on the row before.
+        assertEquals(36, Sections.tidy(45, 36, 5))
+        assertEquals(72, Sections.tidy(80, 36, 5))
+        // From two fifths of a row the text can be read: keep it.
+        assertEquals(87, Sections.tidy(87, 36, 5))
+        assertEquals(100, Sections.tidy(100, 36, 10))
+        // Whole rows, a section that shows everything and a hidden one stay as they are.
+        assertEquals(72, Sections.tidy(72, 36, 5))
+        assertEquals(80, Sections.tidy(80, 36, 2))
+        assertEquals(0, Sections.tidy(0, 36, 0))
+        // Never less than one row, and never less than the opened line.
+        assertEquals(30, Sections.tidy(30, 36, 5))
+        assertEquals(152, Sections.tidy(160, 36, 10, openExtra = 80))
+        assertEquals(100, Sections.tidy(100, 36, 10, openExtra = 80))
     }
 
     @Test
