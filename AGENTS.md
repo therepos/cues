@@ -102,6 +102,13 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     Android 16 is the owner's. Run both before `main`; a run with one version never publishes.
   - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
+- Preview, for the owner to look at a change to the interface on his phone before the full run:
+  `gh workflow run ci-build.yml --ref <branch> -f preview=true`. About 2 minutes: it builds and signs, runs no
+  walkthrough, and publishes `Cues.apk` as pre-release `v1.0.<build number>-preview`, titled untested and never
+  marked latest. It installs over the current Cues, and the next real release installs over it. Use it for how
+  things look; never for when Cues opens or closes, where only the walkthroughs find the faults. Tell him it is
+  untested. It leaves `ci-build-output` alone. From a branch whose workflow files differ from `main` it is refused
+  with the 403 below.
 - A release fails at the last step with `HTTP 403: Resource not accessible by integration` when `main` receives a
   change to a workflow file while the run is going: GitHub will not tag the older commit. Nothing is wrong with
   the app; start the run again on `main` (`gh workflow run ci-build.yml --ref main`) and keep `main` still until
@@ -261,8 +268,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.43` (the new launcher icon), the first published by the three-job workflow. Before it,
-  `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
+- Latest release: `v1.0.49` (NOW, MAIL and UP NEXT always on the screen together, each scrolling inside itself;
+  "N more" in the headings; other apps in grey; the amber opened line), the first through the three-part
+  walkthrough. Before it, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
   choosers; "Last time it did not open"; reopening after the screen goes off at the unlock prompt). The owner
   has yet to try either.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
@@ -277,7 +285,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Checked only in the emulator, not yet on the owner's phone: the lists (NOW, MAIL, UP NEXT), lines opening in
   place; the three sections always on the screen together and scrolling inside themselves, "N more" in the
   headings, other apps' lines in grey, the amber opened line and how the other sections make room for it
-  sideways (not yet in a release); the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
+  sideways; the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
   Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone. Also lying flat with the
   rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
   steps 4 and 5.

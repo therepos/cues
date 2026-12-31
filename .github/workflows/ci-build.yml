@@ -10,6 +10,10 @@ on:
         type: choice
         default: both
         options: [both, "14", "16"]
+      preview:
+        description: "Preview: build and sign only, no walkthrough, published as an untested pre-release"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -88,7 +92,8 @@ jobs:
   walkthrough:
     name: walkthrough (Android ${{ matrix.v.android }}, part ${{ matrix.part }})
     needs: build
-    if: always()
+    # A preview skips the walkthroughs: it is for looking at the interface on a phone, not for release.
+    if: always() && inputs.preview != true
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -171,7 +176,7 @@ jobs:
       # Joins the parts into results.txt, steps.txt and cues_log.txt and writes verdict.txt.
       # A part that left nothing fails the verdict: its checks are missing.
       - name: Join the parts and give the verdict
-        if: always()
+        if: always() && inputs.preview != true
         run: |
           for d in ${{ inputs.android == '14' && 'emulator' || inputs.android == '16' && 'emulator36' || 'emulator emulator36' }}; do
             echo "== $d"
@@ -185,7 +190,7 @@ jobs:
       # The release carries Cues.apk for installing, and Google-Play-Cues.aab, the app
       # bundle Google Play takes, signed with the same key so both copies can update each other.
       - name: Publish release
-        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && github.ref == 'refs/heads/main'
+        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && github.ref == 'refs/heads/main' && inputs.preview != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -205,6 +210,23 @@ jobs:
           keytool -printcert -jarfile Google-Play-Cues.aab | tr -d ':' | tee aab_signature.txt
           grep -qi "43c27067fa71c92a0ba2df438e6a0f122a1de93f99e55a1d007811afcfe12a2f" aab_signature.txt
           gh release create "v$VERSION" Cues.apk Google-Play-Cues.aab --title "Cues $VERSION" --generate-notes --target "${{ github.sha }}" --latest
+
+      # A preview: the signed APK as a pre-release, named as untested and never marked latest, from
+      # any branch. No walkthrough has run on it. The real release above is never made in a preview run.
+      - name: Publish preview
+        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && inputs.preview == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="1.0.${{ env.BUILD_NUMBER }}"
+          cp app/build/outputs/apk/release/app-release.apk Cues.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${BT}apksigner" verify --print-certs Cues.apk | tee signature.txt
+          grep -qi "43c27067fa71c92a0ba2df438e6a0f122a1de93f99e55a1d007811afcfe12a2f" signature.txt
+          gh release create "v$VERSION-preview" Cues.apk --prerelease --latest=false \
+            --title "Cues $VERSION preview (untested)" \
+            --notes "A preview for looking at the interface on a phone. It has not been through the walkthroughs. Built from ${{ github.ref_name }}." \
+            --target "${{ github.sha }}"
 
       - name: Collect output
         if: always()
@@ -254,7 +276,7 @@ jobs:
           echo "run ${{ env.BUILD_NUMBER }} sha ${{ github.sha }} ref ${{ github.ref_name }} status ${{ needs.build.result }}" > out/run.txt
 
       - name: Publish to ci-build-output branch
-        if: always()
+        if: always() && inputs.preview != true
         run: |
           cd out
           git init -q -b ci-build-output
