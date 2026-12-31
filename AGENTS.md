@@ -98,6 +98,10 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     Run both before `main`; a run with one version never publishes.
   - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
+- A release fails at the last step with `HTTP 403: Resource not accessible by integration` when `main` receives a
+  change to a workflow file while the run is going: GitHub will not tag the older commit. Nothing is wrong with
+  the app; start the run again on `main` (`gh workflow run ci-build.yml --ref main`) and keep `main` still until
+  it ends. Seen once, with build 42.
 - Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
   Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
@@ -210,12 +214,12 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with
-  the battery circle; the buttons and apps choosers; "Last time it did not open"; reopening after the screen goes
-  off at the unlock prompt). The owner has yet to try it.
+- Latest release: `v1.0.43` (the new launcher icon), the first published by the three-job workflow. Before it,
+  `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
+  choosers; "Last time it did not open"; reopening after the screen goes off at the unlock prompt). The owner
+  has yet to try either.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
-- The new launcher icon went out after `v1.0.40`; the owner has yet to see it on his phone. In `store/images/`
-  only `icon-512.png` shows it: the feature graphic and the screenshots are older and wait until Google Play is taken up.
+- In `store/images/` only `icon-512.png` shows the new launcher icon: the feature graphic and the screenshots are older and wait until Google Play is taken up.
 - Lying flat opens without a charger too when both options are on (the owner asked for it).
 - By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
   the charger it closes after the chosen minutes and then also waits for an unlock; off the charger it only
