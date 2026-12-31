@@ -102,6 +102,9 @@ class LivePickerActivity : Activity() {
                 if (!kept) list.setItemChecked(position, false)
             }
             .show()
+        // The cursor at the end of the name, ready for typing.
+        field.requestFocus()
+        field.setSelection(field.text.length)
     }
 
     private fun save(chosen: Map<String, String>) {

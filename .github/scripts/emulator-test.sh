@@ -639,6 +639,8 @@ log "the app chosen for the live line: $live_app"
 tap_exact "$live_app" && sleep 2
 shot 51c_live_show_as
 filled=$(python3 .github/scripts/ui.py text "$live_app" 2>/dev/null | tr -d '\r')
+# A tap in the field first: keys sent before it has the cursor would type in front of the name.
+if xy=$(python3 .github/scripts/ui.py classcenter EditText 1); then adb shell input tap $xy; sleep 1; fi
 adb shell input keyevent KEYCODE_MOVE_END
 adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67
 adb shell input text "Voice%sMemo"
@@ -666,13 +668,18 @@ shot 51h_setup_live_line_off
 result "live_chooser_untick: dialog=$(label 51g_live_picker_unticked "Show as") listed=$(label 51g_live_picker_unticked "$live_app") renamed=$(has 51g_live_picker_unticked "shown as") summary=$(idtext 51h_setup_live_line_off live_summary | tr ' ' '_')"
 
 # 52. A try with a real ongoing notification, as far as this emulator has one: the Clock app's
-# timer, chosen for the live line as "Focus". Not part of the verdict.
+# stopwatch, started by hand and left running, with Clock chosen for the live line as "Focus".
+# Not part of the verdict.
 open "liveapp=com.google.android.deskclock,digital,nocity,previews,landscape" 2
-adb shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 900 --ez android.intent.extra.alarm.SKIP_UI true >> "$STEPS" 2>&1
-sleep 4
+adb shell am start -n com.google.android.deskclock/com.android.deskclock.DeskClock >> "$STEPS" 2>&1
+sleep 5
+tap_exact "Stopwatch" ; sleep 2
+tap_exact "Start" ; sleep 2
+shot 52a_clock_stopwatch
 adb shell input keyevent KEYCODE_HOME
-sleep 3
-ongoing=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "pkg=com.google.android.deskclock" || true)
+sleep 4
+adb shell dumpsys notification --noredact 2>/dev/null | grep -A 4 "NotificationRecord(.*pkg=com.google.android.deskclock" | head -20 >> "$STEPS"
+ongoing=$(adb shell dumpsys notification --noredact 2>/dev/null | grep -c "NotificationRecord(.*pkg=com.google.android.deskclock" || true)
 open "digital,nocity,previews,landscape,standby"
 sleep 2
 shot 52_land_real_live

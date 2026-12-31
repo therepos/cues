@@ -449,8 +449,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   without `-p`, kept out of the results: it is 10 MB) taken with the dump. Debug builds also log
   `line=red` or `line=white` at the end of the `bar: now=...` line. `ui.py liveline` reads the live line.
 - `cmd notification post` cannot post an ongoing notification, so the live line's checks use the sample
-  line (`live`). `info_live_line_real_notification` tries a real one, the Clock app's timer, where the
-  emulator has it; it is not part of the verdict.
+  line (`live`). `info_live_line_real_notification` tries a real one, the Clock app's stopwatch started by
+  hand, where the emulator has it; it is not part of the verdict.
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
