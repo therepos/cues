@@ -115,12 +115,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - Finish a group of related changes, re-read them for compile errors, then run once. Not one run per edit.
   - While iterating on a branch, run one Android version: `-f android=16` (or `14`). Android 16 is the
     owner's. Run both before `main`; a run with one version never publishes.
-  - While iterating, run only the parts the change touches: `-f parts=3`, or `-f parts=1,4`; it combines
-    with the version (`-f android=16 -f parts=3`). Tests lists what each part holds. It saves emulators,
-    not waiting: every part takes about as long. Its verdict reads `PARTIAL parts 3: 35 checks passed, the other parts did not run`
-    at best, never `PASS`, and it never publishes, on `main` either. A part that was asked for and did
-    not run to its end fails it. Before `main`, run the full set (no `parts`, both versions): only that
-    shows a result line missing from a part, or a step that upset another part's stretch.
+  - Do not pick parts (`-f parts=3`) to save time: every part takes about as long as the whole run, so it
+    saves about a minute. The owner dropped it for that reason (31 Dec 2026). The input still exists; a run
+    with some parts reads `PARTIAL`, never `PASS`, and never publishes.
   - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
 - Preview, for the owner to look at a change to the interface on his phone before the full run:
