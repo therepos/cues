@@ -457,8 +457,12 @@ shot 15_port_analog
 # clock side, scrolls inside itself too.
 stretch_lists_sideways() {
 # 40. "busy" adds sample lines and events: 10 under NOW (5 of them from other apps), 6 under MAIL
-# and 9 events. NOW and MAIL fill the lists side from the top of the clock side to its bottom,
+# and 10 events, the last of them an all-day event of today. NOW and MAIL fill the lists side from the top of the clock side to its bottom,
 # with rows under each and "N more" beside each heading, Up next's as well.
+# ("longhints" also keeps the row a tap on the day bar jumps to lit for long enough to capture.)
+open "longhints" 2
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 open "busy,digital,nocity,previews,defaultbuttons,landscape,demo,standby"
 shot 40_land_busy
 at_rest=$(sections 40_land_busy)
@@ -485,6 +489,76 @@ drag_inside now_scroll -600 && sleep 2
 shot 40d_land_busy_scrolled_back
 result "vertical_drag_does_not_clear: jia_hui=$(has 40d_land_busy_scrolled_back "Jia Hui, Messages") marcus=$(has 40d_land_busy_scrolled_back "Marcus, Phone") open_app=$(label 40d_land_busy_scrolled_back "Open app") now_count=$(num "$(sections 40d_land_busy_scrolled_back)" now_count)"
 
+# 40e. Up next lists what needs watching first: the event under way, then the coming ones, and
+# today's all-day event last. At rest the two rows in sight are timed events; dragged to its end,
+# the list ends with the all-day event, under the last timed one.
+drag_inside next_scroll 900 && sleep 2
+shot 40e_land_busy_all_day_last
+rest_events=$(python3 .github/scripts/ui.py events 40_land_busy)
+end_events=$(python3 .github/scripts/ui.py events 40e_land_busy_all_day_last)
+log "up next at rest: $rest_events"
+log "up next at its end: $end_events"
+result "up_next_all_day_last: timed_first=$(echo "$rest_events" | grep -c "titles=Budget review with finance|Dinner with family") all_day_at_rest=$(label 40_land_busy "All day") all_day_at_end=$(label 40e_land_busy_all_day_last "All day") all_day_last=$(echo "$end_events" | grep -c "Parents visiting[^|]*|School holiday\$") under_way_at_end=$(has 40e_land_busy_all_day_last "Budget review with finance")"
+# The touch area of the day bar is taller than the bar, without moving the events under it.
+result "bar_touch_area: height=$(python3 .github/scripts/ui.py barheight 40_land_busy) density=$(adb shell wm density | grep -o "[0-9]*" | tail -1) $(python3 .github/scripts/ui.py layout 40_land_busy | tr ' ' '\n' | grep -E "^(bar_top|events_top|next_top)=" | tr '\n' ' ')"
+
+# 40f. A tap on the white line of the day bar (the exact time) brings the event under way back
+# to the top of Up next, from the end of the list, and lights its row.
+bar_now=$(adb logcat -d -s Cues:I 2>/dev/null | grep -o "bar: now=[0-9.]*" | tail -1 | cut -d= -f2)
+bar_later=$(adb logcat -d -s Cues:I 2>/dev/null | grep -o "bar: now=[0-9.]* later=\[[0-9.,]*\]" | tail -1 | sed -e 's/.*\[//' -e 's/\]//')
+log "day bar: now at ${bar_now:-none}, later marks at ${bar_later:-none}"
+bar_taps() { logged "bar: tap at"; }
+bar_row() { adb logcat -d -s Cues:I 2>/dev/null | grep -o "bar: tap at [0-9.]*, row -*[0-9]*" | tail -1 | sed 's/.*row //'; }
+bar_tap() {
+  local xy
+  if xy=$(python3 .github/scripts/ui.py bartap 40_land_busy "$1"); then log "tap the day bar at $1: $xy"; adb shell input tap $xy; return 0; fi
+  log "could not find the day bar"; return 1
+}
+taps=$(bar_taps)
+bar_tap "${bar_now:-0.5}" && sleep 2
+adb exec-out screencap -p > "$OUT/40f_land_busy_bar_tap_now_lit.png" 2>/dev/null
+shot 40f_land_busy_bar_tap_now
+now_events=$(python3 .github/scripts/ui.py events 40f_land_busy_bar_tap_now)
+log "up next after a tap on the line: $now_events"
+result "bar_tap_now_goes_to_current: found_line=$([ -n "$bar_now" ] && echo 1 || echo 0) under_way_before=$(has 40e_land_busy_all_day_last "Budget review with finance") top=$(echo "$now_events" | grep -c "^whole=1 .*titles=Budget review with finance") taps=$(( $(bar_taps) - taps )) row=$(bar_row)"
+
+# 40g. A tap on the mark of a later event today brings that event to the top, from the end of
+# the list again. (The marks are where the app's log says: the sample events follow the clock,
+# so late in the emulator's evening there is no later event today, and the step is left out.)
+TITLES=("Budget review with finance" "Dinner with family" "Badminton with Marcus" "Team stand-up" "Call with the accountant" "Dentist" "Lunch with Wei Ling" "Car servicing" "Parents visiting" "School holiday")
+drag_inside next_scroll 900 && sleep 2
+shot 40g_land_busy_scrolled_away
+if [ -n "$bar_later" ]; then
+  taps=$(bar_taps)
+  bar_tap "${bar_later##*,}" && sleep 2
+  adb exec-out screencap -p > "$OUT/40h_land_busy_bar_tap_event_lit.png" 2>/dev/null
+  shot 40h_land_busy_bar_tap_event
+  row=$(bar_row)
+  jumped="${TITLES[${row:-0}]:-none}"
+  event_events=$(python3 .github/scripts/ui.py events 40h_land_busy_bar_tap_event)
+  log "up next after a tap on the mark at ${bar_later##*,}: row $row ($jumped): $event_events"
+  result "bar_tap_jumps_to_event: later_marks=$(echo "$bar_later" | tr ',' '\n' | grep -c .) row=${row:-none} hidden_before=$(has 40g_land_busy_scrolled_away "$jumped") top=$(echo "$event_events" | grep -c "^whole=1 .*titles=$jumped") taps=$(( $(bar_taps) - taps ))"
+else
+  shot 40h_land_busy_bar_tap_event
+  result "bar_tap_jumps_to_event: later_marks=0 skipped, no later event today at $(adb shell date +%H:%M | tr -d '\r')"
+fi
+
+# 40i. With touches locked a tap on the day bar does nothing: the list stays where it is. After
+# the unlock the same tap works again and brings the event under way back to the top.
+before_lock=$(python3 .github/scripts/ui.py events 40h_land_busy_bar_tap_event)
+tap_on "Lock touches" && sleep 1
+taps=$(bar_taps)
+bar_tap "${bar_now:-0.5}" && sleep 2
+shot 40i_land_busy_bar_tap_locked
+locked_taps=$(( $(bar_taps) - taps ))
+locked_events=$(python3 .github/scripts/ui.py events 40i_land_busy_bar_tap_locked)
+hold_on "Touches locked" && sleep 1
+if [ "$(on_screen "Lock touches")" != yes ]; then hold_on "Touches locked" && sleep 1; fi
+taps=$(bar_taps)
+bar_tap "${bar_now:-0.5}" && sleep 2
+shot 40j_land_busy_bar_tap_unlocked
+result "bar_tap_locked_does_nothing: locked=$(has 40i_land_busy_bar_tap_locked "Touches locked") taps=$locked_taps same_rows=$([ -n "$locked_events" ] && [ "$locked_events" = "$before_lock" ] && echo 1 || echo 0) unlocked=$(has 40j_land_busy_bar_tap_unlocked "Lock touches") taps_after=$(( $(bar_taps) - taps )) top_after=$(python3 .github/scripts/ui.py events 40j_land_busy_bar_tap_unlocked | grep -c "^whole=1 .*titles=Budget review with finance")"
+
 # 41. Sideways a tapped line opens in amber and its section takes the room: MAIL keeps one row
 # and stays on the screen. Closing it gives the room back.
 tap_on "Jia Hui" && sleep 2
@@ -493,7 +567,7 @@ result "opened_line_squeezes_other_sideways: open_app=$(label 41_land_busy_line_
 tap_on "Jia Hui" && sleep 2
 shot 41b_land_busy_line_closed
 result "closing_line_restores_sections: open_app=$(label 41b_land_busy_line_closed "Open app") $(sections 41b_land_busy_line_closed)"
-open "notbusy" 2
+open "notbusy,shorthints" 2
 }
 
 # The same upright, where there is room: the sections keep their rows when a line opens.
@@ -1075,7 +1149,7 @@ for f in $SCREENS; do
   if [ "$(has "$f" "Client finance team")" -lt 1 ]; then missing="$missing $f:line"; fi
   if [ "$(has "$f" "Battery [0-9]* percent")" -lt 1 ]; then missing="$missing $f:battery"; fi
   # The day bar over Up next, and the event under way with the time it has left.
-  if [ "$(has "$f" "Today, [0-9]* event")" -lt 1 ]; then missing="$missing $f:day_bar"; fi
+  if [ "$(has "$f" "Today's events. Tap to jump to one")" -lt 1 ]; then missing="$missing $f:day_bar"; fi
   if [ "$(has "$f" "min left")" -lt 1 ]; then missing="$missing $f:under_way"; fi
   # The timer block (ring, card and the three lengths) is gone from every screen.
   old=$(( old + $(hasx "$f" "Pomodoro timer") + $(hasx "$f" "Short break") ))

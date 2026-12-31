@@ -122,7 +122,10 @@
     </FrameLayout>
 
     <!-- Up next: its heading, the day bar and the events, which scroll inside themselves.
-         6 + 24 + 16 dp above the rows: UP_NEXT_DP in StandbyActivity. -->
+         6 + 24 + 16 dp above the rows: UP_NEXT_DP in StandbyActivity.
+         The day bar is drawn 8dp high, 7dp under the heading, as before; its view is 32dp high
+         so that a finger finds it, reaching 13dp up over the heading and 3dp down over the
+         first event (the margins below), and lies above both to get those touches. -->
     <LinearLayout
         android:id="@+id/sec_next"
         android:layout_width="match_parent"
@@ -162,8 +165,10 @@
         <io.github.therepos.cues.DayBarView
             android:id="@+id/day_bar"
             android:layout_width="match_parent"
-            android:layout_height="14dp"
-            android:layout_marginBottom="2dp" />
+            android:layout_height="32dp"
+            android:layout_marginTop="-13dp"
+            android:layout_marginBottom="-3dp"
+            android:translationZ="1dp" />
 
         <io.github.therepos.cues.SectionScrollView
             android:id="@+id/next_scroll"

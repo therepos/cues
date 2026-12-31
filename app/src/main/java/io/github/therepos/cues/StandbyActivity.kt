@@ -16,6 +16,7 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.database.ContentObserver
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.os.BatteryManager
@@ -246,6 +247,13 @@ class StandbyActivity : Activity() {
     /** Every calendar event from the start of today on, and the rows Up next lists from them. */
     private var planEvents: List<PlanEvent> = emptyList()
     private var planRows: List<DayPlan.Row> = emptyList()
+
+    /** The row of Up next lit after a tap on the day bar, and the end of its light. */
+    private var jumpRow: View? = null
+    private val endJumpLight = Runnable {
+        jumpRow?.background = null
+        jumpRow = null
+    }
 
     /** False when the calendar may not be read: Up next is then left out altogether. */
     private var planShown = false
@@ -650,6 +658,8 @@ class StandbyActivity : Activity() {
         analogClock = findViewById(R.id.analog_clock)
         localCity = findViewById(R.id.local_city)
         dayBar = findViewById(R.id.day_bar)
+        dayBar.onTap = { x, near -> jumpFromBar(x, near) }
+        jumpRow = null
         buttonArea = findViewById(R.id.button_area)
         buttonRow = findViewById(R.id.button_row)
         batteryRing = findViewById(R.id.battery_ring)
@@ -941,6 +951,9 @@ class StandbyActivity : Activity() {
                 sample.add(PlanEvent(now + 26 * 3_600_000L, now + 27 * 3_600_000L, "Lunch with Wei Ling"))
                 sample.add(PlanEvent(now + 41 * 3_600_000L, now + 42 * 3_600_000L, "Car servicing"))
                 sample.add(PlanEvent(now + 46 * 3_600_000L, now + 47 * 3_600_000L, "Parents visiting"))
+                // An all-day event of today, kept from midnight to midnight in UTC as the calendar does.
+                val utcDay = dayStart + TimeZone.getDefault().getOffset(dayStart)
+                sample.add(PlanEvent(utcDay, utcDay + DayPlan.DAY_MS, "School holiday", true))
             }
             showPlan(sample, true)
             return
@@ -993,6 +1006,7 @@ class StandbyActivity : Activity() {
     /** The day bar and the rows of Up next: what is under way first, then what is coming. */
     private fun renderEvents() {
         eventsBox.removeAllViews()
+        jumpRow = null
         if (!planShown) {
             nextCount = 0
             return
@@ -1002,12 +1016,14 @@ class StandbyActivity : Activity() {
         val dayStart = DayPlan.dayStart(now, zone)
         val today = DayPlan.today(planEvents, dayStart)
         val (from, to) = DayPlan.range(dayStart, today)
-        val barWidth = dayBar.width.takeIf { it > 0 } ?: dp(300f)
-        dayBar.set(
-            DayPlan.fraction(now, from, to),
-            DayPlan.marks(today, from, to, now, dp(3f).toFloat() / barWidth),
-            today.size
-        )
+        val marks = DayPlan.marks(today, from, to, now, dayBar.minMark())
+        dayBar.set(DayPlan.fraction(now, from, to), marks)
+        if (BuildConfig.DEBUG) {
+            // For the emulator tests, which cannot see what is drawn: where now and the marks are.
+            val later = marks.filter { it.state == DayPlan.LATER }
+                .joinToString(",") { String.format(Locale.US, "%.3f", (it.from + it.to) / 2f) }
+            DockLog.say(String.format(Locale.US, "bar: now=%.3f later=[%s]", DayPlan.fraction(now, from, to), later))
+        }
 
         planRows = DayPlan.rows(planEvents, now, dayStart, zone, MAX_EVENTS)
         nextCount = maxOf(planRows.size, 1)
@@ -1068,6 +1084,32 @@ class StandbyActivity : Activity() {
         }
         nextMore.text = Sections.moreLabel(Sections.hidden(nextCount, rowHeight(), nextRows() * rowHeight()))
         updateNextInset()
+    }
+
+    /**
+     * A tap on the day bar: Up next scrolls to the event the tap picked (the one under way, or
+     * the next, for a tap on the line for now), and that row is lit for a moment.
+     */
+    private fun jumpFromBar(x: Float, near: Float) {
+        if (!planShown) return
+        val zone = TimeZone.getDefault()
+        val now = System.currentTimeMillis()
+        val dayStart = DayPlan.dayStart(now, zone)
+        val (from, to) = DayPlan.range(dayStart, DayPlan.today(planEvents, dayStart))
+        val picked = DayPlan.pick(planEvents, dayStart, from, to, now, x, near)
+        val index = if (picked == null) -1 else planRows.indexOfFirst { it.event == picked }
+        DockLog.say(String.format(Locale.US, "bar: tap at %.3f, row %d", x, index))
+        val row = if (index >= 0) eventsBox.getChildAt(index) else null
+        if (row == null) return
+        nextScroll.smoothScrollTo(0, row.top)
+        handler.removeCallbacks(endJumpLight)
+        jumpRow?.background = null
+        val light = GradientDrawable()
+        light.setColor(getColor(R.color.jump_row))
+        light.cornerRadius = dp(8f).toFloat()
+        row.background = light
+        jumpRow = row
+        handler.postDelayed(endJumpLight, maxOf(JUMP_LIGHT_MS, DockState.hintMs))
     }
 
     /**
@@ -2118,6 +2160,9 @@ class StandbyActivity : Activity() {
 
         /** Up next without its rows (gap, heading, day bar), and the button row with its gap, as panel_time has them. */
         private const val UP_NEXT_DP = 46f
+
+        /** How long a row stays lit after a tap on the day bar. */
+        private const val JUMP_LIGHT_MS = 1500L
         private const val BUTTON_AREA_DP = 56f
 
         /** The date row over the digital clock, and the city under the dial. */

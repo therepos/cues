@@ -52,17 +52,67 @@ object DayPlan {
     }
 
     /**
-     * The rows of Up next at [nowMs], at most [max]: the events under way first, then today's
-     * all-day events, then the coming ones by their start. Events that are over, and all-day
-     * events of other days, are left out.
+     * The rows of Up next at [nowMs], at most [max]: the events under way first, then the coming
+     * ones by their start, and today's all-day events last, as they need no watching. Events
+     * that are over, and all-day events of other days, are left out. When there are more than
+     * [max], the coming ones furthest away are dropped, not the all-day events.
      */
     fun rows(events: List<PlanEvent>, nowMs: Long, dayStart: Long, zone: TimeZone, max: Int): List<Row> {
+        val limit = max.coerceAtLeast(0)
         val timed = events.filter { !it.allDay && it.end > nowMs }.sortedBy { it.begin }
+        val allDay = events.filter { allDayToday(it, dayStart, zone) }
         val out = ArrayList<Row>()
         timed.filter { it.begin <= nowMs }.forEach { out.add(Row(UNDER_WAY, it)) }
-        events.filter { allDayToday(it, dayStart, zone) }.forEach { out.add(Row(ALL_DAY, it)) }
         timed.filter { it.begin > nowMs }.forEach { out.add(Row(COMING, it)) }
-        return out.take(max.coerceAtLeast(0))
+        val kept = out.take((limit - allDay.size).coerceAtLeast(0)).toMutableList()
+        allDay.forEach { kept.add(Row(ALL_DAY, it)) }
+        return kept.take(limit)
+    }
+
+    /**
+     * The event a tap on the day bar goes to, or null when there is none. [x] is where the tap
+     * was, from 0 (the left end of the bar) to 1, and [near] how close to the line for now still
+     * counts as on it. On the line: the event under way, or else the next one coming, whatever
+     * its day. Elsewhere: the one of today's events still listed (not over) that is nearest in
+     * time to that point, the earlier of two equally near; with none left today, as on the line.
+     */
+    fun pick(
+        events: List<PlanEvent>, dayStart: Long, from: Long, to: Long, nowMs: Long, x: Float, near: Float
+    ): PlanEvent? {
+        val listed = events.filter { !it.allDay && it.end > nowMs }.sortedBy { it.begin }
+        val current = listed.firstOrNull()
+        if (kotlin.math.abs(x - fraction(nowMs, from, to)) <= near) return current
+        val dayEnd = dayStart + DAY_MS
+        val at = from + ((to - from).toDouble() * x.coerceIn(0f, 1f)).toLong()
+        var best: PlanEvent? = null
+        var bestGap = Long.MAX_VALUE
+        for (event in listed) {
+            if (event.begin >= dayEnd) continue
+            val begin = maxOf(event.begin, dayStart)
+            val end = minOf(event.end, dayEnd)
+            val gap = if (at < begin) begin - at else if (at > end) at - end else 0L
+            if (gap < bestGap) {
+                best = event
+                bestGap = gap
+            }
+        }
+        return best ?: current
+    }
+
+    /**
+     * Where the fraction [f] of the day bar is drawn, in pixels from the left of a bar [width]
+     * wide. The ends are rounded, so the day runs between them, [inset] in from each side: a mark
+     * at the very start or end of the day is then as tall as the bar, not cut by the rounding.
+     */
+    fun barX(f: Float, width: Float, inset: Float): Float {
+        val inner = (width - 2f * inset).coerceAtLeast(0f)
+        return inset + inner * f.coerceIn(0f, 1f)
+    }
+
+    /** The other way round: the fraction of the day bar at [x] pixels from its left. */
+    fun barFraction(x: Float, width: Float, inset: Float): Float {
+        val inner = width - 2f * inset
+        return if (inner <= 0f) 0f else ((x - inset) / inner).coerceIn(0f, 1f)
     }
 
     /** Whole minutes until [endMs], rounded up, never less than 1 while it is under way. */
@@ -78,10 +128,15 @@ object DayPlan {
         }
     }
 
-    /** Today's timed events, cut to the day that starts at [dayStart]. */
+    /**
+     * Today's timed events, cut to the day that starts at [dayStart]. One without a length (a
+     * reminder at 23:59, say) counts too: [marks] gives it the least width.
+     */
     fun today(events: List<PlanEvent>, dayStart: Long): List<PlanEvent> {
         val dayEnd = dayStart + DAY_MS
-        return events.filter { !it.allDay && it.end > dayStart && it.begin < dayEnd && it.end > it.begin }
+        return events.filter {
+            !it.allDay && it.begin < dayEnd && it.end >= it.begin && (it.end > dayStart || it.begin >= dayStart)
+        }
             .map { it.copy(begin = maxOf(it.begin, dayStart), end = minOf(it.end, dayEnd)) }
             .sortedBy { it.begin }
     }
@@ -110,7 +165,8 @@ object DayPlan {
     /**
      * The marks for [today]'s events. One that is over is [PAST], one still to come [LATER], and
      * one under way is split at now into a [PAST] and a [NOW] part. A short event still gets
-     * [minWidth] of the bar, so that it can be seen.
+     * [minWidth] of the bar, so that it can be seen, and that width stays inside the bar: at the
+     * end of the day it reaches back from the end.
      */
     fun marks(today: List<PlanEvent>, from: Long, to: Long, nowMs: Long, minWidth: Float): List<Mark> {
         val out = ArrayList<Mark>()

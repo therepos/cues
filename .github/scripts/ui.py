@@ -16,6 +16,10 @@
                                what their headings say, and which section lists the line with <text>
   ui.py idtext <name> <id>     the text of the node with that resource id in the saved dump, or "none"
   ui.py idcenter <id>          print "x y" for the node on screen with that resource id
+  ui.py events <name>          the events of Up next that show in the saved dump <name>, from the top:
+                               "whole=1 rows=2 titles=First|Second" (whole: the first row is not cut)
+  ui.py bartap <name> <0..1>   print "x y" on the day bar in the saved dump <name>, that far along it
+  ui.py barheight <name>       the height of the day bar's touch area in the saved dump <name>
   ui.py classcenter <class> [n] print "x y" for the nth node on screen of that class, for example EditText
   ui.py padlock <name>         where the padlock is in the saved dump <name>: inside the button row,
                                last in it, and as large as the battery circle and the other buttons
@@ -187,6 +191,45 @@ def sections(name, needle=None):
     return " ".join(out)
 
 
+def events(name):
+    """The rows of Up next that show in the saved dump <name>, from the top down."""
+    try:
+        root = ET.fromstring(open(f"{OUT}/{name}.xml", "rb").read())
+    except (OSError, ET.ParseError):
+        return "whole=0 rows=0 titles="
+    box = None
+    for n in root.iter("node"):
+        if (n.get("resource-id") or "").endswith(":id/events"):
+            box = n
+            break
+    rows = []
+    for row in (list(box) if box is not None else []):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", row.get("bounds", ""))
+        title = ""
+        for n in row.iter("node"):
+            if (n.get("resource-id") or "").endswith(":id/event_title"):
+                title = " ".join((n.get("text") or "").split())
+        if m and title:
+            x1, y1, x2, y2 = map(int, m.groups())
+            rows.append((y1, y2 - y1, title))
+    rows.sort()
+    tallest = max((r[1] for r in rows), default=0)
+    whole = 1 if rows and rows[0][1] >= tallest - 2 else 0
+    return f"whole={whole} rows={len(rows)} titles={'|'.join(r[2] for r in rows)}"
+
+
+def bar_box(name):
+    try:
+        saved = nodes(open(f"{OUT}/{name}.xml", "rb").read())
+    except OSError:
+        saved = []
+    for n in saved:
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        if m and (n.get("resource-id") or "").endswith(":id/day_bar"):
+            return list(map(int, m.groups()))
+    return None
+
+
 def saved_boxes(name):
     """The boxes of the nodes in the saved dump <name>, by resource id (the first of each)."""
     try:
@@ -264,6 +307,23 @@ def main():
         return 1
     if cmd == "layout":
         print(layout(arg))
+        return 0
+    if cmd == "events":
+        print(events(arg))
+        return 0
+    if cmd in ("bartap", "barheight"):
+        b = bar_box(arg)
+        if not b:
+            print("none")
+            return 1
+        height = b[3] - b[1]
+        if cmd == "barheight":
+            print(height)
+            return 0
+        # The view is 32dp high: the bar's rounded ends are 4dp, and its middle is 20dp down.
+        inset = height / 8.0
+        along = min(max(float(sys.argv[3]), 0.0), 1.0)
+        print(round(b[0] + inset + (b[2] - b[0] - 2 * inset) * along), round(b[1] + height * 20 / 32.0))
         return 0
     if cmd == "padlock":
         print(padlock(arg))

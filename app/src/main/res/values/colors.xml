@@ -25,6 +25,8 @@
     <color name="line">#1F1F1F</color>
     <!-- The opened line: amber at 40% over the black screen, as solid colours. -->
     <color name="open_panel">#61481B</color>
+    <!-- The row of Up next a tap on the day bar jumped to, lit for a moment: amber at 22% over black. -->
+    <color name="jump_row">#35280F</color>
     <color name="open_age">#E3CFA0</color>
     <color name="open_button">#C9963A</color>
     <color name="open_button_text">#FFD98A</color>

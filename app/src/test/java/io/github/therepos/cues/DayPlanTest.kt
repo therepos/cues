@@ -46,23 +46,48 @@ class DayPlanTest {
     }
 
     @Test
-    fun todaysAllDayEventsAreListedAfterWhatIsUnderWay() {
+    fun todaysAllDayEventsComeLastAfterTheComingOnes() {
         val now = at(14, 36)
         val events = listOf(
             event(at(15), at(16), "later"),
             PlanEvent(day, day + DayPlan.DAY_MS, "holiday", allDay = true),
             PlanEvent(day + DayPlan.DAY_MS, day + 2 * DayPlan.DAY_MS, "tomorrow all day", allDay = true),
-            event(at(14), at(15), "now")
+            event(at(14), at(15), "now"),
+            PlanEvent(day, day + DayPlan.DAY_MS, "birthday", allDay = true),
+            event(at(23, 59), at(23, 59), "reminder"),
+            event(at(33), at(34), "tomorrow")
         )
         val rows = DayPlan.rows(events, now, day, utc, 10)
-        assertEquals(listOf("now", "holiday", "later"), rows.map { it.event.title })
-        assertEquals(DayPlan.ALL_DAY, rows[1].kind)
+        // What the owner saw on 31 Dec 2026: two all-day events took both rows in sight and hid
+        // the event at 23:59. They now come after every timed event, tomorrow's too.
+        assertEquals(listOf("now", "later", "reminder", "tomorrow", "holiday", "birthday"), rows.map { it.event.title })
+        assertEquals(
+            listOf(DayPlan.UNDER_WAY, DayPlan.COMING, DayPlan.COMING, DayPlan.COMING, DayPlan.ALL_DAY, DayPlan.ALL_DAY),
+            rows.map { it.kind }
+        )
+        // With nothing under way the next coming event is the first row.
+        val evening = DayPlan.rows(events, at(20, 35), day, utc, 10)
+        assertEquals(listOf("reminder", "tomorrow", "holiday", "birthday"), evening.map { it.event.title })
+        assertEquals(DayPlan.COMING, evening[0].kind)
         // In Singapore it is already 22:36 on the 31st: the all-day event of the 31st still counts,
         // although its bounds are kept in UTC.
         val there = DayPlan.dayStart(now, singapore)
         assertTrue(DayPlan.allDayToday(events[1], there, singapore))
         assertFalse(DayPlan.allDayToday(events[2], there, singapore))
         assertFalse(DayPlan.allDayToday(events[0], there, singapore))
+    }
+
+    @Test
+    fun whenThereAreTooManyTheFurthestComingOnesGoNotTheAllDayOnes() {
+        val now = at(8)
+        val events = (9..22).map { event(at(it), at(it, 30), "e$it") } +
+            PlanEvent(day, day + DayPlan.DAY_MS, "holiday", allDay = true)
+        val rows = DayPlan.rows(events, now, day, utc, 10)
+        assertEquals(10, rows.size)
+        assertEquals("e9", rows[0].event.title)
+        assertEquals("e17", rows[8].event.title)
+        assertEquals("holiday", rows[9].event.title)
+        assertTrue(DayPlan.rows(events, now, day, utc, 0).isEmpty())
     }
 
     @Test
@@ -110,12 +135,15 @@ class DayPlanTest {
             event(at(23), at(26), "into tomorrow"),
             event(at(30), at(31), "tomorrow"),
             PlanEvent(day, day + DayPlan.DAY_MS, "all day", allDay = true),
-            event(at(10), at(10), "no length")
+            event(at(10), at(10), "no length"),
+            event(at(24), at(24), "no length at tomorrow's midnight"),
+            event(at(11), at(10), "ends before it begins")
         )
         val today = DayPlan.today(events, day)
-        assertEquals(listOf("from last night", "into tomorrow"), today.map { it.title })
+        // An event without a length is on the bar too (it used to be left out).
+        assertEquals(listOf("from last night", "no length", "into tomorrow"), today.map { it.title })
         assertEquals(day, today[0].begin)
-        assertEquals(at(24), today[1].end)
+        assertEquals(at(24), today[2].end)
         // The bar never leaves the day.
         assertEquals(Pair(day, at(24)), DayPlan.range(day, today))
     }
@@ -164,6 +192,127 @@ class DayPlanTest {
         assertEquals(1f, end.to, 0.0001f)
         assertEquals(0.98f, end.from, 0.0001f)
         assertTrue(DayPlan.marks(emptyList(), from, to, at(8), 0.02f).isEmpty())
+    }
+
+    @Test
+    fun anEventAtTheEndOfTheDayIsWhollyInsideTheBar() {
+        val now = at(20, 35)
+        val width = 800f
+        val inset = 10f
+        val minWidth = 0.01f
+        val cases = listOf(
+            event(at(23, 59), at(23, 59), "no length, a minute before midnight"),
+            event(at(23, 30), at(24, 30), "over midnight"),
+            event(at(23, 59), at(24), "the last minute"),
+            event(at(23), at(23), "no length, at eleven")
+        )
+        for (case in cases) {
+            val today = DayPlan.today(listOf(case), day)
+            assertEquals(case.title, 1, today.size)
+            val (from, to) = DayPlan.range(day, today)
+            // The bar ends at the hour after the event, never beyond the day.
+            assertTrue(case.title, to >= today[0].end && to <= at(24))
+            val mark = DayPlan.marks(today, from, to, now, minWidth).single()
+            assertEquals(case.title, DayPlan.LATER, mark.state)
+            assertTrue(case.title, mark.from >= 0f && mark.to <= 1f)
+            assertTrue(case.title, mark.to - mark.from >= minWidth - 0.0001f)
+            // Drawn between the rounded ends, at full height: not in the rounding, not outside.
+            val left = DayPlan.barX(mark.from, width, inset)
+            val right = DayPlan.barX(mark.to, width, inset)
+            assertTrue(case.title, left >= inset && right <= width - inset + 0.001f)
+            assertTrue(case.title, right - left >= minWidth * (width - 2 * inset) - 0.01f)
+        }
+        // 23:59 with no length: the bar runs to midnight and the mark reaches back from its end.
+        val reminder = DayPlan.today(listOf(cases[0]), day)
+        assertEquals(Pair(at(7), at(24)), DayPlan.range(day, reminder))
+        val mark = DayPlan.marks(reminder, at(7), at(24), now, minWidth).single()
+        assertEquals(1f, mark.to, 0.002f)
+        // The same at the start of the day.
+        val first = DayPlan.today(listOf(event(at(0), at(0), "midnight")), day)
+        val start = DayPlan.marks(first, day, at(23), now, minWidth).single()
+        assertEquals(0f, start.from, 0.0001f)
+        assertEquals(inset, DayPlan.barX(start.from, width, inset), 0.001f)
+    }
+
+    @Test
+    fun theBarIsDrawnBetweenItsRoundedEndsAndATapIsReadBackTheSameWay() {
+        assertEquals(10f, DayPlan.barX(0f, 800f, 10f), 0.001f)
+        assertEquals(400f, DayPlan.barX(0.5f, 800f, 10f), 0.001f)
+        assertEquals(790f, DayPlan.barX(1f, 800f, 10f), 0.001f)
+        assertEquals(790f, DayPlan.barX(1.4f, 800f, 10f), 0.001f)
+        assertEquals(0.5f, DayPlan.barFraction(400f, 800f, 10f), 0.0001f)
+        // A tap on a rounded end counts as that end of the day.
+        assertEquals(0f, DayPlan.barFraction(3f, 800f, 10f), 0.0001f)
+        assertEquals(1f, DayPlan.barFraction(799f, 800f, 10f), 0.0001f)
+        assertEquals(0.25f, DayPlan.barFraction(DayPlan.barX(0.25f, 800f, 10f), 800f, 10f), 0.0001f)
+        // A bar with no width yet.
+        assertEquals(0f, DayPlan.barFraction(5f, 0f, 10f), 0.0001f)
+    }
+
+    @Test
+    fun aTapOnTheBarPicksTheNearestEventStillListed() {
+        val from = at(7)
+        val to = at(23)
+        val now = at(15)
+        val near = 0.04f
+        val morning = event(at(9), at(10), "morning")
+        val current = event(at(14, 30), at(15, 30), "current")
+        val dinner = event(at(19), at(20), "dinner")
+        val late = event(at(22), at(22, 30), "late")
+        val tomorrow = event(at(33), at(34), "tomorrow")
+        val holiday = PlanEvent(day, day + DayPlan.DAY_MS, "holiday", allDay = true)
+        val events = listOf(late, holiday, morning, tomorrow, dinner, current)
+        fun x(hour: Int, minute: Int = 0) = DayPlan.fraction(at(hour, minute), from, to)
+        fun pick(x: Float, list: List<PlanEvent> = events, at: Long = now) =
+            DayPlan.pick(list, day, from, to, at, x, near)
+
+        // On a mark, and beside it.
+        assertEquals(dinner, pick(x(19, 30)))
+        assertEquals(dinner, pick(x(18)))
+        assertEquals(late, pick(x(22, 10)))
+        assertEquals(late, pick(1f))
+        // Between two, the nearer: 20:00 to 22:00 is split at 21:00, and the earlier takes the tie.
+        assertEquals(dinner, pick(x(20, 50)))
+        assertEquals(late, pick(x(21, 10)))
+        assertEquals(dinner, pick(x(21)))
+        // An event that is over is not in the list: a tap on its mark goes to the nearest that is.
+        assertEquals(current, pick(x(9, 30)))
+        assertEquals(current, pick(0f))
+        // All-day events have no mark, and tomorrow's are not on the bar.
+        assertEquals(late, pick(x(23)))
+    }
+
+    @Test
+    fun aTapOnTheLineForNowGoesToTheEventUnderWayOrElseTheNext() {
+        val from = at(7)
+        val to = at(23)
+        val near = 0.04f
+        val current = event(at(14, 30), at(15, 30), "current")
+        val soon = event(at(15, 10), at(15, 40), "soon")
+        val dinner = event(at(19), at(20), "dinner")
+        val tomorrow = event(at(33), at(34), "tomorrow")
+        val holiday = PlanEvent(day, day + DayPlan.DAY_MS, "holiday", allDay = true)
+        fun x(hour: Int, minute: Int = 0) = DayPlan.fraction(at(hour, minute), from, to)
+
+        // Under way: that one, also when another mark is as near, or nearer, to the finger.
+        val busy = listOf(dinner, soon, holiday, current, tomorrow)
+        assertEquals(current, DayPlan.pick(busy, day, from, to, at(15), x(15), near))
+        assertEquals(current, DayPlan.pick(busy, day, from, to, at(15), x(15, 20), near))
+        assertEquals(current, DayPlan.pick(busy, day, from, to, at(15), x(15) - near + 0.001f, near))
+        // Just off the line the nearest in time counts again.
+        assertEquals(soon, DayPlan.pick(busy, day, from, to, at(15), x(15, 45), near))
+        // Nothing under way: the next one coming.
+        assertEquals(dinner, DayPlan.pick(busy, day, from, to, at(17), x(17), near))
+        assertEquals(dinner, DayPlan.pick(busy, day, from, to, at(17), x(17, 30), near))
+        // Nothing more today: tomorrow's first, from the line and from anywhere else on the bar.
+        assertEquals(tomorrow, DayPlan.pick(busy, day, from, to, at(21), x(21), near))
+        assertEquals(tomorrow, DayPlan.pick(busy, day, from, to, at(21), x(9), near))
+        // Before the bar begins, and after it ends, the line sits at its end and still counts.
+        assertEquals(current, DayPlan.pick(busy, day, from, to, at(5), 0f, near))
+        // No events, or only all-day ones: nothing to go to.
+        assertNull(DayPlan.pick(emptyList(), day, from, to, at(15), x(15), near))
+        assertNull(DayPlan.pick(listOf(holiday), day, from, to, at(15), x(10), near))
+        assertNull(DayPlan.pick(listOf(event(at(9), at(10))), day, from, to, at(15), x(9, 30), near))
     }
 
     @Test

@@ -409,6 +409,21 @@ def main():
           "a drag inside NOW should scroll NOW alone and leave MAIL where it is")
     check("up_next_scrolls", want(later_event_before=0, later_event_after=1, first_event_after=0, mail_line=1),
           "a drag inside UP NEXT should bring a later event into sight and leave the lists alone")
+    check("up_next_all_day_last", want(timed_first=1, all_day_at_rest=0, all_day_at_end=1, all_day_last=1,
+                                       under_way_at_end=0),
+          "Up next should list the event under way and the coming ones first, and today's all-day event last")
+    check("bar_touch_area", lambda d: nums(d).get("density", 0) > 0
+          and nums(d).get("height", 0) >= 32 * nums(d)["density"] / 160 - 2
+          and 0 <= nums(d).get("next_top", -1) < nums(d).get("bar_top", -1) < nums(d).get("events_top", -1),
+          "the day bar should take touches in an area at least 32dp high, between the heading and the events")
+    check("bar_tap_now_goes_to_current", want(found_line=1, under_way_before=0, top=1, taps=1, row=0),
+          "a tap on the line for now on the day bar should bring the event under way to the top of Up next")
+    check("bar_tap_jumps_to_event", lambda d: (want(later_marks=0)(d) and "skipped" in d)
+          or (nums(d).get("later_marks", 0) >= 1 and nums(d).get("row", 0) >= 1
+              and want(hidden_before=0, top=1, taps=1)(d)),
+          "a tap on a later event's mark on the day bar should bring that event to the top of Up next")
+    check("bar_tap_locked_does_nothing", want(locked=1, taps=0, same_rows=1, unlocked=1, taps_after=1, top_after=1),
+          "with touches locked a tap on the day bar should do nothing, and work again after the unlock")
     check("vertical_drag_does_not_clear", want(jia_hui=1, marcus=1, open_app=0, now_count=5),
           "dragging a section up and down should neither clear nor open a line")
     check("vertical_drag_on_line_does_nothing", want(marcus=1, open_app=0, now_count=2),

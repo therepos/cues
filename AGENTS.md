@@ -68,8 +68,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
     handed back, `hidden`: the "N more" count), `MediaNotice` (which notifications are a player's) and
     `LockScreen.decide` (what a locked phone may show: in full, hidden, or left out).
-  - `DayPlan.kt`: pure and unit-tested. `DayPlan` (the rows of Up next, and what the day bar covers and
-    marks) and `PauseRules` (how long a pause lasts and how it is said). `DayBarView.kt` draws the bar.
+  - `DayPlan.kt`: pure and unit-tested. `DayPlan` (the rows of Up next, what the day bar covers and
+    marks, where on the bar they are drawn, and which event a tap on it picks) and `PauseRules` (how long a
+    pause lasts and how it is said). `DayBarView.kt` draws the bar and takes the taps on it.
   - `LogBook.kt`: the log, pure and unit-tested (`LogBook`: adding, the limit of 60, no repeats, day
     headings, the text for Copy), and `CueLog`, which keeps it in the app's own storage. `LogActivity.kt`
     shows it.
@@ -205,14 +206,30 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     Emulator checks `fixed_positions_sideways` and `fixed_positions_upright`.
   - Up next: the heading with "N more", a thin day bar, then the events, scrolling inside themselves: 2 rows
     sideways, 2 or 3 upright. The event under way comes first, bold, with "24 min left" in soft amber and no
-    time of its own; then today's all-day events ("All day"); then the coming ones, the first of them with its
-    time in amber. Up to 10. Without calendar access Up next is left out and the clock block takes its room;
+    time of its own; then the coming ones, nearest first, the first of them with its time in amber; today's
+    all-day events ("All day") come last. They sat before the coming ones until the owner's two all-day
+    events took both rows in sight and hid his event at 23:59: Up next "is not focusing on the next coming
+    up" (31 Dec 2026). Up to 10; with more, the furthest coming ones are dropped, not the all-day ones. Without calendar access Up next is left out and the clock block takes its room;
     with no events it keeps its place and says "Nothing in the next 7 days".
-  - The day bar (`DayBarView`, 8dp, rounded) is an overview only and deliberately not tappable: amber from the
-    left for the part of the day used, marks for today's timed events (past ones dark on the amber, later ones
-    grey, the one under way split at now), a white line a little taller than the bar at the exact time. It
-    covers from the earlier of 07:00 and the first event (down to the hour) to the later of 23:00 and the last
-    one (up to the hour); all-day events are not marked (`DayPlan`, unit-tested). It moves each minute.
+  - The day bar (`DayBarView`, drawn 8dp high, rounded): amber from the left for the part of the day used,
+    marks for today's timed events (past ones dark on the amber, later ones grey, the one under way split at
+    now), a white line a little taller than the bar at the exact time. It covers from the earlier of 07:00
+    and the first event (down to the hour) to the later of 23:00 and the last one (up to the hour); all-day
+    events are not marked (`DayPlan`, unit-tested). It moves each minute.
+  - The day bar is tappable. It was an overview only at first; the owner then wanted to jump from the bar to
+    the event (31 Dec 2026). A tap scrolls Up next so that the picked event is its first row and lights that
+    row in soft amber for 1.5 seconds (`jumpFromBar`, colour `jump_row`). Most important to him: a tap on the
+    white line, or within 16dp of it, goes to the event under way, or with none under way to the next one
+    coming. Elsewhere the tap picks today's event nearest in time to that point among those still listed
+    (`DayPlan.pick`, unit-tested); all-day events have no mark and are reached by scrolling. The touch lock
+    stops it like every other touch.
+  - The bar looks 8dp high but its view is 32dp high, so that a finger finds it: it reaches 13dp up over the
+    heading and 3dp down over the first event through negative margins in `panel_time.xml`, and lies above
+    both (`translationZ`) to get those touches. Nothing else moved: the bar is drawn 20dp below the top of
+    its view (`CENTRE_DP`), where it was. Change the margins, the height and `CENTRE_DP` together.
+  - The day runs between the bar's rounded ends, 4dp in from each side (`DayPlan.barX`): a mark at the very
+    end of the day (the owner's event at 23:59) used to lie in the rounding and looked cut off. A timed event
+    without a length is marked too, at the least width (3dp), which reaches back from the end of the bar.
   - NOW and MAIL fill the lists side from top to bottom, level with the top and the bottom of the clock
     side. Each has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that
     edge cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on
@@ -383,6 +400,15 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   puts the timer back to idle, `short1` makes the work one minute long.
 - `ui.py layout` gives the clock side (the block, the button row, Up next's heading, bar and events) and the
   headings of the lists side; `ui.py sections` the lists side (`unused`: its room above NOW and below MAIL).
+- `busy` also adds an all-day event of today ("School holiday"), the last row of Up next. `ui.py events` gives
+  the rows of Up next that show, from the top (`whole`: the first is not cut), so a jump is checked by the
+  first title.
+- A screen dump cannot see what the day bar draws. Debug builds log `bar: now=0.412 later=[0.630,0.810]` (the
+  white line and the middles of the later marks, as fractions of the bar) each time Up next is drawn, and every
+  build logs `bar: tap at 0.630, row 2`. `ui.py bartap <dump> <fraction>` turns a fraction into a place to tap.
+- The sample events follow the clock, so late in the emulator's evening there is no later event today:
+  `bar_tap_jumps_to_event` then reads `later_marks=0 skipped`, which the check accepts.
+- `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
   from a saved dump with `idtext <name> lock_hint`.
@@ -446,7 +472,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   all-day events, the bar's range); the fixed places of the button row and Up next on his screen; NOW and
   MAIL filling the lists side; the timer in its button and its strip; Pause and Resume; the padlock and the
   eye in the button row; the new icons and the
-  hints; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
+  hints; the taps on the day bar (the jump to the event under way from the white line and to a later event
+  from its mark, the lit row, whether a finger finds the bar), all-day events last in Up next and the mark of
+  an event at the end of the day inside the bar; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
   music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
   settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and
   its keypad. Also lying flat with the
