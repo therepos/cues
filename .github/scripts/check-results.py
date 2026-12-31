@@ -48,12 +48,14 @@ def main():
         print("FAIL no results file")
         return 1
     results = {}
-    for line in lines:
-        name, _, detail = line.partition(":")
-        results[name.strip()] = detail.strip()
-
     failures = []
     checked = []
+    twice = set()
+    for line in lines:
+        name, _, detail = line.partition(":")
+        if name.strip() in results:
+            twice.add(name.strip())
+        results[name.strip()] = detail.strip()
 
     def nums(detail):
         """The "key=123" pairs of a result line, as a dict of numbers."""
@@ -197,6 +199,10 @@ def main():
     check("layout_upright_dial", lambda d: sections(d, False) and row_centred(d)
           and nums(d).get("dial_size", 0) >= 0.55 * nums(d).get("panel_width", 10 ** 6),
           "the dial alone should be large, with the button row centred under it")
+
+    # A check answered twice would let one answer hide the other.
+    for name in sorted(twice & set(checked)):
+        failures.append(f"{name}: reported twice")
 
     if failures:
         print("FAIL")

@@ -14,8 +14,9 @@ on:
 permissions:
   contents: write
 
-# One job builds; the walkthroughs then run side by side, one per Android version; the last job
-# publishes. A push to main always runs both walkthroughs, and a release needs both to pass.
+# One job builds; the walkthroughs then run side by side, each Android version cut into three
+# parts on three emulators; the last job joins the parts and publishes. A push to main always
+# runs both versions, and a release needs every part of both to pass.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -82,16 +83,19 @@ jobs:
             app/build/reports/lint-results-debug.*
 
   # The app targets Android 16, where several rules differ from Android 14, so the same
-  # walkthrough runs on both, at the same time.
+  # walkthrough runs on both, at the same time. It is cut into three parts (PART in
+  # emulator-test.sh), each on its own emulator, so a run waits for the longest part only.
   walkthrough:
+    name: walkthrough (Android ${{ matrix.v.android }}, part ${{ matrix.part }})
     needs: build
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.android == '14' && '[{"api":34,"dir":"emulator"}]' || inputs.android == '16' && '[{"api":36,"dir":"emulator36"}]' || '[{"api":34,"dir":"emulator"},{"api":36,"dir":"emulator36"}]') }}
+        v: ${{ fromJSON(inputs.android == '14' && '[{"android":14,"api":34,"dir":"emulator"}]' || inputs.android == '16' && '[{"android":16,"api":36,"dir":"emulator36"}]' || '[{"android":14,"api":34,"dir":"emulator"},{"android":16,"api":36,"dir":"emulator36"}]') }}
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -113,12 +117,13 @@ jobs:
 
       - name: Run the app in an emulator
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          OUT_DIR: out/${{ matrix.dir }}
+          OUT_DIR: out/${{ matrix.v.dir }}
+          PART: ${{ matrix.part }}
         with:
-          api-level: ${{ matrix.api }}
+          api-level: ${{ matrix.v.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -129,9 +134,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.dir }}
+          name: ${{ matrix.v.dir }}-${{ matrix.part }}
           retention-days: 3
-          path: out/${{ matrix.dir }}/
+          path: out/${{ matrix.v.dir }}/
 
   publish:
     needs: [build, walkthrough]
@@ -148,21 +153,35 @@ jobs:
         with:
           name: built
 
+      # The three parts of each walkthrough land in one folder; no two parts write the same file.
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: emulator
+          pattern: emulator-*
+          merge-multiple: true
           path: out/emulator
 
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: emulator36
+          pattern: emulator36-*
+          merge-multiple: true
           path: out/emulator36
+
+      # Joins the parts into results.txt, steps.txt and cues_log.txt and writes verdict.txt.
+      # A part that left nothing fails the verdict: its checks are missing.
+      - name: Join the parts and give the verdict
+        if: always()
+        run: |
+          for d in ${{ inputs.android == '14' && 'emulator' || inputs.android == '16' && 'emulator36' || 'emulator emulator36' }}; do
+            echo "== $d"
+            python3 .github/scripts/merge-parts.py "out/$d" || true
+          done
 
       # Publishes a GitHub release when this is the main branch, the APK was signed in this
       # run (the signing key is stored in the repo secrets), the build and tests passed, and
-      # every check in both emulator walkthroughs passed (.github/scripts/check-results.py).
+      # every check in both emulator walkthroughs passed, all parts joined
+      # (.github/scripts/merge-parts.py, check-results.py).
       # The release carries Cues.apk for installing, and Google-Play-Cues.aab, the app
       # bundle Google Play takes, signed with the same key so both copies can update each other.
       - name: Publish release
