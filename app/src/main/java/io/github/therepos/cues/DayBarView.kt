@@ -12,8 +12,10 @@ import android.view.ViewConfiguration
 import kotlin.math.abs
 
 /**
- * The thin day bar over Up next: amber from the left for the part of the day already used,
- * marks for today's events, and a white line at the exact time. A tap on it jumps to an event
+ * The thin day bar over Up next: a white line at the exact time, amber from that line to the
+ * right end for the part of the day still left (it shrinks as the day goes, as the timer's ring
+ * drains), the dark track for the part used, and marks for today's events: dark on the amber
+ * for what is still to come, a quiet grey on the track for what is over. A tap on it jumps to an event
  * in the list below. The view is taller than the bar it draws, so that a finger finds it: the
  * bar is 8dp high, [CENTRE_DP] below the top of the view. DayPlan works out where everything goes.
  */
@@ -37,9 +39,9 @@ class DayBarView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val track = 0xFF2A2A2A.toInt()
-    private val used = context.getColor(R.color.accent)
-    private val pastMark = 0xFF7A5A1E.toInt()
-    private val laterMark = 0xFF8A8A8A.toInt()
+    private val left = context.getColor(R.color.accent)
+    private val aheadMark = 0xFF7A5A1E.toInt()
+    private val overMark = 0xFF4A4A4A.toInt()
     private val line = 0xFFFFFFFF.toInt()
 
     private var downX = 0f
@@ -117,10 +119,13 @@ class DayBarView @JvmOverloads constructor(
         clip.reset()
         clip.addRoundRect(box, radius, radius, Path.Direction.CW)
         canvas.clipPath(clip)
-        paint.color = used
-        canvas.drawRect(0f, top, nowX, top + bar, paint)
+        paint.color = left
+        // Nothing is left once the bar's time is over, the rounded end included; before it
+        // begins, everything is.
+        if (now < 1f) canvas.drawRect(if (now <= 0f) 0f else nowX, top, w, top + bar, paint)
         for (mark in marks) {
-            paint.color = if (mark.state == DayPlan.PAST) pastMark else laterMark
+            // The event under way is split at now by DayPlan: its part gone by is PAST.
+            paint.color = if (mark.state == DayPlan.PAST) overMark else aheadMark
             canvas.drawRect(DayPlan.barX(mark.from, w, inset), top, DayPlan.barX(mark.to, w, inset), top + bar, paint)
         }
         canvas.restoreToCount(save)

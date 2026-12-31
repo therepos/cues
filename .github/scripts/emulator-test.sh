@@ -228,6 +228,8 @@ result "review_log_opens_log_screen: $(focus) title=$(label 01g_log_screen_empty
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 find_scroll "hide what the lock screen hides"
+# The option can come to rest at the very bottom edge, with its note still below the screen.
+find_scroll "Follows your phone's lock screen notification setting"
 shot 01h_setup_lock_screen_option
 result "lock_screen_option: present=$(on_screen "hide what the lock screen hides") on=$(python3 .github/scripts/ui.py checked "hide what the lock screen hides") note=$(on_screen "Follows your phone's lock screen notification setting")"
 # 1d. The reading PIN: set by typing it twice (two that differ keep the dialog open), then "Set";

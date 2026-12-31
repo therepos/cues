@@ -211,9 +211,13 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
     events took both rows in sight and hid his event at 23:59: Up next "is not focusing on the next coming
     up" (31 Dec 2026). Up to 10; with more, the furthest coming ones are dropped, not the all-day ones. Without calendar access Up next is left out and the clock block takes its room;
     with no events it keeps its place and says "Nothing in the next 7 days".
-  - The day bar (`DayBarView`, drawn 8dp high, rounded): amber from the left for the part of the day used,
-    marks for today's timed events (past ones dark on the amber, later ones grey, the one under way split at
-    now), a white line a little taller than the bar at the exact time. It covers from the earlier of 07:00
+  - The day bar (`DayBarView`, drawn 8dp high, rounded): a white line a little taller than the bar at the
+    exact time; amber from that line to the right end, for the part of the day still left; the dark track
+    to its left, for the part used. Time runs left to right, so the amber starts full and shrinks toward the
+    right end. Marks for today's timed events: dark on the amber for those still to come, a quiet grey
+    (#4A4A4A) on the track for those over, the one under way split at the line. Amber was the part used at
+    first; the owner had it reversed (31 Dec 2026): amber should hold what is still ahead, the time and the
+    events left, as on the Timer button, where amber is also what is left. It covers from the earlier of 07:00
     and the first event (down to the hour) to the later of 23:00 and the last one (up to the hour); all-day
     events are not marked (`DayPlan`, unit-tested). It moves each minute.
   - The day bar is tappable. It was an overview only at first; the owner then wanted to jump from the bar to
