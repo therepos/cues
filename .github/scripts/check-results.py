@@ -3,6 +3,14 @@
 
 Each line of out/emulator/results.txt is "name: detail". A check passes when the
 detail does (or does not) show the charging screen as the top activity.
+
+  check-results.py results.txt                              every check is required: PASS or FAIL
+  check-results.py results.txt --parts 1,4                  a run of only these parts: PARTIAL or FAIL
+  check-results.py results.txt [--parts 1,4] --unfinished 4 these parts did not run to their end: FAIL
+
+In a run of only some parts the checks of the other parts have no result line and are left
+out; every line that is there is judged as usual. Such a run never reads PASS, so it can never
+be taken for the two full walkthroughs a release needs. merge-parts.py gives the options.
 """
 import re
 import sys
@@ -43,7 +51,19 @@ SHUT = [
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "out/emulator/results.txt"
+    args = sys.argv[1:]
+    options = {}
+    for flag in ("--parts", "--unfinished"):
+        if flag in args:
+            at = args.index(flag)
+            if at + 1 >= len(args):
+                print(f"FAIL {flag} needs a list of parts")
+                return 1
+            options[flag] = [p for p in args[at + 1].split(",") if p]
+            del args[at:at + 2]
+    partial = options.get("--parts")
+    unfinished = options.get("--unfinished", [])
+    path = args[0] if args else "out/emulator/results.txt"
     try:
         lines = open(path).read().splitlines()
     except OSError:
@@ -68,6 +88,9 @@ def main():
         return lambda d: all(nums(d).get(k) == v for k, v in expected.items())
 
     def check(name, ok, why):
+        if name not in results and partial:
+            # A run of only some parts: this check belongs to a part that was not asked for.
+            return
         checked.append(name)
         if name not in results:
             failures.append(f"{name}: missing")
@@ -411,11 +434,20 @@ def main():
     for name in sorted(twice & set(checked)):
         failures.append(f"{name}: reported twice")
 
+    # A part that did not run to its end may have left some of its lines out.
+    for part in unfinished:
+        failures.append(f"part {part}: did not run to its end (no \"part {part} complete\" line)")
+    if partial and not checked:
+        failures.append("no check has a result line")
+
     if failures:
-        print("FAIL")
+        print(f"FAIL parts {','.join(partial)} only" if partial else "FAIL")
         for f in failures:
             print("  " + f)
         return 1
+    if partial:
+        print(f"PARTIAL parts {','.join(partial)}: {len(set(checked))} checks passed, the other parts did not run")
+        return 0
     print(f"PASS {len(set(checked))} checks")
     return 0
 

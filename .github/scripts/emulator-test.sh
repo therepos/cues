@@ -2,22 +2,20 @@
 # Runs the debug build in an emulator, walks through every screen mode and saves
 # screenshots, UI text dumps and the crash log to out/emulator.
 #
-# The walkthrough is cut into three parts, so that three emulators can share it: PART=1, 2 or 3
+# The walkthrough is cut into four parts, so that four emulators can share it: PART=1, 2, 3 or 4
 # runs one part, and PART unset (or "all") runs everything in order on one emulator. Each part
-# starts on a fresh emulator and sets the state it needs itself (see the end of this file).
-# A part writes results-N.txt, steps-N.txt, cues_log-N.txt and so on; merge-parts.py joins them
-# and gives the verdict. Screenshots and screen dumps keep their names: no two parts share one.
+# starts on a fresh emulator and sets the state it needs itself (part_1 and so on, at the end of
+# this file). A part writes results-N.txt, steps-N.txt, cues_log-N.txt and so on; merge-parts.py
+# joins them and gives the verdict. Screenshots and screen dumps keep their names: no two parts
+# share one. The last line of results-N.txt is "part N complete": merge-parts.py asks for it, so
+# a part that stopped early fails the verdict even in a run of only some of the parts.
 set -u
 PKG=io.github.therepos.cues
 OUT=${OUT_DIR:-out/emulator}
 export OUT_DIR="$OUT"
 mkdir -p "$OUT"
 PART=${PART:-all}
-case "$PART" in
-  all) SFX="" ;;
-  1|2|3) SFX="-$PART" ;;
-  *) echo "PART must be 1, 2, 3 or all, not '$PART'"; exit 2 ;;
-esac
+if [ "$PART" = all ]; then SFX=""; else SFX="-$PART"; fi
 STEPS="$OUT/steps$SFX.txt"
 RESULTS="$OUT/results$SFX.txt"
 LOGCAT="$OUT/logcat$SFX.txt"
@@ -1155,61 +1153,96 @@ result "unlock_prompt_not_power_button: $prompt"
 }
 
 PIN_RAN=no
+
+# Which part runs which stretches. The parts are cut to take about as long as one another (8 to 9
+# minutes of steps each); the number of parts is also PARTS in merge-parts.py.
+part_all() {
+  stretch_setup
+  stretch_buttons
+  stretch_screens
+  stretch_lists_sideways
+  stretch_lists_upright
+  stretch_choosers
+  stretch_pomodoro
+  stretch_charger
+  stretch_battery_flat
+  stretch_pin_call
+  stretch_pause
+  checks_screens
+}
+
+# Part 1: the sample screens sideways and upright, lines, the button row and its strips.
+part_1() {
+  # Starts from: notification access given, the sample notifications posted, and the options
+  # as the setup stretch leaves them.
+  give_access
+  post_samples
+  open "digital,nocity,autoapps,focus25" 3
+  stretch_buttons
+  stretch_screens
+  checks_screens
+}
+
+# Part 2: setup, real notifications, the choosers and the pomodoro.
+part_2() {
+  # The setup stretch gives notification access and posts the sample notifications itself.
+  # After it, the options the choosers expect: three default buttons, message text on,
+  # nothing ticked or seen, the timer at rest.
+  stretch_setup
+  open "digital,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
+  stretch_choosers
+  stretch_pomodoro
+}
+
+# What the stretches that open Cues by themselves start from, as the setup, the choosers and the
+# pomodoro leave things: the shell as a ticked app, message text on, the default buttons, opening
+# without a charger and lying flat both off, the timer at rest, an empty log; Cues closed, the home screen showing. (Notification access and the sample
+# notifications less the parcel one, which the choosers swipe away, come before it.)
+start_closed() {
+  open "digital,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog" 3
+  adb shell input keyevent KEYCODE_HOME
+  sleep 1
+}
+
+# Part 3: the lists sideways, opening and closing by itself, and Pause.
+part_3() {
+  give_access
+  post_samples without_parcel
+  # The lists sideways come first, on the options of a fresh setup, before any step moves the
+  # tilt sensor or unplugs the charger.
+  open "digital,nocity,autoapps,focus25" 3
+  stretch_lists_sideways
+  start_closed
+  stretch_charger
+  stretch_battery_flat
+  # Pause reads the log: it starts from an empty one, with no app ticked.
+  open "autoapps,clearlog" 2
+  stretch_pause
+}
+
+# Part 4: the lists upright, then the locked phone, the reading PIN and the call.
+part_4() {
+  give_access
+  post_samples without_parcel
+  open "digital,nocity,autoapps,focus25" 3
+  stretch_lists_upright
+  start_closed
+  # Off the charger, so that the PIN stretch plugs it in afresh, as after the stretch without one.
+  adb shell dumpsys battery unplug
+  sleep 2
+  stretch_pin_call
+}
+
+if ! declare -F "part_$PART" > /dev/null; then
+  echo "PART must be a part's number or all, not '$PART'" | tee -a "$STEPS"
+  exit 2
+fi
 prepare
-case "$PART" in
-  all)
-    stretch_setup
-    stretch_buttons
-    stretch_screens
-    stretch_lists_sideways
-    stretch_lists_upright
-    stretch_choosers
-    stretch_pomodoro
-    stretch_charger
-    stretch_battery_flat
-    stretch_pin_call
-    stretch_pause
-    checks_screens
-    ;;
-  1)
-    # Starts from: notification access given, the sample notifications posted, and the options
-    # as the setup stretch leaves them.
-    give_access
-    post_samples
-    open "digital,nocity,autoapps,focus25" 3
-    stretch_buttons
-    stretch_screens
-    stretch_lists_sideways
-    stretch_pause
-    checks_screens
-    ;;
-  2)
-    # The setup stretch gives notification access and posts the sample notifications itself.
-    # After it, the options the choosers expect: three default buttons, message text on,
-    # nothing ticked or seen, the timer at rest.
-    stretch_setup
-    stretch_lists_upright
-    open "digital,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
-    stretch_choosers
-    stretch_pomodoro
-    ;;
-  3)
-    # Starts from what the first two parts leave behind: notification access, the sample
-    # notifications less the parcel one (swiped away in part 2), the shell as a ticked app,
-    # message text on, the default buttons, opening without a charger and lying flat both off,
-    # the timer at rest and hidden; Cues closed, the home screen showing.
-    give_access
-    post_samples without_parcel
-    open "digital,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog" 3
-    adb shell input keyevent KEYCODE_HOME
-    sleep 1
-    stretch_charger
-    stretch_battery_flat
-    stretch_pin_call
-    ;;
-esac
+"part_$PART"
 checks_log
 gzip -9 "$LOGCAT"
+# Not a result: the sign that this part ran to its end (see merge-parts.py).
+if [ "$PART" != all ]; then echo "part $PART complete" | tee -a "$RESULTS"; fi
 if [ "$PART" = all ]; then python3 .github/scripts/check-results.py "$RESULTS" | tee "$OUT/verdict.txt"; fi
 log "done"
 exit 0

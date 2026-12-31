@@ -10,6 +10,10 @@ on:
         type: choice
         default: both
         options: [both, "14", "16"]
+      parts:
+        description: "Parts of the walkthrough: all (needed for a release), or a list such as 3 or 1,4 for a quick branch check"
+        type: string
+        default: all
       preview:
         description: "Preview: build and sign only, no walkthrough, published as an untested pre-release"
         type: boolean
@@ -18,15 +22,19 @@ on:
 permissions:
   contents: write
 
-# One job builds; the walkthroughs then run side by side, each Android version cut into three
-# parts on three emulators; the last job joins the parts and publishes. A push to main always
-# runs both versions, and a release needs every part of both to pass.
+# One job builds; the walkthroughs then run side by side, each Android version cut into four
+# parts on four emulators; the last job joins the parts and publishes. A push to main always
+# runs every part of both versions, and a release needs every part of both to pass. A run
+# started by hand may ask for one version or for some of the parts only: it never publishes.
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
       build_number: ${{ steps.number.outputs.build_number }}
+      parts: ${{ steps.parts.outputs.parts }}
+      parts_list: ${{ steps.parts.outputs.parts_list }}
+      partial: ${{ steps.parts.outputs.partial }}
       signed: ${{ steps.key.outputs.signed }}
     steps:
       # GitHub counts runs per workflow file, so the count restarted at 1 when this file was
@@ -39,6 +47,14 @@ jobs:
           echo "build_number=$(( ${{ github.run_number }} + 33 ))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
+
+      # Which parts of the walkthrough this run makes: all of them on a push, or the ones asked
+      # for by hand. merge-parts.py knows how many parts there are and refuses anything else.
+      - name: Choose the parts of the walkthrough
+        id: parts
+        env:
+          ASKED: ${{ inputs.parts }}
+        run: python3 .github/scripts/merge-parts.py --list "${ASKED:-all}" | tee -a "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -87,20 +103,20 @@ jobs:
             app/build/reports/lint-results-debug.*
 
   # The app targets Android 16, where several rules differ from Android 14, so the same
-  # walkthrough runs on both, at the same time. It is cut into three parts (PART in
+  # walkthrough runs on both, at the same time. It is cut into four parts (PART in
   # emulator-test.sh), each on its own emulator, so a run waits for the longest part only.
   walkthrough:
     name: walkthrough (Android ${{ matrix.v.android }}, part ${{ matrix.part }})
     needs: build
     # A preview skips the walkthroughs: it is for looking at the interface on a phone, not for release.
-    if: always() && inputs.preview != true
+    if: always() && inputs.preview != true && needs.build.outputs.parts != ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         v: ${{ fromJSON(inputs.android == '14' && '[{"android":14,"api":34,"dir":"emulator"}]' || inputs.android == '16' && '[{"android":16,"api":36,"dir":"emulator36"}]' || '[{"android":14,"api":34,"dir":"emulator"},{"android":16,"api":36,"dir":"emulator36"}]') }}
-        part: [1, 2, 3]
+        part: ${{ fromJSON(needs.build.outputs.parts || '[1]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -158,7 +174,7 @@ jobs:
         with:
           name: built
 
-      # The three parts of each walkthrough land in one folder; no two parts write the same file.
+      # The parts of each walkthrough land in one folder; no two parts write the same file.
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -174,23 +190,27 @@ jobs:
           path: out/emulator36
 
       # Joins the parts into results.txt, steps.txt and cues_log.txt and writes verdict.txt.
-      # A part that left nothing fails the verdict: its checks are missing.
+      # A part that left nothing fails the verdict: its checks are missing, and so is its last
+      # line. A run of only some parts reads PARTIAL at best, never PASS.
       - name: Join the parts and give the verdict
         if: always() && inputs.preview != true
+        env:
+          PARTS: ${{ needs.build.outputs.parts_list }}
         run: |
           for d in ${{ inputs.android == '14' && 'emulator' || inputs.android == '16' && 'emulator36' || 'emulator emulator36' }}; do
             echo "== $d"
-            python3 .github/scripts/merge-parts.py "out/$d" || true
+            python3 .github/scripts/merge-parts.py "out/$d" --parts "${PARTS:-all}" || true
           done
 
       # Publishes a GitHub release when this is the main branch, the APK was signed in this
       # run (the signing key is stored in the repo secrets), the build and tests passed, and
       # every check in both emulator walkthroughs passed, all parts joined
-      # (.github/scripts/merge-parts.py, check-results.py).
+      # (.github/scripts/merge-parts.py, check-results.py). A run of only some of the parts never
+      # publishes, on main either: its verdicts do not read PASS, and it is refused here as well.
       # The release carries Cues.apk for installing, and Google-Play-Cues.aab, the app
       # bundle Google Play takes, signed with the same key so both copies can update each other.
       - name: Publish release
-        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && github.ref == 'refs/heads/main' && inputs.preview != true
+        if: needs.build.result == 'success' && needs.build.outputs.signed == 'yes' && github.ref == 'refs/heads/main' && inputs.preview != true && needs.build.outputs.partial == 'no'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

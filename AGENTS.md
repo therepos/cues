@@ -91,7 +91,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   a notification is `item_line` or, tapped open, `item_line_open`; a calendar event is `item_event`.
   `panel_attention` is one file for both orientations.
 - `.github/scripts/`: `emulator-test.sh` (walkthrough), `ui.py` (screen dump helper), `merge-parts.py` (joins
-  the walkthrough's three parts), `check-results.py` (pass/fail gate). Used only by the workflows.
+  the walkthrough's four parts), `check-results.py` (pass/fail gate). Used only by the workflows.
 - `PRIVACY.md`: the privacy policy, linked from the setup screen.
 - `store/`: Google Play. `GOOGLE-PLAY.md` (the owner's steps, listing text, form answers), `images/`
   (icon, feature graphic, screenshots) and `make-images.py`, which remakes them from the emulator screenshots.
@@ -101,9 +101,11 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Kotlin, plain Views, no androidx or other libraries. minSdk 31, target and compile SDK 36.
 - Cloud sessions cannot compile (Google's SDK hosts are unreachable): GitHub Actions builds and tests.
 - Every push to `main` runs `ci-build.yml` in three jobs: `build` (build, unit tests, lint), `walkthrough`
-  (the emulator walkthrough on Android 14 and Android 16, each cut into three parts on three emulators, six
-  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 12
-  minutes. It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
+  (the emulator walkthrough on Android 14 and Android 16, each cut into four parts on four emulators, eight
+  side by side) and `publish` (joins the parts, gives the verdicts, publishes). A run takes about 14
+  minutes: 4 for the build, about 9 for the longest part with its emulator's start, 1 to publish (it was
+  18 to 19 with three parts, 126 checks).
+  It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
 - Risky changes: push a branch and run `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes.
@@ -111,8 +113,14 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Spend runs with care, each is a quarter of an hour of waiting:
   - Put logic in pure functions and unit tests first; a walkthrough is for what only a phone can show.
   - Finish a group of related changes, re-read them for compile errors, then run once. Not one run per edit.
-  - While iterating on a branch, run one Android version (all three parts of it): `-f android=16` (or `14`).
-    Android 16 is the owner's. Run both before `main`; a run with one version never publishes.
+  - While iterating on a branch, run one Android version: `-f android=16` (or `14`). Android 16 is the
+    owner's. Run both before `main`; a run with one version never publishes.
+  - While iterating, run only the parts the change touches: `-f parts=3`, or `-f parts=1,4`; it combines
+    with the version (`-f android=16 -f parts=3`). Tests lists what each part holds. It saves emulators,
+    not waiting: every part takes about as long. Its verdict reads `PARTIAL parts 3: 25 checks passed`
+    at best, never `PASS`, and it never publishes, on `main` either. A part that was asked for and did
+    not run to its end fails it. Before `main`, run the full set (no `parts`, both versions): only that
+    shows a result line missing from a part, or a step that upset another part's stretch.
   - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
 - Preview, for the owner to look at a change to the interface on his phone before the full run:
@@ -128,7 +136,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   it ends. Seen once, with build 42.
 - Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
-  Those are the three parts joined; each part's own `results-N.txt`, `steps-N.txt` and `cues_log-N.txt` are there too.
+  Those are the parts joined (in a run of some parts, only those); each part's own `results-N.txt`, `steps-N.txt` and `cues_log-N.txt` are there too.
   Look at the screenshots, not only the verdict. The top level has the APK, `Google-Play-Cues.aab`,
   `aab_signature.txt` and `aab_check.txt` (Google's bundletool check and the bundle's manifest).
 - `ci-cleanup.yml` deletes branches already merged into `main`; `ci-build-output` is kept.
@@ -334,15 +342,26 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 
 - Every behaviour change gets a line in `.github/scripts/emulator-test.sh` (`result "<name>: ..."`) and a
   check in `.github/scripts/check-results.py`; pure logic gets a unit test.
-- The walkthrough runs in three parts, each on a fresh emulator (`PART=1|2|3`; unset runs all in order on one).
-  The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which:
-  part 1 the sample screens, lines, button row and strips, the lists sideways (`stretch_lists_sideways`) and
-  Pause (`stretch_pause`);
-  part 2 setup, the lists upright (`stretch_lists_upright`), real notifications, the choosers and the pomodoro;
-  part 3 opening and closing by itself, the PIN and the call.
+- The walkthrough runs in four parts, each on a fresh emulator (`PART=1|2|3|4`; unset runs all in order on one).
+  The steps are functions (`stretch_...`) and the end of `emulator-test.sh` says which part runs which
+  (`part_1` to `part_4`):
+  part 1 the sample screens sideways and upright, lines, the button row and its strips (`stretch_buttons`,
+  `stretch_screens`, and `checks_screens` on their dumps);
+  part 2 setup, real notifications, the choosers and the pomodoro;
+  part 3 the lists sideways (`stretch_lists_sideways`), opening and closing by itself on a charger and
+  without one, lying flat, and Pause (`stretch_pause`);
+  part 4 the lists upright (`stretch_lists_upright`), the locked phone, the reading PIN and the call.
 - A part starts from nothing: it sets the options, notification access and notifications it needs in its own
-  block at the end of the script. A new step goes into the stretch it belongs with; if it relies on state from
-  another part, set that state in the part's block. A new stretch goes into the shortest part (about 7 minutes each).
+  function at the end of the script (`start_closed` is the state parts 3 and 4 open by themselves from). A new
+  step goes into the stretch it belongs with; if it relies on state from another part, set that state in the
+  part's function. A new stretch goes into the shortest part (8 to 9 minutes of steps each; the times are in
+  each `steps-N.txt`). `stretch_buttons` and `stretch_screens` stay in one part: `checks_screens` reads the
+  dumps of both.
+- The number of parts is `PARTS` in `merge-parts.py` and the `part_N` functions; the workflow asks
+  `merge-parts.py --list`, so a fifth part needs no change to `ci-build.yml`.
+- A part ends `results-N.txt` with the line `part N complete`, which is not a result. `merge-parts.py` asks for
+  it from every part that ran: without it the verdict fails, in a run of some parts too (where missing result
+  lines alone cannot fail it, as nobody says which part owes which check).
 - A part writes `results-N.txt`, `steps-N.txt`, `cues_log-N.txt`; screenshots and dumps keep their names, so no
   two parts may use the same name. Checks on saved dumps (`checks_screens`) run in the part that saved them.
 - `merge-parts.py` joins the parts and runs `check-results.py`. A check with no result line fails, so a part that
@@ -368,16 +387,17 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   puts the timer back to idle, `short1` makes the work one minute long.
 - `ui.py layout` gives the clock side (the block, the button row, Up next's heading, bar and events) and the
   headings of the lists side; `ui.py sections` the lists side (`unused`: its room above NOW and below MAIL).
-- `stretch_pause` (in part 1) pauses for an hour with the real button; `nopause` ends a pause.
+- `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
   from a saved dump with `idtext <name> lock_hint`.
 - The keypad's digits are called "Digit 1" and so on (`tap_exact "Digit 1"`): a bare "1" is also what a count
   beside a heading says. A hidden line is called "<app>, message hidden".
-- The part with the PIN locks the phone three times (no reading PIN; a reading PIN; the option off), as
+- The part with the PIN (part 4) locks the phone three times (no reading PIN; a reading PIN; the option off), as
   options can only be set on an unlocked phone: `locksettings clear`, `wake`, the tokens, `set-pin`, sleep.
   `readpin=2580` and `noreadpin` set and remove the reading PIN; `followlock` and `nofollowlock` the option.
 - `showkeypad` shows the keypad on the next charging screen although nothing is hidden (`keypad_upright`).
-- `clearlog` empties the log; part 3 starts with it, so the log screen shows only what that part did.
+- `clearlog` empties the log; parts 3 and 4 start their opening by itself with it (`start_closed`), and part 3
+  uses it again before Pause, so each log screen shows only what its own stretch did.
 - A hold (`hold_on`) once failed to register on a slow emulator (the second hold on the Timer button, one run
   in three): `strip: shown` and `strip: hidden` in the Cues log say whether a strip opened.
 - Being carried is acted out with tilt readings that keep changing; one reading held still in a position Cues
@@ -407,7 +427,7 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   MAIL filling the lists side, fixed places, the timer in its button, Pause, the padlock and the eye in the
   button row, the reading PIN, the log, the lock screen rule). Before it, `v1.0.49` (NOW, MAIL and UP NEXT
   always on the screen together, each scrolling inside itself; "N more" in the headings; other apps in grey;
-  the amber opened line), the first through the three-part walkthrough. Before that, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
+  the amber opened line), the first through the walkthrough in parts (three then, four now). Before that, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
   choosers; "Last time it did not open"; reopening after the screen goes off at the unlock prompt). The owner
   has yet to try either.
 - Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
