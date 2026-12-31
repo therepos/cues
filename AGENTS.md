@@ -171,7 +171,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - NOW, MAIL and UP NEXT are always on the screen together. The lists side as a whole never scrolls: each
     section has a fixed heading and scrolls inside itself, with a soft fade at its bottom edge where that edge
     cuts through a row (`SectionScrollView`; none where it ends on a whole row). A section never ends on a
-    sliver of a row, which showed the edge of an icon and no text (`Sections.tidy`). An empty section is hidden and the others share its room; a short one gives its spare room away;
+    sliver of a row (under half of it), which showed the edge of an icon and no text (`Sections.tidy`). An
+    empty section is hidden and the others share its room; a short one gives its spare room away;
     every shown section keeps at least one row (`Sections.share`, unit-tested; `sizeSections()` applies it
     before each draw, as the room is only known after layout).
   - "N more" sits in each heading, right-aligned and grey: the rows out of sight before any scrolling
@@ -274,7 +275,9 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
   the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
 - Checked only in the emulator, not yet on the owner's phone: the lists (NOW, MAIL, UP NEXT), lines opening in
-  place, the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
+  place; the three sections always on the screen together and scrolling inside themselves, "N more" in the
+  headings, other apps' lines in grey, the amber opened line and how the other sections make room for it
+  sideways (not yet in a release); the button row and its strips, the buttons and apps choosers, "Last time it did not open"; and what the
   Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone. Also lying flat with the
   rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
   steps 4 and 5.

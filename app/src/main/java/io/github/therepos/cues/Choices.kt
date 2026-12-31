@@ -141,8 +141,8 @@ object Sections {
     }
 
     /**
-     * [height] without a sliver: when the last row in sight would show less than two fifths of
-     * itself (an edge of its icon and no text), the section ends on the row before it.
+     * [height] without a sliver: when the last row in sight would show less than half of itself
+     * (an edge of its icon and no text to read), the section ends on the row before it.
      * Never less than one row. [openExtra] as in [share], for the section with the opened line.
      */
     fun tidy(height: Int, row: Int, count: Int, openExtra: Int = 0): Int {
@@ -151,7 +151,7 @@ object Sections {
         val rows = height - extra
         if (rows <= row) return height
         val part = rows % row
-        return if (part * 5 < row * 2) height - part else height
+        return if (part * 2 < row) height - part else height
     }
 
     /**

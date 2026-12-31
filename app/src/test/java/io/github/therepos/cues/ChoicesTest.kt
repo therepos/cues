@@ -187,8 +187,9 @@ class ChoicesTest {
         // A quarter of the next row shows only the edge of its icon: end on the row before.
         assertEquals(36, Sections.tidy(45, 36, 5))
         assertEquals(72, Sections.tidy(80, 36, 5))
-        // From two fifths of a row the text can be read: keep it.
-        assertEquals(87, Sections.tidy(87, 36, 5))
+        assertEquals(72, Sections.tidy(87, 36, 5))
+        // From half a row the text can be read: keep it.
+        assertEquals(90, Sections.tidy(90, 36, 5))
         assertEquals(100, Sections.tidy(100, 36, 10))
         // Whole rows, a section that shows everything and a hidden one stay as they are.
         assertEquals(72, Sections.tidy(72, 36, 5))
