@@ -191,10 +191,11 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   - Clock side, top to bottom: the clock block, the button row, Up next. Lists side: NOW, then MAIL.
     Up next is back under the clock because the everyday use is watching the day while working, without
     opening the calendar, and there was no room for a bar for the current event on the lists side.
-  - Positions are fixed so that nothing jumps between clock styles: the clock block and Up next get their
-    heights in code (`clockBlockDp`, `upNextDp`, repeated from `panel_time.xml` as `UP_NEXT_DP` and
-    `BUTTON_AREA_DP`), whatever the clock style and whether the timer runs. Only the clock itself (the digits,
-    or the dial) is sized to fit its block. The digital clock is centred in its block; the date row (date
+  - Positions are fixed so that nothing jumps between clock styles: Up next has a set height (`upNextDp`,
+    its rows counted in `nextRows`), the button row too, and the clock block takes what they leave of the
+    height sideways and a set share of it upright (`applyOptions`), whatever the clock style and whether the
+    timer runs. Only the clock itself (the digits, or the dial) is sized to fit its block, once the block
+    has been laid out (`sizeBeforeDraw`). The digital clock is centred in its block; the date row (date
     left, second city right) stays above the digits; the dial keeps its windows and its city caption.
     Emulator checks `fixed_positions_sideways` and `fixed_positions_upright`.
   - Up next: the heading with "N more", a thin day bar, then the events, scrolling inside themselves: 2 rows
@@ -377,6 +378,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   `readpin=2580` and `noreadpin` set and remove the reading PIN; `followlock` and `nofollowlock` the option.
 - `showkeypad` shows the keypad on the next charging screen although nothing is hidden (`keypad_upright`).
 - `clearlog` empties the log; part 3 starts with it, so the log screen shows only what that part did.
+- A hold (`hold_on`) once failed to register on a slow emulator (the second hold on the Timer button, one run
+  in three): `strip: shown` and `strip: hidden` in the Cues log say whether a strip opened.
 - Being carried is acted out with tilt readings that keep changing; one reading held still in a position Cues
   shows for is a turn, not a pick-up.
 - `info_...` results are not part of the verdict: what the emulator lets the Music, Sound mode, Do not disturb
