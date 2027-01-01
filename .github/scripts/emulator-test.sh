@@ -372,7 +372,8 @@ result "timer_button_steps: $b0 -> $b1 -> $b2 -> $(desc "Timer, ")"
 result "timer_block_gone: old_timer=$(hasx 02l_timer_running "Pomodoro timer") pills=$(( $(hasx 02l_timer_running "Short break") + $(hasx 02l_timer_running "Focus, ") )) $(focus)"
 hold_on "Timer, " && sleep 1
 shot 02n_timer_strip
-result "timer_hold_shows_strip: time=$(grep -c "\] 2[0-9]:[0-9][0-9]$" "$OUT/02n_timer_strip.txt") round=$(label 02n_timer_strip "Round 1 of 4") skip=$(label 02n_timer_strip Skip) reset=$(label 02n_timer_strip Reset) close=$(label 02n_timer_strip Close) battery=$(has 02n_timer_strip "Battery ")"
+# The time left is 24:59 or a little less. Not "2[0-9]:": from 20:00 on a sample event's own time reads like that.
+result "timer_hold_shows_strip: time=$(grep -c "\] 2[45]:[0-9][0-9]$" "$OUT/02n_timer_strip.txt") round=$(label 02n_timer_strip "Round 1 of 4") skip=$(label 02n_timer_strip Skip) reset=$(label 02n_timer_strip Reset) close=$(label 02n_timer_strip Close) battery=$(has 02n_timer_strip "Battery ")"
 tap_exact "Skip" && sleep 2
 shot 02o_timer_strip_after_skip
 result "timer_skip_goes_to_the_break: time=$(grep -c "\] [0-4]:[0-9][0-9]$" "$OUT/02o_timer_strip_after_skip.txt") round=$(label 02o_timer_strip_after_skip "Round 1 of 4")"
@@ -591,8 +592,12 @@ bar_line() { adb logcat -d -s Cues:I 2>/dev/null | grep -o "bar: now=[0-9.]* lat
 # before; the line on the day bar is white and nothing in Up next is red.
 open "live,quiet,notbusy,digital,nocity,previews,defaultbuttons,landscape,demo,standby"
 shot 50_land_live_quiet
-rawshot
 live_at_rest=$(python3 .github/scripts/ui.py liveline 50_land_live_quiet)
+# Lines reach the screen a moment after it opens: look again if the line is not there yet.
+for again in 1 2 3; do
+  case "$live_at_rest" in lines=0*) sleep 2; shot 50_land_live_quiet; live_at_rest=$(python3 .github/scripts/ui.py liveline 50_land_live_quiet) ;; *) break ;; esac
+done
+rawshot
 log "live line: $live_at_rest"
 result "live_line_shows: $(echo "$live_at_rest" | sed -e 's/name=Voice Memo /name_ok=1 /' -e 's/word=Live /word_ok=1 /' -e 's/clock=[0-9][0-9]:[0-9][0-9]$/clock_ok=1/') described=$(has 50_land_live_quiet "Voice Memo, live") red=$(red_in 50_land_live_quiet "desc:Voice Memo, live") now_count=$(num "$(sections 50_land_live_quiet)" now_count) now_more=$(num "$(sections 50_land_live_quiet)" now_more)"
 result "tracker_white_without_event: line=$(bar_line) red=$(red_in 50_land_live_quiet id:day_bar) under_way=$(has 50_land_live_quiet "min left") first_event_red=$(red_in 50_land_live_quiet event:0)"

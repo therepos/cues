@@ -495,6 +495,9 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   down past the screen's edge (build 70 published nothing for that, with the app itself right).
 - `stretch_calendar` (part 2) puts two calendars on the phone with `content insert`, one set to show and one
   not, each with an event, and takes them away again.
+- The sample events show their own times, which move with the clock: a check that looks for a time on the
+  screen must not match them (from 20:00 "2[0-9]:" matched an event as well as the timer, and build 73
+  published nothing).
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
