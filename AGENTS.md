@@ -147,6 +147,9 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   change to a workflow file while the run is going: GitHub will not tag the older commit. Nothing is wrong with
   the app; start the run again on `main` (`gh workflow run ci-build.yml --ref main`) and keep `main` still until
   it ends. Seen once, with build 42.
+- A part that leaves nothing (`results-N.txt` missing, every check of it `missing`) while its job reads
+  success: the runner failed to fetch the emulator (`Error reading Zip content` in the job's log). Nothing is
+  wrong with the app; start the run again on `main`. Seen with build 72.
 - Results land on the `ci-build-output` branch: `emulator/` (Android 14) and `emulator36/` (Android 16), each with
   `verdict.txt`, `results.txt`, screenshots, screen dumps and `cues_log.txt` (why the screen opened or not).
   Those are the parts joined (in a run of some parts, only those); each part's own `results-N.txt`, `steps-N.txt` and `cues_log-N.txt` are there too.
