@@ -323,7 +323,9 @@ def main():
         if not all(k in n for k in ("gap", "nav", "density")):
             return False
         least = max(n["nav"], 24 * n["density"] // 160)
-        return least - 3 <= n["gap"] <= least + 3
+        # The shift against burn-in can push the content up to 3dp past the bottom of the screen,
+        # where the dump cuts it off: the gap then reads that much smaller.
+        return least - 3 * n["density"] // 160 - 3 <= n["gap"] <= least + 3
 
     check("bottom_gap_upright", bottom_clear,
           "upright the lists should end clear of the phone's own buttons, at least 24dp above the edge")
