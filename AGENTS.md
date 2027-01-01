@@ -116,8 +116,13 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
   So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
-- Risky changes: push a branch and run `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes.
-  Fast-forward `main` once both walkthroughs pass.
+- Which changes get a trial run on a branch first (the owner, 1 Jan 2027): one that changes how the charging
+  screen looks or when Cues opens or closes does, as a pass on `main` publishes at once, before anyone has
+  looked at the screenshots, and checks can pass while a screen looks wrong. Push a branch and run
+  `gh workflow run ci-build.yml --ref <branch>`; a branch never publishes. Look at the screenshots, then
+  fast-forward `main` once both walkthroughs pass.
+- A small, contained change (the launcher icon, a wording, a colour value) goes straight to `main`: a run that
+  fails there publishes nothing, and it saves a run of a quarter of an hour.
 - Spend runs with care, each is a quarter of an hour of waiting:
   - Put logic in pure functions and unit tests first; a walkthrough is for what only a phone can show.
   - Finish a group of related changes, re-read them for compile errors, then run once. Not one run per edit.
