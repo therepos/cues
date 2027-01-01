@@ -381,8 +381,10 @@ These apply in every therepos repo. This repo's own rules, outside this section,
     the main thread. Set, changed or removed under the option, without the old PIN: the options screen is only
     reached on an unlocked phone. With none set, the eye says "Set a reading PIN in the Cues options".
   - "Open app" still asks for the phone's own unlock, as before (`afterUnlock`).
-- The launcher icon (`ic_launcher_fg.xml`) is a clock ring cut into four parts with a dot at the centre, on black
-  like the screen: the top part is full amber, the others fade round the clock. The owner chose it to sit beside
+- The launcher icon (`ic_launcher_fg.xml`) is a clock ring cut into four parts with a red dot at the centre (the red
+  of what is happening now), on a dark tile (`ic_launcher_bg.xml`, #2A2A2D fading down to #121214 in the part that shows). The tile was
+  pure black; the owner missed the subtly raised edge that Stacks's tile has, which the phone adds and pure black
+  hides (1 Jan 2027). The artwork itself stays flat: he rejected an edge drawn on the ring. On the ring: the top part is full amber, the others fade round the clock. The owner chose it to sit beside
   Stacks and Places: flat colours, one bold shape, no glow or gradients, every part on the circle. It is drawn at
   the scale of the Stacks icon and a touch larger, as a circle looks smaller than an angular mark.
   `store/make-images.py` draws the same mark (`draw_mark`): change both together.

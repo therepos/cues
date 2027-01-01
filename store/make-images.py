@@ -48,6 +48,8 @@ def font(size, weight):
 
 
 MARK = [(0xF2, 0xB5, 0x44), (0xB9, 0x8A, 0x33), (0x7D, 0x5D, 0x22), (0x46, 0x34, 0x13)]  # top, right, bottom, left
+DOT = (0xFF, 0x5A, 0x4F)  # the red of what is happening now
+TILE = [(0x30, 0x30, 0x33), (0x0C, 0x0C, 0x0E)]  # res/drawable/ic_launcher_bg.xml, top and bottom
 
 
 def draw_mark(img, cx, cy, unit):
@@ -63,13 +65,17 @@ def draw_mark(img, cx, cy, unit):
     for (dx, dy), start, colour in zip([(0, -1), (1, 0), (0, 1), (-1, 0)], [225, 315, 45, 135], MARK):
         x, y = cx + dx * apart, cy + dy * apart
         d.arc([x - outer, y - outer, x + outer, y + outer], start, start + 90, fill=colour, width=round(width))
-    d.ellipse([cx - dot, cy - dot, cx + dot, cy + dot], fill=MARK[0])
+    d.ellipse([cx - dot, cy - dot, cx + dot, cy + dot], fill=DOT)
 
 
 def make_icon():
     big = 2048
+    # The tile fades over the whole 108 units; the launcher shows the middle 72 of them.
     img = Image.new("RGBA", (big, big), (0, 0, 0, 255))
-    # The launcher shows the middle 72 of the 108 units.
+    d = ImageDraw.Draw(img)
+    for y in range(big):
+        t = (18 + 72 * y / big) / 108
+        d.line([(0, y), (big, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(*TILE)) + (255,))
     draw_mark(img, big / 2, big / 2, big / 72)
     img.resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "icon-512.png"))
 
