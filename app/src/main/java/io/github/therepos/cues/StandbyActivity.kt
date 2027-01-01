@@ -1017,7 +1017,9 @@ class StandbyActivity : Activity() {
         io.execute {
             val found = ArrayList<PlanEvent>()
             try {
-                // From the start of today, for the day bar, to a week ahead.
+                // From the start of today, for the day bar, to a week ahead. Only from calendars
+                // set to show in the phone's calendar app: one switched off there is left out here
+                // too, although the phone still keeps its events.
                 val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
                 ContentUris.appendId(builder, dayStart)
                 ContentUris.appendId(builder, now + 7L * 24 * 60 * 60 * 1000)
@@ -1027,7 +1029,7 @@ class StandbyActivity : Activity() {
                         CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
                         CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY
                     ),
-                    null, null,
+                    "${CalendarContract.Instances.VISIBLE} = 1", null,
                     "${CalendarContract.Instances.BEGIN} ASC"
                 )?.use { c ->
                     while (c.moveToNext() && found.size < MAX_INSTANCES) {

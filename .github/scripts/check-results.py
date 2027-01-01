@@ -381,6 +381,9 @@ def main():
           "upright the screen should start just under the camera, the date at the top of the clock block")
     check("top_gap_upright_dial", lambda d: 0 <= nums(d).get("gap_dp", 999) <= 16,
           "upright the dial screen should start just under the camera")
+    check("hidden_calendar_left_out", lambda d: nums(d).get("shown", 0) >= 1 and nums(d).get("hidden", 1) == 0
+          and nums(d).get("calendars", 0) == 2,
+          "Up next should list the event of a calendar set to show and leave out the one switched off")
     for name in ("event_under_way_first_sideways", "event_under_way_first_upright"):
         check(name, lambda d: nums(d).get("left", 0) >= 1
               and 0 < nums(d).get("under_way_top", 0) < nums(d).get("coming_top", 0),

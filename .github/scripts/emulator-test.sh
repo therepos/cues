@@ -800,6 +800,28 @@ result "buttons_summary: $(desc "Music, Sound mode")"
 open "defaultbuttons" 2
 }
 
+# A calendar switched off in the phone's calendar app is left out of Up next: two calendars are
+# put on the phone, one set to show and one not, each with an event two hours from now.
+stretch_calendar() {
+local cal="content://com.android.calendar/calendars?caller_is_syncadapter=true\&account_name=cuestest\&account_type=LOCAL"
+local name show id at
+for name in CuesShown CuesHidden; do
+  show=1; [ "$name" = CuesHidden ] && show=0
+  adb shell "content insert --uri $cal --bind account_name:s:cuestest --bind account_type:s:LOCAL --bind name:s:$name --bind calendar_displayName:s:$name --bind ownerAccount:s:cuestest --bind calendar_access_level:i:700 --bind sync_events:i:1 --bind visible:i:$show" >> "$STEPS" 2>&1
+  id=$(adb shell "content query --uri content://com.android.calendar/calendars --projection _id:name" 2>/dev/null | tr -d '\r' | grep "name=$name\$" | grep -o "_id=[0-9]*" | tail -1 | cut -d= -f2)
+  at=$(( $(adb shell date +%s | tr -d '\r') * 1000 + 7200000 ))
+  log "calendar $name: id ${id:-none}, shows $show"
+  [ -n "$id" ] && adb shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$id --bind title:s:${name}Event --bind dtstart:l:$at --bind dtend:l:$(( at + 3600000 )) --bind eventTimezone:s:UTC" >> "$STEPS" 2>&1
+done
+sleep 2
+open "digital,nocity,portrait,standby" 4
+shot 62_calendar_switched_off
+result "hidden_calendar_left_out: shown=$(has 62_calendar_switched_off "CuesShownEvent") hidden=$(has 62_calendar_switched_off "CuesHiddenEvent") calendars=$(adb shell "content query --uri content://com.android.calendar/calendars --projection name" 2>/dev/null | grep -c "name=Cues")"
+# Both calendars go again, so the steps after this find an empty calendar as before.
+adb shell "content delete --uri $cal --where \"account_name='cuestest'\"" >> "$STEPS" 2>&1
+open "digital,nocity" 2
+}
+
 # The pomodoro running out, with Cues showing and with Cues closed.
 stretch_pomodoro() {
 # 18. The stage ends while the screen is showing (1 minute of work): the button goes on to the break.
@@ -1407,6 +1429,7 @@ part_2() {
   stretch_setup
   open "digital,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips" 3
   stretch_choosers
+  stretch_calendar
   stretch_pomodoro
 }
 

@@ -239,6 +239,10 @@ These apply in every therepos repo. This repo's own rules, outside this section,
     events took both rows in sight and hid his event at 23:59: Up next "is not focusing on the next coming
     up" (31 Dec 2026). Up to 10; with more, the furthest coming ones are dropped, not the all-day ones. Without calendar access Up next is left out and the clock block takes its room;
     with no events it keeps its place and says "Nothing in the next 7 days".
+  - Up next reads only calendars set to show in the phone's calendar app (`Instances.VISIBLE`): the phone
+    keeps the events of a calendar switched off there, and birthdays from one the owner had switched off
+    showed up. Not known: whether Samsung Calendar records its ticks in that column; if they still show, add a
+    chooser of calendars in Cues. Emulator check `hidden_calendar_left_out`.
   - The day bar (`DayBarView`, drawn 8dp high, rounded): a white line a little taller than the bar at the
     exact time; amber from that line to the right end, for the part of the day still left; the dark track
     to its left, for the part used. Time runs left to right, so the amber starts full and shrinks toward the
@@ -486,6 +490,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   phone's own buttons as it read it, and the room it keeps at the bottom. `bottom_gap_upright` measures that
   room in the dump, where it reads up to 3dp smaller when the shift against burn-in has moved the content
   down past the screen's edge (build 70 published nothing for that, with the app itself right).
+- `stretch_calendar` (part 2) puts two calendars on the phone with `content insert`, one set to show and one
+  not, each with an event, and takes them away again.
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
