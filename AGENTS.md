@@ -216,6 +216,12 @@ These apply in every therepos repo. This repo's own rules, outside this section,
     has been laid out (`sizeBeforeDraw`). The digital clock is centred in its block; the date row (date
     left, second city right) stays above the digits; the dial keeps its windows and its city caption.
     Emulator checks `fixed_positions_sideways` and `fixed_positions_upright`.
+  - Upright the screen starts 10dp under the camera (`TOP_DP`; it was 56dp), and the digital clock sits at
+    the top of its block with the spare room under the digits, not centred in it: the owner found the top
+    of the screen wasted (1 Jan 2027, mock 34, his choice D). He chose this over moving the button row and
+    Up next up with the digital clock, so they stay where the dial screen has them. While the rotate button
+    shows, the content starts 56dp down, clear of it (`updateRotateButton`). Sideways nothing changed.
+    Emulator checks `top_gap_upright` and `top_gap_upright_dial`.
   - Up next: the heading with "N more", a thin day bar, then the events, scrolling inside themselves: 2 rows
     sideways, 2 or 3 upright. The event under way comes first, bold, with "24 min left" in soft amber and no
     time of its own; then the coming ones, nearest first, the first of them with its time in amber; today's

@@ -783,6 +783,9 @@ class StandbyActivity : Activity() {
         val blockParams = clockBlock.layoutParams as LinearLayout.LayoutParams
         val blockHeight = if (landscape) 0 else dp(uprightBlockDp())
         val blockWeight = if (landscape) 1f else 0f
+        // Upright the digital clock sits at the top of its block, close under the camera, and
+        // the room it does not need is left under the digits; the dial fills the block anyway.
+        clockBlock.gravity = if (landscape || analog) Gravity.CENTER_VERTICAL else Gravity.TOP
         if (blockParams.height != blockHeight || blockParams.weight != blockWeight) {
             blockParams.height = blockHeight
             blockParams.weight = blockWeight
@@ -844,6 +847,14 @@ class StandbyActivity : Activity() {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         }
         rotateButton.visibility = if (known || forcedOrient != null) View.GONE else View.VISIBLE
+        // Upright the screen starts close under the camera; the rotate button, when it shows,
+        // sits in that corner, so the content then starts below it.
+        if (!landscape) {
+            val top = dp(if (rotateButton.visibility == View.VISIBLE) TOP_WITH_ROTATE_DP else TOP_DP)
+            if (content.paddingTop != top) {
+                content.setPadding(content.paddingLeft, top, content.paddingRight, content.paddingBottom)
+            }
+        }
     }
 
     /** Off the charger, an automatic session ends after the time set in the options. */
@@ -2222,6 +2233,9 @@ class StandbyActivity : Activity() {
 
         /** The date row over the digital clock, and the city under the dial. */
         private const val DATE_ROW_DP = 28f
+        // The room above the content upright: little, and more while the rotate button shows.
+        private const val TOP_DP = 10f
+        private const val TOP_WITH_ROTATE_DP = 56f
 
         /** Calendar entries read for the day bar and Up next together. */
         private const val MAX_INSTANCES = 200

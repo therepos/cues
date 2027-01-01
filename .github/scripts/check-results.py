@@ -361,6 +361,11 @@ def main():
     for name in ("fixed_positions_sideways", "fixed_positions_upright"):
         check(name, lambda d: 0 <= nums(d).get("most_moved", 999) <= 2 * TOL and nums(d).get("row_top", 0) > 0,
               "the button row and Up next should sit at the same place in every clock style, timer running or not")
+    check("top_gap_upright", lambda d: 0 <= nums(d).get("gap_dp", 999) <= 16
+          and 0 <= nums(d).get("date_below_block", 999) <= 4,
+          "upright the screen should start just under the camera, the date at the top of the clock block")
+    check("top_gap_upright_dial", lambda d: 0 <= nums(d).get("gap_dp", 999) <= 16,
+          "upright the dial screen should start just under the camera")
     for name in ("event_under_way_first_sideways", "event_under_way_first_upright"):
         check(name, lambda d: nums(d).get("left", 0) >= 1
               and 0 < nums(d).get("under_way_top", 0) < nums(d).get("coming_top", 0),

@@ -1301,6 +1301,14 @@ moved() {
 }
 result "fixed_positions_sideways: most_moved=$(moved 02_land_digital 03_land_digital_timer_running 04_land_analog 05_land_analog_timer_running) row_top=$(num "$(python3 .github/scripts/ui.py layout 02_land_digital)" row_top)"
 result "fixed_positions_upright: most_moved=$(moved 12_port_digital 13_port_digital_timer_running 14_port_analog_timer_running 15_port_analog) row_top=$(num "$(python3 .github/scripts/ui.py layout 12_port_digital)" row_top)"
+# Upright the screen starts close under the camera (128 px in the emulator), and the digital clock
+# sits at the top of its block.
+top_gap() {
+  local l; l=$(python3 .github/scripts/ui.py layout "$1")
+  echo "gap_dp=$(( ($(num "$l" panel_top) - 128) * 160 / $(adb shell wm density | grep -o "[0-9]*" | tail -1) )) date_below_block=$(( $(num "$l" date_top) - $(num "$l" block_top) ))"
+}
+result "top_gap_upright: $(top_gap 12_port_digital)"
+result "top_gap_upright_dial: $(top_gap 15_port_analog | cut -d' ' -f1)"
 # The event under way comes first in Up next, in bold with the time it has left and no time of its own.
 under_way() { echo "left=$(has "$1" "min left") under_way_top=$(python3 .github/scripts/ui.py box "$1" "Budget review with finance" | cut -d' ' -f2) coming_top=$(python3 .github/scripts/ui.py box "$1" "Dinner with family" | cut -d' ' -f2)"; }
 result "event_under_way_first_sideways: $(under_way 02_land_digital)"
