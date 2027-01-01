@@ -426,6 +426,8 @@ result "swipe_clears_sample_line: jia_hui=$(has 11_after_swipe_demo "Jia Hui") m
 # 12-14. Portrait
 open "digital,city,portrait,demo,standby"
 shot 12_port_digital
+# How high the phone's own buttons would reach at the bottom, as Cues read it (pixels).
+nav_px=$(adb logcat -d -s Cues:I 2>/dev/null | grep -o "layout: nav=[0-9]*" | tail -1 | cut -d= -f2)
 # 12b. Upright the padlock is in the button row too: a tap locks, a tap anywhere else then only
 # says how to unlock, and holding the padlock unlocks.
 open "longhints" 2
@@ -1022,6 +1024,8 @@ shot 30_flat_after_rotate
 # The top heading of the lists side is NOW; Up next, on the clock side, must keep clear of it as well.
 rotate_clear() { echo "$1[next:$(python3 .github/scripts/ui.py clear "$1" next_more rotate_button 31) now:$(python3 .github/scripts/ui.py clear "$1" now_more rotate_button 31)]"; }
 result "more_clear_of_rotate_button: $(rotate_clear 29_flat_on_charger) $(rotate_clear 30_flat_after_rotate)"
+# Sideways the rotate button is in the corner; upright it is a circle of the button row, before the padlock.
+result "rotate_button_place: [$(python3 .github/scripts/ui.py rotate 29_flat_on_charger)] [$(python3 .github/scripts/ui.py rotate 30_flat_after_rotate)]"
 
 # 30b. Both options on: opens lying flat without a charger; with the flat option off it stays shut
 wake
@@ -1309,6 +1313,12 @@ top_gap() {
 }
 result "top_gap_upright: $(top_gap 12_port_digital)"
 result "top_gap_upright_dial: $(top_gap 15_port_analog | cut -d' ' -f1)"
+# Upright the lists end clear of where the phone's own buttons sit, and at least 24dp above the edge.
+bottom_gap() {
+  local box; box=$(python3 .github/scripts/ui.py idbox "$1" content)
+  echo "gap=$(( $(echo "$box" | cut -d' ' -f4) - $(num "$(sections "$1")" lists_bottom) )) nav=${nav_px:--1} density=$(adb shell wm density | grep -o "[0-9]*" | tail -1)"
+}
+result "bottom_gap_upright: $(bottom_gap 12_port_digital)"
 # The event under way comes first in Up next, in bold with the time it has left and no time of its own.
 under_way() { echo "left=$(has "$1" "min left") under_way_top=$(python3 .github/scripts/ui.py box "$1" "Budget review with finance" | cut -d' ' -f2) coming_top=$(python3 .github/scripts/ui.py box "$1" "Dinner with family" | cut -d' ' -f2)"; }
 result "event_under_way_first_sideways: $(under_way 02_land_digital)"

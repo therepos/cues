@@ -104,6 +104,7 @@ class StandbyActivity : Activity() {
     private lateinit var eyeButton: ImageView
     private lateinit var keypad: LinearLayout
     private lateinit var rotateButton: ImageView
+    private var rowRotate: ImageView? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var io: ExecutorService = Executors.newSingleThreadExecutor()
@@ -620,6 +621,17 @@ class StandbyActivity : Activity() {
         root.setOnApplyWindowInsetsListener { view, insets ->
             val cut = insets.getInsets(WindowInsets.Type.displayCutout())
             view.setPadding(cut.left, cut.top, cut.right, cut.bottom)
+            if (!landscape) {
+                // Upright the content ends clear of where the phone's own buttons sit, although
+                // they are hidden: with them at the bottom it ran close to the edge.
+                val nav = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+                val bottom = maxOf(dp(BOTTOM_DP), nav - cut.bottom)
+                val inner = view.findViewById<View>(R.id.content)
+                if (inner != null && inner.paddingBottom != bottom) {
+                    inner.setPadding(inner.paddingLeft, inner.paddingTop, inner.paddingRight, bottom)
+                }
+                DockLog.say("layout: nav=$nav bottom=$bottom")
+            }
             insets
         }
         root.requestApplyInsets()
@@ -714,15 +726,7 @@ class StandbyActivity : Activity() {
         rotateButton = findViewById(R.id.rotate_button)
         clockView.typeface = displayFace
 
-        rotateButton.setOnClickListener {
-            // Lying flat the phone cannot tell which way is up, so the layout is turned by hand.
-            manualRotation = true
-            requestedOrientation = if (landscape) {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            }
-        }
+        rotateButton.setOnClickListener { turnByHand() }
 
         // The padlock is the last circle of the button row, which lies under the shield: a touch
         // on the padlock goes through to it, any other touch stops at the shield.
@@ -837,7 +841,21 @@ class StandbyActivity : Activity() {
         clockView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp.coerceIn(40f, 220f))
     }
 
-    /** The rotate button only shows when the tilt sensor cannot tell how the phone is turned. */
+    /** Lying flat the phone cannot tell which way is up, so the layout is turned by hand. */
+    private fun turnByHand() {
+        manualRotation = true
+        requestedOrientation = if (landscape) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+    }
+
+    /**
+     * The rotate button only shows when the tilt sensor cannot tell how the phone is turned.
+     * Sideways it sits in the top corner; upright it is a circle of the button row, so that the
+     * screen can start right under the camera.
+     */
     private fun updateRotateButton() {
         val o = DockState.orientation
         val known = o == OrientationClassifier.LANDSCAPE || o == OrientationClassifier.UPRIGHT
@@ -846,13 +864,30 @@ class StandbyActivity : Activity() {
             manualRotation = false
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         }
-        rotateButton.visibility = if (known || forcedOrient != null) View.GONE else View.VISIBLE
-        // Upright the screen starts close under the camera; the rotate button, when it shows,
-        // sits in that corner, so the content then starts below it.
-        if (!landscape) {
-            val top = dp(if (rotateButton.visibility == View.VISIBLE) TOP_WITH_ROTATE_DP else TOP_DP)
-            if (content.paddingTop != top) {
-                content.setPadding(content.paddingLeft, top, content.paddingRight, content.paddingBottom)
+        val needed = !(known || forcedOrient != null)
+        rotateButton.visibility = if (needed && landscape) View.VISIBLE else View.GONE
+        rowRotate?.visibility = if (needed && !landscape) View.VISIBLE else View.GONE
+        fitButtonRow()
+    }
+
+    /**
+     * The circles of the button row stand 6dp apart. With the eye and the rotate button both
+     * showing there can be seven of them, more than a narrow screen holds: they then move closer.
+     */
+    private fun fitButtonRow() {
+        val shown = (0 until buttonRow.childCount).map { buttonRow.getChildAt(it) }
+            .filter { it.visibility != View.GONE }
+        if (shown.size < 2) return
+        val widthDp = usableSizeDp().first
+        val roomDp = if (landscape) (widthDp - 64f - 28f) * 0.46f else widthDp - 56f
+        val gapDp = ((roomDp - 48f * shown.size) / (shown.size - 1)).coerceIn(-4f, 6f)
+        val gap = (gapDp * resources.displayMetrics.density).toInt()
+        for ((i, view) in shown.withIndex()) {
+            val params = view.layoutParams as LinearLayout.LayoutParams
+            val want = if (i == 0) 0 else gap
+            if (params.marginStart != want) {
+                params.marginStart = want
+                view.layoutParams = params
             }
         }
     }
@@ -1308,6 +1343,19 @@ class StandbyActivity : Activity() {
         eyeParams.marginStart = dp(6f)
         buttonRow.addView(eye, eyeParams)
         eyeButton = eye
+        // The rotate button, upright only and only while it is needed (updateRotateButton).
+        val rotate = ImageView(this)
+        rotate.id = R.id.rotate_row
+        rotate.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        rotate.setPadding(eyePad, eyePad, eyePad, eyePad)
+        rotate.isClickable = true
+        rotate.setOnClickListener { turnByHand() }
+        rotate.visibility = View.GONE
+        styleButton(rotate, R.drawable.ic_rotate, false, true, "Rotate layout")
+        val rotateParams = LinearLayout.LayoutParams(dp(48f), dp(48f))
+        rotateParams.marginStart = dp(6f)
+        buttonRow.addView(rotate, rotateParams)
+        rowRotate = rotate
         updateEye()
         // The padlock is always the last circle: a tap locks touches, a hold unlocks them.
         val lock = ImageView(this)
@@ -1329,6 +1377,7 @@ class StandbyActivity : Activity() {
         lockButton = lock
         builtButtons = chosen
         setLocked(locked)
+        updateRotateButton()
     }
 
     private fun styleButton(view: ImageView, icon: Int, on: Boolean, enabled: Boolean, description: String) {
@@ -1957,6 +2006,7 @@ class StandbyActivity : Activity() {
         val description = if (reading) "Hide messages" else "Show hidden messages"
         styleButton(eyeButton, if (reading) R.drawable.ic_eye else R.drawable.ic_eye_off, reading, true, description)
         eyeButton.tooltipText = description
+        fitButtonRow()
     }
 
     /**
@@ -2233,9 +2283,8 @@ class StandbyActivity : Activity() {
 
         /** The date row over the digital clock, and the city under the dial. */
         private const val DATE_ROW_DP = 28f
-        // The room above the content upright: little, and more while the rotate button shows.
-        private const val TOP_DP = 10f
-        private const val TOP_WITH_ROTATE_DP = 56f
+        // Upright the content ends at least this far above the bottom edge.
+        private const val BOTTOM_DP = 24f
 
         /** Calendar entries read for the day bar and Up next together. */
         private const val MAX_INSTANCES = 200

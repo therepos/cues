@@ -67,7 +67,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   - `StandbyActivity.kt`: the charging screen. Clock side, top to bottom: the clock block, the button row
     (battery circle, up to three chosen buttons, the eye when something is hidden, the padlock) and Up next
     (the day bar and the events). Lists side: NOW and MAIL, one line each, sized by `sizeSections()`. Also the
-    touch lock, the hint above the button row, the strips, the keypad for the reading PIN and the rotate button.
+    touch lock, the hint above the button row, the strips, the keypad for the reading PIN and the rotate button
+    (in the corner sideways, in the button row upright).
   - `Choices.kt`: pure and unit-tested. `ButtonChoice` (which buttons, their order, the limit of 3),
     `AttentionApps` (which apps count), `Sections` (the split into NOW and MAIL with the other apps last,
     live lines first, `share`: the height each section gets, `tidy`: no sliver of a row at its end, `fill`: spare whole rows
@@ -219,9 +220,16 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   - Upright the screen starts 10dp under the camera (`TOP_DP`; it was 56dp), and the digital clock sits at
     the top of its block with the spare room under the digits, not centred in it: the owner found the top
     of the screen wasted (1 Jan 2027, mock 34, his choice D). He chose this over moving the button row and
-    Up next up with the digital clock, so they stay where the dial screen has them. While the rotate button
-    shows, the content starts 56dp down, clear of it (`updateRotateButton`). Sideways nothing changed.
+    Up next up with the digital clock, so they stay where the dial screen has them. Sideways nothing changed.
     Emulator checks `top_gap_upright` and `top_gap_upright_dial`.
+  - Upright the rotate button, when it shows, is a circle of the button row, before the padlock
+    (`rotate_row`; sideways it stays in the top corner, `rotate_button`). In the corner it kept the content
+    56dp down, and it shows whenever Cues is not reading the tilt (the preview, and once the watch has ended),
+    so the owner still saw the gap on `v1.0.68` (1 Jan 2027, mock 35, his choice E). With the eye and the
+    rotate button both showing the row can hold seven circles: they then move closer (`fitButtonRow`).
+  - Upright the content ends clear of where the phone's own buttons sit although they are hidden, and at
+    least 24dp above the edge (`BOTTOM_DP`, set with the cut-out padding): on his phone, with three buttons
+    at the bottom, MAIL ran close to the edge. Emulator checks `bottom_gap_upright` and `rotate_button_place`.
   - Up next: the heading with "N more", a thin day bar, then the events, scrolling inside themselves: 2 rows
     sideways, 2 or 3 upright. The event under way comes first, bold, with "24 min left" in soft amber and no
     time of its own; then the coming ones, nearest first, the first of them with its time in amber; today's
@@ -471,6 +479,9 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   hand, where the emulator has it; it is not part of the verdict. It got no line (build 64): that
   notification is not flagged as ongoing (`flags=LOCAL_ONLY`), so not every app's activity in progress is
   an ongoing notification. The path from a real ongoing notification to a line has only unit tests.
+- `ui.py rotate <dump>` says where the rotate button is (`corner`, `in_row`) and whether the screen is upright.
+  Cues logs `layout: nav=<pixels> bottom=<pixels>` each time the upright screen is laid out: the height of the
+  phone's own buttons as it read it, and the room it keeps at the bottom.
 - `longhints` also keeps the row lit after a tap on the day bar, long enough for a screenshot.
 - `stretch_pause` (in part 3) pauses for an hour with the real button; `nopause` ends a pause.
 - Hints go after 2 seconds: `longhints` keeps them 12 seconds, to capture one (`shorthints` ends it); read one
@@ -508,8 +519,9 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.68` (upright the screen starts close under the camera and the digital clock sits at the
-  top of its block; not yet seen on the owner's phone, above all whether the date clears his camera). Before it, `v1.0.66` (the launcher icon on a dark tile that fades, with a red dot; not yet seen on the owner's
+- Latest release: `v1.0.70` (upright the rotate button in the button row and room kept at the bottom; not yet
+  seen on the owner's phone). Before it, `v1.0.68` (upright the screen starts close under the camera and the digital clock sits at the
+  top of its block; the owner still saw the gap, as the rotate button was showing). Before it, `v1.0.66` (the launcher icon on a dark tile that fades, with a red dot; not yet seen on the owner's
   phone, above all whether the tile's edge shows). Before it, `v1.0.65` (Up next with the coming events before the all-day ones; the day bar tappable, with amber as
   the time left; red for what is happening now: the live line, the event under way and the line on the day bar),
   the first published by the four-part walkthrough. Before it, `v1.0.57` (the whole plan of 31 Dec 2026: Up next under the clock with its day bar, NOW and

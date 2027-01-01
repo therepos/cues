@@ -314,7 +314,20 @@ def main():
           "after five wrong reading PINs the keypad should make you wait and take no PIN until then")
     check("keypad_upright", lambda d: want(title=1, cancel=1, delete=1, digits=10, overlap=0)(d),
           "upright the keypad should show every key and cover nothing of the lists")
-    check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d and "second=none" not in d
+    check("rotate_button_place", lambda d: d.count("[upright=0 corner=1 in_row=0]") == 1
+          and d.count("[upright=1 corner=0 in_row=1]") == 1,
+          "the rotate button should be in the corner sideways and in the button row upright")
+
+    def bottom_clear(d):
+        n = nums(d)
+        if not all(k in n for k in ("gap", "nav", "density")):
+            return False
+        least = max(n["nav"], 24 * n["density"] // 160)
+        return least - 3 <= n["gap"] <= least + 3
+
+    check("bottom_gap_upright", bottom_clear,
+          "upright the lists should end clear of the phone's own buttons, at least 24dp above the edge")
+    check("more_clear_of_rotate_button", lambda d: "overlap=1" not in d
           and d.count("overlap=0") >= 2,
           "the N more beside the top heading should stay out of the rotate button")
 

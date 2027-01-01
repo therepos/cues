@@ -4,4 +4,6 @@
     <item name="lock_button" type="id" />
     <!-- The eye before it, which shows hidden messages after the reading PIN. -->
     <item name="eye_button" type="id" />
+    <!-- The rotate button upright, in the button row before the padlock (sideways it is in the corner). -->
+    <item name="rotate_row" type="id" />
 </resources>

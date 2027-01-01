@@ -344,6 +344,17 @@ def padlock(name):
             f"battery_height={battery[3] - battery[1]} sizes={len(sizes)}")
 
 
+def rotate(name):
+    """Where the rotate button is in the saved dump <name>: in the corner, or in the button row."""
+    boxes, order = saved_boxes(name)
+    corner, inrow, row, lock = (boxes.get(k) for k in ("rotate_button", "rotate_row", "button_row", "lock_button"))
+    whole = max((b for _, b, _ in order), key=lambda b: (b[2] - b[0]) * (b[3] - b[1]), default=None)
+    upright = int(bool(whole) and whole[3] - whole[1] > whole[2] - whole[0])
+    inside = int(bool(inrow and row and lock) and row[0] <= inrow[0] and inrow[2] <= lock[0]
+                 and row[1] <= inrow[1] and inrow[3] <= row[3])
+    return f"upright={upright} corner={int(bool(corner))} in_row={inside}"
+
+
 def clear_of(name, a, b, inset):
     """Whether node <a> stays out of the picture of node <b>."""
     boxes, _ = saved_boxes(name)
@@ -408,6 +419,9 @@ def main():
         return 0
     if cmd == "padlock":
         print(padlock(arg))
+        return 0
+    if cmd == "rotate":
+        print(rotate(arg))
         return 0
     if cmd == "clear":
         print(clear_of(arg, sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 0))
