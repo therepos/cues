@@ -57,8 +57,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 ## Working with the owner
 
 - Nothing here can be tested on his phone: name what he should try there.
-- Do not log that he saw or liked something (1 Jan 2027): this file is for rules and for what is still
-  unchecked. When he confirms a thing on his phone, take it off the unchecked list in Status and add nothing.
+- Do not log here that he saw or liked something, nor the history of releases, which GitHub holds
+  (1 Jan 2027): this file is for what a later session needs in order to build.
 
 ## Layout
 
@@ -520,22 +520,6 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 
 ## Status
 
-- The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
-  `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
-  and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.71` (upright the rotate button in the button row and room kept at the bottom). Before it, `v1.0.68` (upright the screen starts close under the camera and the digital clock sits at the
-  top of its block; the owner still saw the gap, as the rotate button was showing). Before it, `v1.0.66` (the launcher icon on a dark tile that fades, with a red dot; not yet seen on the owner's
-  phone, above all whether the tile's edge shows). Before it, `v1.0.65` (Up next with the coming events before the all-day ones; the day bar tappable, with amber as
-  the time left; red for what is happening now: the live line, the event under way and the line on the day bar),
-  the first published by the four-part walkthrough. Before it, `v1.0.57` (the whole plan of 31 Dec 2026: Up next under the clock with its day bar, NOW and
-  MAIL filling the lists side, fixed places, the timer in its button, Pause, the padlock and the eye in the
-  button row, the reading PIN, the log, the lock screen rule). Before it, `v1.0.49` (NOW, MAIL and UP NEXT
-  always on the screen together, each scrolling inside itself; "N more" in the headings; other apps in grey;
-  the amber opened line), the first through the walkthrough in parts (three then, four now). Before that, `v1.0.43` (the new launcher icon) and `v1.0.40` (one-line lists NOW, MAIL and UP NEXT; the button row with the battery circle; the buttons and apps
-  choosers; "Last time it did not open"; reopening after the screen goes off at the unlock prompt). The owner
-  has yet to try either.
-- Latest release before the rename: `v1.0.30` (stays shut during a call, while covered on a charger and after a charger drop-out; 'closed by the user' ends at every lock). The owner has yet to confirm on his phone that it now opens after every lock, and that it still opens on his charger with the proximity rule. Earlier: `v1.0.27` stopped opening while the screen switches off; `v1.0.25` put the clock in the phone's own font; `v1.0.23` added lying flat without a charger; `v1.0.20` was the first with `Google-Play-Cues.aab`; `v1.0.18` was the first targeting Android 16).
-- In `store/images/` only `icon-512.png` shows the new launcher icon: the feature graphic and the screenshots are older and wait until Google Play is taken up.
 - Lying flat opens without a charger too when both options are on (the owner asked for it).
 - By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
   the charger it closes after the chosen minutes and then also waits for an unlock; off the charger it only
@@ -543,31 +527,6 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - Known limit: on a charger the phone is kept awake to watch the tilt sensor for 10 minutes after the screen
   goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
   the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
-- Checked only in the emulator, not yet on the owner's phone: the lists (NOW, MAIL, UP NEXT), lines opening in
-  place; the three sections always on the screen together and scrolling inside themselves, "N more" in the
-  headings, other apps' lines in grey, the amber opened line and how the other sections make room for it
-  sideways; the button row and its strips, the buttons and apps choosers; and what the
-  Music, Sound mode, Do not disturb and Torch buttons do on a Samsung phone (in the emulator "Mute" also
-  switches do not disturb on, and from Android 15 a request for do not disturb from an app becomes a mode of
-  that app's own rather than the phone's main switch: on Samsung neither is known). Also everything built on
-  31 Dec 2026: Up next under the clock with its day bar, read from his real calendar (events under way,
-  all-day events, the bar's range); the fixed places of the button row and Up next on his screen; NOW and
-  MAIL filling the lists side; the timer in its button and its strip; Pause and Resume; the padlock and the
-  eye in the button row; the new icons and the
-  hints; the taps on the day bar (the jump to the event under way from the white line and to a later event
-  from its mark, the lit row, whether a finger finds the bar), all-day events last in Up next and the mark of
-  an event at the end of the day inside the bar; amber as the time left on the day bar; red for what is
-  happening now (the event under way, the line on the day bar: whether the red line reads well against the
-  amber on his screen); the live line, above all whether Samsung's Voice Recorder posts an ongoing
-  notification while recording and whether it carries a stopwatch (without one the time counts from when
-  Cues first saw it; if it is not flagged ongoing there is no line at all, and it shows as an ordinary
-  line with the app's own name, as before), whether the line goes when the recording ends or is paused, and the "Show as"
-  dialog with Samsung's keyboard; the live line on a locked phone was not walked through at all; the log; the turn off the charger (the emulator's readings are perfectly still, a hand's are not);
-  music players left out; and above all whether Samsung keeps its lock screen notification choices in the two
-  settings Cues reads, and so whether lines are hidden when his lock screen hides them; the reading PIN and
-  its keypad. Also lying flat with the
-  rotate button, the pomodoro chime and vibration, work-profile notifications, and Samsung's pages for setup
-  steps 4 and 5.
 - Decided by the owner: the analog hands stay drawn over the date and second-city windows. With the windows on
   top the hands nearly vanish at times like 9:15.
 - Google Play: publishing free as threeminuteslab (registered with ACRA) through a US$25 organisation account,
@@ -580,3 +539,4 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   the Play copy and the GitHub APK update each other; never let Google generate the key), and a contact email in
   `PRIVACY.md` before review. Tips or donations inside the app must go through Play billing; a link outside the
   app is allowed.
+- In `store/images/` only `icon-512.png` shows the new launcher icon: the feature graphic and the screenshots are older and wait until Google Play is taken up.
