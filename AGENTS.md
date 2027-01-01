@@ -3,7 +3,7 @@
 Cues is an Android app (`io.github.therepos.cues`) that shows a clock, the next calendar events and the
 notifications that need attention while the phone rests on a charger or stand, like iPhone StandBy.
 The owner is non-technical and uses a Samsung S25 Ultra on Android 16. Releases are APKs on GitHub;
-Google Play is planned (see Status).
+Google Play is planned (see Plans).
 
 <!-- BEGIN shared: only edit in therepos/.github -->
 ## Shared rules
@@ -518,17 +518,25 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   perhaps the package registered in his Android Developer Console taking effect. Keep the steps above for when
   it is blocked again.
 
-## Status
+## By design
 
-- Lying flat opens without a charger too when both options are on (the owner asked for it).
-- By design, not faults: after the power button switches Cues off it stays shut until the next unlock; off
+Not faults: do not fix these.
+
+- After the power button switches Cues off it stays shut until the next unlock; off
   the charger it closes after the chosen minutes and then also waits for an unlock; off the charger it only
   watches for 20 seconds after a lock; a stand flatter than about 30 degrees does not count as standing.
-- Known limit: on a charger the phone is kept awake to watch the tilt sensor for 10 minutes after the screen
-  goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
-  the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
+- Lying flat opens without a charger too when both options are on (the owner asked for it).
 - Decided by the owner: the analog hands stay drawn over the date and second-city windows. With the windows on
   top the hands nearly vanish at times like 9:15.
+
+## Known limits
+
+- On a charger the phone is kept awake to watch the tilt sensor for 10 minutes after the screen
+  goes off. After that, standing it up without touching the screen may not open Cues until the next lock;
+  the same goes for a phone set to lock itself 10 minutes or more after its screen goes off.
+
+## Plans
+
 - Google Play: publishing free as threeminuteslab (registered with ACRA) through a US$25 organisation account,
   which needs a D-U-N-S number and avoids the 12-tester rule. The app side is ready (`store/`). Waiting on the
   owner: D&B correcting the address on the existing D-U-N-S number (asked 29 Dec 2026), then the Play Console
