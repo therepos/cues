@@ -521,8 +521,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - The app was called Dockby (`com.ry4nyeo.dockby`, repo `therepos/dockby`) up to `v1.0.30`; older releases carry
   `Dockby.apk`. Renamed to Cues in December 2026: a different app to the phone, so the owner uninstalls Dockby
   and sets Cues up again. `io.github.therepos.cues` is registered in his Android Developer Console with the same key.
-- Latest release: `v1.0.71` (upright the rotate button in the button row and room kept at the bottom; not yet
-  seen on the owner's phone). Before it, `v1.0.68` (upright the screen starts close under the camera and the digital clock sits at the
+- Latest release: `v1.0.71` (upright the rotate button in the button row and room kept at the bottom; the owner
+  saw it on his phone and found the upright screen good, 1 Jan 2027). Before it, `v1.0.68` (upright the screen starts close under the camera and the digital clock sits at the
   top of its block; the owner still saw the gap, as the rotate button was showing). Before it, `v1.0.66` (the launcher icon on a dark tile that fades, with a red dot; not yet seen on the owner's
   phone, above all whether the tile's edge shows). Before it, `v1.0.65` (Up next with the coming events before the all-day ones; the day bar tappable, with amber as
   the time left; red for what is happening now: the live line, the event under way and the line on the day bar),
