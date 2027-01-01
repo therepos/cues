@@ -1,0 +1,17 @@
+[181,116][2347,201] Log
+[181,212][2347,263] When Cues opened, closed, or did not open, and why. Newest first. Kept on this phone only.
+[181,263][2347,353] TODAY
+[181,382][333,431] 18:43
+[407,379][2347,432] Did not open: switched off with the power button, waits for the next unlock
+[181,487][333,536] 18:43
+[407,484][2347,537] Closed: switched off with the power button
+[181,592][333,641] 18:43
+[407,589][2347,642] Opened: sideways, charging
+[181,697][333,746] 18:43
+[407,694][2347,747] Closed: you left it
+[181,802][333,851] 18:43
+[407,799][2347,852] Opened: sideways, charging
+[181,907][333,956] 18:43
+[407,904][2347,957] Closed: you left it
+[181,1012][333,1061] 18:43
+[407,1009][2347,1062] Opened: sideways, charging

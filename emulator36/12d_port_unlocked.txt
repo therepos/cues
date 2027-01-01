@@ -1,0 +1,54 @@
+[82,159][724,222] Friday 1 January
+[756,164][1014,221] London 18:49
+[97,227][999,665] 18:49
+[203,776][329,902] Battery 100 percent, charging
+[344,776][470,902] Music, paused. Hold for more
+[485,776][611,902] Sound mode: sound
+[626,776][752,902] Timer, work, 24 minutes left. Hold for more
+[767,776][893,902] Lock touches
+[82,928][232,971] UP NEXT
+[253,928][1014,971] 1 more
+[82,947][1014,1031] Today's events. Tap to jump to one
+[82,1023][1014,1118] Budget review with finance, under way, 24 min left
+[171,1045][840,1092] Budget review with finance
+[861,1047][1014,1090] 24 min left
+[171,1138][287,1189] 20:23
+[313,1140][1014,1187] Dinner with family
+[171,1233][287,1284] 22:53
+[313,1235][1014,1282] Badminton with Marcus
+[82,1355][162,1398] NOW
+[183,1353][230,1400] 2
+[82,1408][1014,1503] Jia Hui, Messages
+[171,1428][461,1479] Jia Hui
+[482,1430][919,1477] Can you call me back before 5? It is about tomorrow.
+[940,1433][1014,1474] 2 min
+[82,1503][1014,1598] Marcus, Phone
+[171,1523][461,1574] Marcus
+[482,1525][919,1572] Missed call
+[940,1528][1014,1569] 8 min
+[82,1598][1014,1693] Reminder, Calendar
+[171,1618][455,1669] Reminder
+[476,1620][902,1667] Renew road tax this week
+[923,1623][1014,1664] 55 min
+[82,1693][1014,1788] Your parcel is out for delivery, Shopping
+[171,1713][475,1764] Your parcel is out for delivery
+[496,1715][952,1762] Arriving today before 6pm
+[973,1718][1014,1759] 1 h
+[82,1788][1014,1883] Morning briefing, News
+[171,1808][475,1859] Morning briefing
+[496,1810][952,1857] Five things to know today
+[973,1813][1014,1854] 2 h
+[82,1909][167,1952] MAIL
+[188,1907][235,1954] 3
+[82,1962][1014,2057] Client finance team, Work mail
+[171,1982][461,2033] Client finance team
+[482,1984][919,2031] Re: Draft report. Comments attached, please reply today.
+[940,1987][1014,2028] 9 min
+[82,2057][1014,2152] Building management, Mail
+[171,2077][455,2128] Building management
+[476,2079][902,2126] Lift maintenance notice for Monday
+[923,2082][1014,2123] 24 min
+[82,2152][1014,2247] Badminton club, Mail
+[171,2172][455,2223] Badminton club
+[476,2174][902,2221] Court booking confirmed for Thursday 8pm
+[923,2177][1014,2218] 47 min

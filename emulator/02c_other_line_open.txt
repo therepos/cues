@@ -1,0 +1,45 @@
+[212,63][1145,126] Friday 1 January
+[236,131][1120,559] 18:42
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][365,775] UP NEXT
+[386,732][1145,775] 2 more
+[212,751][1145,835] Today's events. Tap to jump to one
+[212,827][1145,922] Budget review with finance, under way, 24 min left
+[301,849][971,896] Budget review with finance
+[992,851][1145,894] 24 min left
+[301,942][417,993] 20:16
+[443,944][1145,991] Dinner with family
+[1219,73][1302,116] NOW
+[1323,71][1370,118] 2
+[1391,73][2316,116] 2 more
+[1219,126][2316,221] Jia Hui, Messages
+[1308,146][1664,197] Jia Hui
+[1685,148][2221,195] Can you call me back before 5? It is about tomorrow.
+[2242,151][2316,192] 2 min
+[1219,221][2316,316] Marcus, Phone
+[1308,241][1664,292] Marcus
+[1685,243][2221,290] Missed call
+[2242,246][2316,287] 8 min
+[1219,316][2316,411] Reminder, Calendar
+[1308,336][1658,387] Reminder
+[1679,338][2204,385] Renew road tax this week
+[2225,341][2316,382] 55 min
+[1219,470][1308,513] MAIL
+[1329,468][1376,515] 3
+[1219,531][2316,819] Client finance team, Work mail
+[1334,558][2195,609] Client finance team · Work mail
+[2216,563][2290,604] 9 min
+[1334,626][2290,677] Re: Draft report. Comments attached, please reply today.
+[1334,698][1551,793] Open app
+[1219,827][2316,922] Building management, Mail
+[1308,847][1658,898] Building management
+[1679,849][2204,896] Lift maintenance notice for Monday
+[2225,852][2316,893] 24 min
+[1219,922][2316,1017] Badminton club, Mail
+[1308,942][1658,993] Badminton club
+[1679,944][2204,991] Court booking confirmed for Thursday 8pm
+[2225,947][2316,988] 47 min

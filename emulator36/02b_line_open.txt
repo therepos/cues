@@ -1,0 +1,46 @@
+[212,63][1145,126] Friday 1 January
+[231,131][1126,559] 18:42
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][362,775] UP NEXT
+[383,732][1145,775] 2 more
+[212,751][1145,835] Today's events. Tap to jump to one
+[212,827][1145,922] Budget review with finance, under way, 24 min left
+[301,849][971,896] Budget review with finance
+[992,851][1145,894] 24 min left
+[301,942][417,993] 20:16
+[443,944][1145,991] Dinner with family
+[1219,73][1299,116] NOW
+[1320,71][1367,118] 2
+[1219,134][2316,470] Jia Hui, Messages
+[1334,161][2195,212] Jia Hui · Messages
+[2216,166][2290,207] 2 min
+[1334,229][2290,328] Can you call me back before 5? It is about tomorrow.
+I will be at my desk until then.
+[1334,349][1551,444] Open app
+[1219,478][2316,573] Marcus, Phone
+[1308,498][1664,549] Marcus
+[1685,500][2221,547] Missed call
+[2242,503][2316,544] 8 min
+[1219,573][2316,668] Reminder, Calendar
+[1308,593][1658,644] Reminder
+[1679,595][2204,642] Renew road tax this week
+[2225,598][2316,639] 55 min
+[1219,668][2316,763] Your parcel is out for delivery, Shopping
+[1308,688][1678,739] Your parcel is out for delivery
+[1699,690][2254,737] Arriving today before 6pm
+[2275,693][2316,734] 1 h
+[1219,763][2316,843] Morning briefing, News
+[1308,783][1678,834] Morning briefing
+[1699,785][2254,832] Five things to know today
+[2275,788][2316,829] 2 h
+[1219,869][1304,912] MAIL
+[1325,867][1372,914] 3
+[1393,869][2316,912] 2 more
+[1219,922][2316,1017] Client finance team, Work mail
+[1308,942][1664,993] Client finance team
+[1685,944][2221,991] Re: Draft report. Comments attached, please reply today.
+[2242,947][2316,988] 9 min

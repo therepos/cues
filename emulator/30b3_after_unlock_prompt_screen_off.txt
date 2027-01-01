@@ -1,0 +1,33 @@
+[212,63][1145,126] Friday 1 January
+[236,131][1120,559] 18:48
+[263,580][389,706] Battery 100 percent, charging
+[404,580][530,706] Music, paused. Hold for more
+[545,580][671,706] Sound mode: sound
+[686,580][812,706] Timer, not running. Hold for more
+[827,580][953,706] Show hidden messages
+[968,580][1094,706] Lock touches
+[212,732][365,775] UP NEXT
+[212,751][1145,835] Today's events. Tap to jump to one
+[301,849][1145,896] Nothing in the next 7 days
+[1219,73][1302,116] NOW
+[1323,71][1370,118] 4
+[1219,126][2316,221] Shell, message hidden
+[1308,146][1664,197] Shell
+[1685,148][2221,195] ••••••
+[2242,151][2316,192] 5 min
+[1219,221][2316,316] Shell, message hidden
+[1308,241][1664,292] Shell
+[1685,243][2221,290] ••••••
+[2242,246][2316,287] 5 min
+[1219,316][2316,411] Shell, message hidden
+[1308,336][1664,387] Shell
+[1685,338][2221,385] ••••••
+[2242,341][2316,382] 5 min
+[1219,411][2316,506] Shell, message hidden
+[1308,431][1664,482] Shell
+[1685,433][2221,480] ••••••
+[2242,436][2316,477] 5 min
+[1219,506][2316,601] Android System, message hidden
+[1308,526][1664,577] Android System
+[1685,528][2221,575] ••••••
+[2242,531][2316,572] 6 min

@@ -1,0 +1,4 @@
+[53,181][1027,266] Log
+[53,277][1027,371] When Cues opened, closed, or did not open, and why. Newest first. Kept on this phone only.
+[53,371][1027,498] Nothing yet
+[53,551][1027,688] COPY

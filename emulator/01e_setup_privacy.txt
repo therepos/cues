@@ -1,0 +1,15 @@
+[53,128][1027,228] Chime when time is up
+[53,228][1027,375] Vibrate when time is up
+[53,449][1027,495] TOUCH LOCK
+[53,495][1027,642] Lock touches after 10 seconds
+[53,716][1027,762] HOW TO USE
+[53,783][1027,877] Timer: tap to start or pause, hold to reset, double-tap to skip to the next session. Tap 25, 5 or 15 to switch session.
+[53,898][1027,1035] Notifications: tap a line to read the whole message, tap Open app to go to it, swipe sideways to clear it from the phone.
+[53,1056][1027,1279] Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute. Tap Timer to start or pause and hold it for more. Tap the padlock to lock touches and hold it to unlock.
+[53,1300][1027,1437] Padlock (top corner): tap to lock touches, hold to unlock. The arrows next to it turn the layout when the phone lies flat.
+[53,1500][1027,1637] PREVIEW CUES NOW
+[53,1658][1027,1795] PREVIEW WITH SAMPLE CONTENT
+[53,1869][1027,1915] PRIVACY
+[53,1936][1027,2030] Cues works entirely on this phone. It has no internet access, shows no ads and collects nothing about you.
+[53,2051][1027,2188] READ THE PRIVACY POLICY
+[53,2241][1027,2284] Cues 1.0.74

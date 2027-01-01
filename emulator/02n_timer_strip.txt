@@ -1,0 +1,51 @@
+[217,55][1150,118] Friday 1 January
+[241,123][1125,551] 18:46
+[306,606][413,663] 24:36
+[445,613][626,657] Round 1 of 4
+[648,587][795,682] Skip
+[806,587][972,682] Reset
+[972,580][1082,690] Close
+[217,724][370,767] UP NEXT
+[391,724][1150,767] 2 more
+[217,743][1150,827] Today's events. Tap to jump to one
+[217,819][1150,914] Budget review with finance, under way, 24 min left
+[306,841][976,888] Budget review with finance
+[997,843][1150,886] 24 min left
+[306,934][422,985] 20:20
+[448,936][1150,983] Dinner with family
+[1224,65][1307,108] NOW
+[1328,63][1375,110] 2
+[1224,118][2321,213] Jia Hui, Messages
+[1313,138][1669,189] Jia Hui
+[1690,140][2226,187] Can you call me back before 5? It is about tomorrow.
+[2247,143][2321,184] 2 min
+[1224,213][2321,308] Marcus, Phone
+[1313,233][1669,284] Marcus
+[1690,235][2226,282] Missed call
+[2247,238][2321,279] 8 min
+[1224,308][2321,403] Reminder, Calendar
+[1313,328][1663,379] Reminder
+[1684,330][2209,377] Renew road tax this week
+[2230,333][2321,374] 55 min
+[1224,403][2321,498] Your parcel is out for delivery, Shopping
+[1313,423][1683,474] Your parcel is out for delivery
+[1704,425][2259,472] Arriving today before 6pm
+[2280,428][2321,469] 1 h
+[1224,498][2321,593] Morning briefing, News
+[1313,518][1683,569] Morning briefing
+[1704,520][2259,567] Five things to know today
+[2280,523][2321,564] 2 h
+[1224,619][1313,662] MAIL
+[1334,617][1381,664] 3
+[1224,672][2321,767] Client finance team, Work mail
+[1313,692][1669,743] Client finance team
+[1690,694][2226,741] Re: Draft report. Comments attached, please reply today.
+[2247,697][2321,738] 9 min
+[1224,767][2321,862] Building management, Mail
+[1313,787][1663,838] Building management
+[1684,789][2209,836] Lift maintenance notice for Monday
+[2230,792][2321,833] 24 min
+[1224,862][2321,957] Badminton club, Mail
+[1313,882][1663,933] Badminton club
+[1684,884][2209,931] Court booking confirmed for Thursday 8pm
+[2230,887][2321,928] 47 min

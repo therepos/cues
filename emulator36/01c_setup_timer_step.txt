@@ -1,0 +1,18 @@
+[95,210][985,267] 2. Appear on top
+[95,278][985,372] Lets Cues open by itself when the phone is charging, standing and locked.
+[95,393][985,444] Done
+[95,465][545,591] OPEN APPEAR ON TOP
+[95,707][985,764] 3. Calendar (optional)
+[95,775][985,826] Shows your next events on the charging screen.
+[95,847][985,898] Done
+[95,919][476,1045] ALLOW CALENDAR
+[95,1161][985,1218] 4. Battery (optional)
+[95,1229][985,1366] Stops the phone from putting Cues to sleep in the background. On the page that opens, tap Battery and choose Unrestricted.
+[95,1387][985,1438] Not done yet
+[95,1459][580,1585] OPEN CUES IN SETTINGS
+[95,1701][985,1758] 5. Timer on time (optional)
+[95,1769][985,1906] Lets the timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late.
+[95,1927][985,1978] Not done yet
+[95,1999][731,2125] ALLOW ALARMS AND REMINDERS
+[53,2241][1027,2287] WHEN IT OPENS
+[53,2287][1027,2400] Open automatically when charging on a stand

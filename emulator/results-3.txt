@@ -1,0 +1,48 @@
+auto_open_landscape: topResumedActivity=ActivityRecord{55292e3 u0 io.github.therepos.cues/.StandbyActivity t9}
+after_home_screen_closed: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+reopen_after_settings_change: topResumedActivity=ActivityRecord{4a741c7 u0 io.github.therepos.cues/.StandbyActivity t10}
+reopen_second_time: topResumedActivity=ActivityRecord{2fc58c4 u0 io.github.therepos.cues/.StandbyActivity t11}
+reopen_after_locking_on_preview: topResumedActivity=ActivityRecord{445d3aa u0 io.github.therepos.cues/.StandbyActivity t14}
+stays_off_after_power_button:  mWakefulness=Asleep
+stays_off_after_charger_drop_out: 
+log_screen_shows_why: topResumedActivity=ActivityRecord{3e93e0c u0 io.github.therepos.cues/.LogActivity t12} today=1 not_opened=1 closed=1 opened=3 closed_by_you=0
+log_newest_first: in_order=1
+log_copy_says_copied: yes
+reopen_after_unlock: topResumedActivity=ActivityRecord{37b9cc u0 io.github.therepos.cues/.StandbyActivity t15}
+charger_stays_shut_when_covered: 
+charger_opens_when_uncovered: topResumedActivity=ActivityRecord{4fe8b9d u0 io.github.therepos.cues/.StandbyActivity t16}
+auto_close_on_unplug: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+auto_open_upright: topResumedActivity=ActivityRecord{cec6f2a u0 io.github.therepos.cues/.StandbyActivity t17}
+auto_close_when_flat: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+battery_open_when_still: topResumedActivity=ActivityRecord{e3b71dd u0 io.github.therepos.cues/.StandbyActivity t18}
+battery_turn_keeps_open: topResumedActivity=ActivityRecord{e3b71dd u0 io.github.therepos.cues/.StandbyActivity t18} picked_up=0 turned=1
+battery_close_when_picked_up: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} picked_up=1
+battery_stays_shut_below_20: 
+battery_option_off_stays_shut: 
+flat_open_on_charger: topResumedActivity=ActivityRecord{b855696 u0 io.github.therepos.cues/.StandbyActivity t19}
+more_clear_of_rotate_button: 29_flat_on_charger[next:second=none now:second=none] 30_flat_after_rotate[next:overlap=0 beside=0 first_right=1145 second_left=2221 now:overlap=0 beside=1 first_right=2221 second_left=2221]
+rotate_button_place: [upright=1 corner=0 in_row=1] [upright=0 corner=1 in_row=0]
+flat_battery_open_when_still: topResumedActivity=ActivityRecord{d569bce u0 io.github.therepos.cues/.StandbyActivity t20}
+flat_battery_needs_flat_option: 
+pause_button_shows_strip: topResumedActivity=ActivityRecord{c4b9caf u0 io.github.therepos.cues/.StandbyActivity t21} one_hour=1 three_hours=1 tomorrow=1 until_resume=1 close=1 battery=0
+pause_closes_cues: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} logged=1
+pause_stays_shut_on_lock:  mWakefulness=Asleep reason=1
+pause_shown_on_setup: banner=yes resume=yes
+resume_clears_pause: banner=no
+resume_reopens_on_next_lock: topResumedActivity=ActivityRecord{9481340 u0 io.github.therepos.cues/.StandbyActivity t22}
+pause_in_the_log: paused=1 resumed=1 not_opened=1
+live_line_shows: lines=1 first=1 name_ok=1 word_ok=1 clock_ok=1 described=1 red=500 now_count=2 now_more=1
+tracker_white_without_event: line=white red=0 under_way=0 first_event_red=0
+live_line_clock_runs: before=223 after=233
+live_line_takes_no_touches: topResumedActivity=ActivityRecord{5efff02 u0 io.github.therepos.cues/.StandbyActivity t23} line=1 open_app=0 jia_hui=1
+live_line_absent_when_nothing_is_live: line=0 word=0 now_count=2 now_count_with_line=2
+event_under_way_red: under_way=1 red=213 next_event_red=0
+tracker_red_with_event: line=red red=155
+live_line_upright: lines=1 first=1 red=500 bar_red=177
+live_chooser: summary_before=Off intro=1 show_as=1 filled=1 typed=1 listed=1 summary_after=Voice_Memo
+live_chooser_untick: dialog=0 listed=1 renamed=0 summary=Off
+info_live_line_real_notification: clock_notifications=1 lines=0 first=0 name= word= clock= timer_text=1
+fatal_exceptions_in_log: 0
+app_not_responding: 0
+opened_while_screen_switching_off: 0
+part 3 complete

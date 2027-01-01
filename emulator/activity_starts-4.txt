@@ -1,0 +1,37 @@
+01-01 18:42:41.075   520  2495 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:42:42.834   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +1s823ms
+01-01 18:42:45.928   520  2120 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:42:46.335   520  2443 I ActivityTaskManager: START u0 {cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-01 18:42:48.230   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.StandbyActivity for user 0: +2s313ms
+01-01 18:43:08.119   520  2222 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:43:08.637   520   950 I ActivityTaskManager: START u0 {cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+01-01 18:43:30.475   520  1733 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:43:30.793   520  2208 I ActivityTaskManager: START u0 {cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+01-01 18:43:52.178   520   827 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:43:52.980   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +827ms
+01-01 18:43:55.029   520   595 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:43:55.532   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +508ms
+01-01 18:44:01.743   520   827 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:44:02.486   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +741ms
+01-01 18:44:12.564   520  2494 W ActivityTaskManager: Background activity start for io.github.therepos.cues allowed because SYSTEM_ALERT_WINDOW permission is granted.
+01-01 18:44:12.577   520  2494 I ActivityTaskManager: START u0 {flg=0x10050000 cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+01-01 18:44:13.539   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.StandbyActivity for user 0: +903ms
+01-01 18:44:38.575   520  2489 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:44:41.531   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +3s24ms
+01-01 18:44:50.898   520  2189 W ActivityTaskManager: Background activity start for io.github.therepos.cues allowed because SYSTEM_ALERT_WINDOW permission is granted.
+01-01 18:44:50.914   520  2189 I ActivityTaskManager: START u0 {flg=0x10050000 cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+01-01 18:44:52.244   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.StandbyActivity for user 0: +1s333ms
+01-01 18:47:58.743   520  2189 W ActivityTaskManager: Background activity start for io.github.therepos.cues allowed because SYSTEM_ALERT_WINDOW permission is granted.
+01-01 18:47:58.774   520  2189 I ActivityTaskManager: START u0 {flg=0x10050000 cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+01-01 18:47:59.633   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.StandbyActivity for user 0: +844ms
+01-01 18:50:02.024   520   998 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:50:03.491   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +1s464ms
+01-01 18:50:12.886   520   595 W ActivityTaskManager: Background activity start for io.github.therepos.cues allowed because SYSTEM_ALERT_WINDOW permission is granted.
+01-01 18:50:12.897   520   595 I ActivityTaskManager: START u0 {flg=0x10050000 cmp=io.github.therepos.cues/.StandbyActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+01-01 18:50:13.567   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.StandbyActivity for user 0: +675ms
+01-01 18:50:31.905   520   595 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:50:33.114   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +1s291ms
+01-01 18:50:35.185   520  2189 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:50:35.830   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +632ms
+01-01 18:51:02.667   520  2207 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=io.github.therepos.cues/.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 18:51:03.786   520   540 I ActivityTaskManager: Displayed io.github.therepos.cues/.MainActivity for user 0: +1s128ms

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.PomodoroEngineTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.995Z" hostname="ip-10-0-137-120" time="0.001">
+  <properties/>
+  <testcase name="advanceDoesNothingBeforeTheEnd" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="advanceCatchesUpOverSeveralSessions" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="remainingNeverGoesNegative" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="focusThenShortBreakThenFocus" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="withoutAutoStartTheNextSessionWaits" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="startsAsPausedFullFocus" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="toggleStartsThenPausesKeepingTimeLeft" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="resetAndSelect" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="oddSettingsAreKeptSane" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="fourthFocusLeadsToLongBreakThenDotsReset" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="advanceStopsWhenAutoStartIsOff" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="advanceLeavesPausedTimersAlone" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <testcase name="fractionRunsFromOneToZero" classname="io.github.therepos.cues.PomodoroEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

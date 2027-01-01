@@ -1,0 +1,143 @@
+01-01 18:42:51.808I Cues    : TEST line_opens_in_place
+01-01 18:43:00.038I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:43:02.744I Cues    : TEST one_line_open_at_a_time
+01-01 18:43:11.634I Cues    : TEST line_closes_on_second_tap
+01-01 18:43:11.668I Cues    : TEST default_buttons
+01-01 18:43:14.165I Cues    : strip: shown, 1
+01-01 18:43:20.545I Cues    : TEST music_hold_shows_strip
+01-01 18:43:34.432I Cues    : TEST music_strip_stays_while_used
+01-01 18:43:36.527I Cues    : strip: hidden
+01-01 18:43:41.998I Cues    : TEST music_strip_close_restores_row
+01-01 18:43:44.581I Cues    : strip: shown, 1
+01-01 18:43:48.594I Cues    : strip: hidden
+01-01 18:43:48.595I Cues    : bar: tap at 0.071, row 0
+01-01 18:43:54.828I Cues    : TEST music_strip_closes_on_tap_elsewhere
+01-01 18:43:55.583I Cues    : bar: now=0.690 later=[0.812,0.959] line=red
+01-01 18:43:55.875I Cues    : bar: now=0.690 later=[0.812,0.959] line=red
+01-01 18:44:00.002I Cues    : bar: now=0.690 later=[0.812,0.959] line=red
+01-01 18:44:00.020I Cues    : bar: now=0.690 later=[0.812,0.959] line=red
+01-01 18:44:08.307I Cues    : TEST info_music_no_player
+01-01 18:44:13.007I Cues    : button: sound mode was 2, wanted 1, the phone says 1
+01-01 18:44:22.654I Cues    : button: sound mode was 1, wanted 0, the phone says 0
+01-01 18:44:32.290I Cues    : button: sound mode was 0, wanted 2, the phone says 2
+01-01 18:44:41.523I Cues    : TEST sound_mode_steps
+01-01 18:44:41.647I Cues    : TEST sound_mode_hints
+01-01 18:44:48.285I Cues    : button: do not disturb asked on, accepted=true
+01-01 18:44:49.285I Cues    : button: do not disturb wanted on, the phone says true
+01-01 18:44:59.054I Cues    : button: do not disturb asked off, accepted=true
+01-01 18:45:00.003I Cues    : bar: now=0.691 later=[0.813,0.960] line=red
+01-01 18:45:00.061I Cues    : button: do not disturb wanted off, the phone says false
+01-01 18:45:09.804I Cues    : TEST do_not_disturb_toggles
+01-01 18:45:09.893I Cues    : TEST do_not_disturb_hints
+01-01 18:45:09.991I Cues    : TEST buttons_not_refused
+01-01 18:45:10.063I Cues    : TEST buttons_keep_cues_open
+01-01 18:45:10.699I Cues    : bar: now=0.691 later=[0.813,0.960] line=red
+01-01 18:45:10.851I Cues    : bar: now=0.691 later=[0.813,0.960] line=red
+01-01 18:45:16.650I Cues    : strip: shown, 1
+01-01 18:45:22.649I Cues    : strip: hidden
+01-01 18:45:32.178I Cues    : TEST music_strip_times_out
+01-01 18:45:32.662I Cues    : bar: now=0.692 later=[0.813,0.960] line=red
+01-01 18:45:32.821I Cues    : bar: now=0.692 later=[0.813,0.960] line=red
+01-01 18:45:57.286I Cues    : TEST torch_toggles
+01-01 18:46:00.003I Cues    : bar: now=0.692 later=[0.814,0.961] line=red
+01-01 18:46:27.481I Cues    : TEST timer_button_steps
+01-01 18:46:27.525I Cues    : TEST timer_block_gone
+01-01 18:46:30.013I Cues    : strip: shown, 2
+01-01 18:46:39.009I Cues    : TEST timer_hold_shows_strip
+01-01 18:46:51.986I Cues    : TEST timer_skip_goes_to_the_break
+01-01 18:46:54.966I Cues    : strip: hidden
+01-01 18:47:00.003I Cues    : bar: now=0.693 later=[0.815,0.962] line=red
+01-01 18:47:02.521I Cues    : TEST timer_button_shows_the_break
+01-01 18:47:05.014I Cues    : strip: shown, 2
+01-01 18:47:20.112I Cues    : strip: hidden
+01-01 18:47:27.788I Cues    : TEST timer_reset_returns_to_idle
+01-01 18:47:28.330I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:28.449I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:28.530I Cues    : layout: nav=63 bottom=63
+01-01 18:47:28.557I Cues    : layout: nav=63 bottom=63
+01-01 18:47:28.617I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:28.631I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:39.051I Cues    : open: not now, closed by the user until the next lock
+01-01 18:47:41.464I Cues    : TEST no_message_text_tap_opens_app
+01-01 18:47:42.492I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:42.516I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:47:42.604I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:42.899I Cues    : bar: now=0.694 later=[0.815,0.962] line=red
+01-01 18:47:51.467I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:47:51.523I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:47:51.612I Cues    : layout: nav=63 bottom=63
+01-01 18:47:51.619I Cues    : layout: nav=63 bottom=63
+01-01 18:47:51.637I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:47:51.687I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:47:59.912I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:48:00.077I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:48:00.146I Cues    : bar: now=0.694 later=[0.816,0.963] line=red
+01-01 18:48:23.814I Cues    : TEST locked_tap_does_nothing
+01-01 18:48:41.461I Cues    : TEST swipe_clears_sample_line
+01-01 18:48:41.876I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:48:42.155I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:48:42.178I Cues    : layout: nav=63 bottom=63
+01-01 18:48:42.220I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:48:42.265I Cues    : layout: nav=63 bottom=63
+01-01 18:48:50.300I Cues    : screen: left while the phone is in use, closing
+01-01 18:48:53.927I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:48:53.933I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:48:53.986I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:48:54.018I Cues    : layout: nav=63 bottom=63
+01-01 18:48:54.025I Cues    : layout: nav=63 bottom=63
+01-01 18:49:00.003I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:49:21.556I Cues    : TEST padlock_locks_upright
+01-01 18:49:22.449I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:49:22.640I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:49:23.288I Cues    : keypad: shown for the reading PIN
+01-01 18:49:30.526I Cues    : TEST keypad_upright
+01-01 18:49:34.066I Cues    : screen: left while the phone is in use, closing
+01-01 18:49:36.222I Cues    : bar: now=0.696 later=[0.817,0.964] line=red
+01-01 18:49:36.267I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:49:36.305I Cues    : bar: now=0.696 later=[0.817,0.964] line=red
+01-01 18:49:36.329I Cues    : layout: nav=63 bottom=63
+01-01 18:49:36.375I Cues    : layout: nav=63 bottom=63
+01-01 18:49:44.466I Cues    : bar: now=0.696 later=[0.817,0.964] line=red
+01-01 18:49:44.706I Cues    : bar: now=0.696 later=[0.817,0.964] line=red
+01-01 18:49:52.776I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:49:52.886I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:50:00.003I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:50:01.149I Cues    : screen: left while the phone is in use, closing
+01-01 18:50:05.029I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:50:05.062I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:50:05.114I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:50:05.223I Cues    : bar: now=0.696 later=[0.818,0.965] line=red
+01-01 18:50:13.387I Cues    : TEST lists_fill_sideways
+01-01 18:50:13.415I Cues    : TEST more_in_headings
+01-01 18:50:13.609I Cues    : TEST more_reaches_the_edge
+01-01 18:50:23.172I Cues    : TEST section_scrolls_inside
+01-01 18:50:32.694I Cues    : TEST up_next_scrolls
+01-01 18:50:42.231I Cues    : TEST vertical_drag_does_not_clear
+01-01 18:50:51.783I Cues    : TEST up_next_all_day_last
+01-01 18:50:51.894I Cues    : TEST bar_touch_area
+01-01 18:50:52.361I Cues    : bar: tap at 0.696, row 0
+01-01 18:50:59.467I Cues    : TEST bar_tap_now_goes_to_current
+01-01 18:51:00.003I Cues    : bar: now=0.697 later=[0.819,0.966] line=red
+01-01 18:51:09.719I Cues    : bar: tap at 0.957, row 2
+01-01 18:51:16.825I Cues    : TEST bar_tap_jumps_to_event
+01-01 18:51:33.552I Cues    : bar: tap at 0.687, row 0
+01-01 18:51:40.252I Cues    : TEST bar_tap_locked_does_nothing
+01-01 18:51:49.816I Cues    : TEST opened_line_squeezes_other_sideways
+01-01 18:51:58.494I Cues    : TEST closing_line_restores_sections
+01-01 18:51:59.256I Cues    : screen: left while the phone is in use, closing
+01-01 18:52:01.197I Cues    : TEST cutout_kept_clear
+01-01 18:52:01.485I Cues    : TEST screens_rendered
+01-01 18:52:01.502I Cues    : TEST old_cards_and_charging_text_gone
+01-01 18:52:01.556I Cues    : TEST padlock_in_button_row_sideways
+01-01 18:52:01.610I Cues    : TEST padlock_in_button_row_upright
+01-01 18:52:01.663I Cues    : TEST layout_sideways
+01-01 18:52:01.715I Cues    : TEST layout_upright
+01-01 18:52:01.768I Cues    : TEST layout_sideways_dial
+01-01 18:52:01.821I Cues    : TEST layout_upright_dial
+01-01 18:52:02.146I Cues    : TEST fixed_positions_sideways
+01-01 18:52:02.475I Cues    : TEST fixed_positions_upright
+01-01 18:52:02.565I Cues    : TEST top_gap_upright
+01-01 18:52:02.658I Cues    : TEST top_gap_upright_dial
+01-01 18:52:02.778I Cues    : TEST bottom_gap_upright
+01-01 18:52:02.873I Cues    : TEST event_under_way_first_sideways
+01-01 18:52:02.965I Cues    : TEST event_under_way_first_upright

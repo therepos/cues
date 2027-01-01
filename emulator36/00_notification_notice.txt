@@ -1,0 +1,8 @@
+[133,711][947,774] Cues and your notifications
+[70,795][1010,1636] Cues reads the notifications on this phone: which app sent each one, the sender or title, and the message text. It uses them only to show the ones that need you on the charging screen, and to open or clear one when you tap or swipe it. The same access lets the buttons under the clock play or pause your music and switch do not disturb on or off.
+
+This stays on your phone. Cues has no internet access, and it does not store, share or send your notifications anywhere.
+
+Tap Agree to open the Android setting where you switch notification access on for Cues.
+[533,1647][801,1789] NO THANKS
+[801,1647][978,1789] AGREE

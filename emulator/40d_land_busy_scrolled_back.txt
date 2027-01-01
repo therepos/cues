@@ -1,0 +1,52 @@
+[212,63][1145,126] Friday 1 January
+[236,131][1120,559] 18:50
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][365,775] UP NEXT
+[386,732][1145,775] 8 more
+[212,751][1145,835] Today's events. Tap to jump to one
+[301,840][417,891] 11:50
+[443,842][1145,889] Team stand-up  tomorrow
+[301,935][417,986] 13:50
+[443,937][1145,984] Call with the accountant  tomorrow
+[1219,73][1302,116] NOW
+[1323,71][1370,118] 5
+[1391,73][2316,116] 6 more
+[1219,126][2316,221] Jia Hui, Messages
+[1308,146][1664,197] Jia Hui
+[1685,148][2221,195] Can you call me back before 5? It is about tomorrow.
+[2242,151][2316,192] 2 min
+[1219,221][2316,316] Marcus, Phone
+[1308,241][1664,292] Marcus
+[1685,243][2221,290] Missed call
+[2242,246][2316,287] 8 min
+[1219,316][2316,411] Wei Ling, Messages
+[1308,336][1658,387] Wei Ling
+[1679,338][2204,385] Running ten minutes late, start without me
+[2225,341][2316,382] 12 min
+[1219,411][2316,506] Family group, Messages
+[1308,431][1658,482] Family group
+[1679,433][2204,480] Who is bringing the cake on Sunday?
+[2225,436][2316,477] 31 min
+[1219,584][1308,627] MAIL
+[1329,582][1376,629] 5
+[1397,584][2316,627] 2 more
+[1219,637][2316,732] Client finance team, Work mail
+[1308,657][1664,708] Client finance team
+[1685,659][2221,706] Re: Draft report. Comments attached, please reply today.
+[2242,662][2316,703] 9 min
+[1219,732][2316,827] Building management, Mail
+[1308,752][1658,803] Building management
+[1679,754][2204,801] Lift maintenance notice for Monday
+[2225,757][2316,798] 24 min
+[1219,827][2316,922] Badminton club, Mail
+[1308,847][1658,898] Badminton club
+[1679,849][2204,896] Court booking confirmed for Thursday 8pm
+[2225,852][2316,893] 47 min
+[1219,922][2316,1017] Operations, Work mail
+[1308,942][1678,993] Operations
+[1699,944][2254,991] Roster for next week is out
+[2275,947][2316,988] 1 h

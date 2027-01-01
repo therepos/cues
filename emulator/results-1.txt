@@ -1,0 +1,61 @@
+line_opens_in_place: open_app=1 whole_text=1 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+one_line_open_at_a_time: open_app=1 first_still_open=0
+line_closes_on_second_tap: open_app=0
+default_buttons: battery=1 music=1 sound=1 timer=1 dnd=0 padlock=1 eye=0
+music_hold_shows_strip: previous=1 play=1 next=1 quieter=1 louder=1 close=1 battery=0
+music_strip_stays_while_used: louder=1 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+music_strip_close_restores_row: louder=0 battery=1
+music_strip_closes_on_tap_elsewhere: louder=0 battery=1
+info_music_no_player: Music, paused. Hold for more -> Music, paused. Hold for more
+sound_mode_steps: Sound mode: sound [zen=0] -> Sound mode: vibrate [zen=0] -> Sound mode: mute [zen=1] -> Sound mode: sound [zen=0] hint=no
+sound_mode_hints: Vibrate / Mute / Sound
+do_not_disturb_toggles: Do not disturb, off [zen=0] -> Do not disturb, on [zen=1] -> Do not disturb, off [zen=0] hint=no
+do_not_disturb_hints: Do not disturb on / Do not disturb off
+buttons_not_refused: refused=0
+buttons_keep_cues_open: topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+music_strip_times_out: louder=0 battery=1
+torch_toggles: Torch, off -> Torch, on -> Torch, off hint=no
+timer_button_steps: Timer, not running. Hold for more -> Timer, work, 25 minutes left. Hold for more -> Timer, paused, work, 25 minutes left. Hold for more -> Timer, work, 25 minutes left. Hold for more
+timer_block_gone: old_timer=0 pills=0 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+timer_hold_shows_strip: time=1 round=1 skip=1 reset=1 close=1 battery=0
+timer_skip_goes_to_the_break: time=1 round=1
+timer_button_shows_the_break: Timer, break, 5 minutes left. Hold for more
+timer_reset_returns_to_idle: Timer, not running. Hold for more battery=1 strip_shown=1
+no_message_text_tap_opens_app: text_shown=0 topResumedActivity=ActivityRecord{28f5ede u0 io.github.therepos.cues/.MainActivity t8}
+locked_tap_does_nothing: open_app=0 topResumedActivity=ActivityRecord{e238654 u0 io.github.therepos.cues/.StandbyActivity t10}
+swipe_clears_sample_line: jia_hui=0 marcus=1
+padlock_locks_upright: locked=1 open_app=0 still_locked=1 unlocked=1 hint=Hold the padlock to unlock
+keypad_upright: title=1 cancel=1 delete=1 digits=10 overlap=0 beside=0 first_right=1014 second_left=82 up_next=1
+lists_fill_sideways: now=1 mail=1 next=1 now_top=73 mail_top=584 next_top=732 now_rows=380 now_listed=4 mail_rows=380 mail_listed=4 mail_bottom=1017 next_rows=190 next_listed=2 row=95 lists_bottom=1017 unused=0 lists_top=63 panel_top=63 side_bottom=1017 now_more=6 mail_more=2 next_more=8 now_count=5 mail_count=5
+more_in_headings: now_more=6 mail_more=2 next_more=8 more_rows=3 other_apps_row=0 show_less=0
+more_reaches_the_edge: now_right=2316 mail_right=2316 lists_right=2316 next_right=1145 panel_right=1145
+section_scrolls_inside: later_line_before=0 later_line_after=1 first_line_after=0 mail_moved=0 mail_line=1
+up_next_scrolls: later_event_before=0 later_event_after=1 first_event_after=0 mail_line=1
+vertical_drag_does_not_clear: jia_hui=1 marcus=1 open_app=0 now_count=5
+up_next_all_day_last: timed_first=1 all_day_at_rest=0 all_day_at_end=1 all_day_last=1 under_way_at_end=0
+bar_touch_area: height=84 density=420 next_top=732 bar_top=751 events_top=827 
+bar_tap_now_goes_to_current: found_line=1 under_way_before=0 top=1 taps=1 row=0
+bar_tap_jumps_to_event: later_marks=2 row=2 hidden_before=0 top=1 taps=1
+bar_tap_locked_does_nothing: locked=1 taps=0 same_rows=1 unlocked=1 taps_after=1 top_after=1
+opened_line_squeezes_other_sideways: open_app=1 mail=1 next=1 now_top=78 mail_top=874 next_top=737 now_rows=717 now_listed=5 mail_rows=95 mail_listed=1 mail_bottom=1022 next_rows=190 next_listed=2 row=95 lists_bottom=1022 unused=0 lists_top=68 panel_top=68 side_bottom=1022 now_more=5 mail_more=5 next_more=8 now_count=5 mail_count=5
+closing_line_restores_sections: open_app=0 now_top=81 mail_top=592 next_top=740 now_rows=380 now_listed=4 mail_rows=380 mail_listed=4 mail_bottom=1025 next_rows=190 next_listed=2 row=95 lists_bottom=1025 unused=0 lists_top=71 panel_top=71 side_bottom=1025 now_more=6 mail_more=2 next_more=8 now_count=5 mail_count=5
+cutout_kept_clear: cutout=128 sideways_left=212 upright_top=154
+screens_rendered: ok
+old_cards_and_charging_text_gone: 0
+padlock_in_button_row_sideways: inside=1 last=1 circles=5 eye_before_padlock=0 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+padlock_in_button_row_upright: inside=1 last=1 circles=5 eye_before_padlock=0 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+layout_sideways: now_top=73 mail_top=627 next_top=732 next_left=212 lists_left=1219 panel_left=212 panel_right=1145 panel_top=63 panel_bottom=1017 panel_width=933 panel_centre=678 row_centre=678 row_top=580 row_bottom=706 block_height=496 block_top=63 date_top=63 clock_width=884 clock_centre=678 dial_size=none bar_top=751 bar_width=933 events_top=827 events_height=190 side_bottom=1017
+layout_upright: now_top=1350 mail_top=1904 next_top=923 next_left=74 lists_left=74 panel_left=74 panel_right=1006 panel_top=154 panel_bottom=1303 panel_width=932 panel_centre=540 row_centre=540 row_top=771 row_bottom=897 block_height=596 block_top=154 date_top=154 clock_width=903 clock_centre=539 dial_size=none bar_top=942 bar_width=932 events_top=1018 events_height=285 side_bottom=1303
+layout_sideways_dial: now_top=73 mail_top=627 next_top=732 next_left=212 lists_left=1219 panel_left=212 panel_right=1145 panel_top=63 panel_bottom=1017 panel_width=933 panel_centre=678 row_centre=678 row_top=580 row_bottom=706 block_height=496 block_top=63 date_top=none clock_width=none clock_centre=none dial_size=439 bar_top=751 bar_width=933 events_top=827 events_height=190 side_bottom=1017
+layout_upright_dial: now_top=1355 mail_top=1909 next_top=928 next_left=82 lists_left=82 panel_left=82 panel_right=1014 panel_top=159 panel_bottom=1308 panel_width=932 panel_centre=548 row_centre=548 row_top=776 row_bottom=902 block_height=596 block_top=159 date_top=none clock_width=none clock_centre=none dial_size=539 bar_top=947 bar_width=932 events_top=1023 events_height=285 side_bottom=1308
+fixed_positions_sideways: most_moved=5 row_top=580
+fixed_positions_upright: most_moved=5 row_top=771
+top_gap_upright: gap_dp=9 date_below_block=0
+top_gap_upright_dial: gap_dp=11
+bottom_gap_upright: gap=63 nav=63 density=420
+event_under_way_first_sideways: left=2 under_way_top=849 coming_top=944
+event_under_way_first_upright: left=2 under_way_top=1040 coming_top=1135
+fatal_exceptions_in_log: 0
+app_not_responding: 0
+opened_while_screen_switching_off: 0
+part 1 complete

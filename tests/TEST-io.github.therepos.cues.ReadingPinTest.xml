@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.ReadingPinTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.998Z" hostname="ip-10-0-137-120" time="0.25">
+  <properties/>
+  <testcase name="theWaitDoublesWithEachFurtherFiveUpToTenMinutes" classname="io.github.therepos.cues.ReadingPinTest" time="0.0"/>
+  <testcase name="thePinItselfIsNotKept" classname="io.github.therepos.cues.ReadingPinTest" time="0.035"/>
+  <testcase name="theSamePinIsKeptDifferentlyEachTime" classname="io.github.therepos.cues.ReadingPinTest" time="0.009"/>
+  <testcase name="theRightPinIsAcceptedAndAnyOtherRefused" classname="io.github.therepos.cues.ReadingPinTest" time="0.004"/>
+  <testcase name="theNextTryIsAllowedOnceTheWaitIsOver" classname="io.github.therepos.cues.ReadingPinTest" time="0.0"/>
+  <testcase name="aPinIsFourToSixDigits" classname="io.github.therepos.cues.ReadingPinTest" time="0.001"/>
+  <testcase name="fourWrongTriesAreAllowedAndTheFifthMakesTheKeypadWait" classname="io.github.therepos.cues.ReadingPinTest" time="0.001"/>
+  <testcase name="thePinIsStretchedWithManyRoundsByDefault" classname="io.github.therepos.cues.ReadingPinTest" time="0.195"/>
+  <testcase name="theWaitIsSaidInPlainWords" classname="io.github.therepos.cues.ReadingPinTest" time="0.002"/>
+  <testcase name="nothingKeptOrSomethingDamagedAcceptsNoPin" classname="io.github.therepos.cues.ReadingPinTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

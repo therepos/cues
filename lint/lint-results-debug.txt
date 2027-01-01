@@ -1,0 +1,720 @@
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:564: Error: onBackPressed is no longer called for back gestures; migrate to AndroidX's backward compatible OnBackPressedDispatcher [GestureBackNavigation]
+    override fun onBackPressed() {
+                 ~~~~~~~~~~~~~
+
+   Explanation for issues of type "GestureBackNavigation":
+   For apps targeting and running on Android 16+ (API 36+), predictive back
+   animations are enabled by default. A back gesture does not trigger
+   {Activity,Dialog}.onBackPressed, and does not dispatch
+   KeyEvent.KEYCODE_BACK.
+
+   Apps should migrate to AndroidX's backward compatible
+   OnBackPressedDispatcher.
+
+   This lint check does not consider per-activity opt-in/opt-out, so you may
+   need to suppress or baseline reported incidents if migrating per-activity.
+
+   https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture
+
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1105: Warning: The id R.id.event_time has already been looked up in this method; possible cut & paste error? [CutPasteId]
+            val time = row.findViewById<TextView>(R.id.event_time)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1094: First usage here
+
+   Explanation for issues of type "CutPasteId":
+   This lint check looks for cases where you have cut & pasted calls to
+   findViewById but have forgotten to update the R.id field. It's possible
+   that your code is simply (redundantly) looking up the field repeatedly, but
+   lint cannot distinguish that from a case where you for example want to
+   initialize fields prev and next and you cut & pasted
+   findViewById(R.id.prev) and forgot to update the second initialization to
+   R.id.next.
+
+/home/runner/work/cues/cues/app/src/main/AndroidManifest.xml:20: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 31) [UnusedAttribute]
+        android:enableOnBackInvokedCallback="true"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/cues/cues/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 8.14.3 is available: 8.14.9 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_standby.xml:75: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+        android:textSize="13dp"
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout-land/activity_standby.xml:77: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+        android:textSize="13dp"
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_event.xml:38: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="14dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_event.xml:49: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="13.5dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_event.xml:60: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="12dp"
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line.xml:39: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="14dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line.xml:50: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="13.5dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line.xml:59: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="11.5dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line_open.xml:45: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="14dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line_open.xml:54: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="11.5dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line_open.xml:67: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+        android:textSize="14dp" />
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line_open.xml:84: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+        android:textSize="13dp" />
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:30: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:45: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="11dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:57: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:84: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+        android:textSize="15dp"
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:108: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:123: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="11dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:135: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:34: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="18dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:44: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="16dp"
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:61: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="120dp" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:86: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+            android:textSize="13dp"
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:150: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:162: Warning: Should use "sp" instead of "dp" for text sizes [SpUsage]
+                android:textSize="12dp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SpUsage":
+   When setting text sizes, you should normally use sp, or "scale-independent
+   pixels". This is like the dp unit, but it is also scaled by the user's font
+   size preference. It is recommend you use this unit when specifying font
+   sizes, so they will be adjusted for both the screen density and the user's
+   preference.
+
+   There are cases where you might need to use dp; typically this happens when
+   the text is in a container with a specific dp-size. This will prevent the
+   text from spilling outside the container. Note however that this means that
+   the user's font size settings are not respected, so consider adjusting the
+   layout itself to be more flexible.
+
+   https://developer.android.com/training/multiscreen/screendensities.html
+
+/home/runner/work/cues/cues/app/src/main/AndroidManifest.xml:41: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
+            android:screenOrientation="fullSensor"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/home/runner/work/cues/cues/app/src/main/AndroidManifest.xml:19: Warning: The attribute android:allowBackup is deprecated from Android 12 and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false"
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:96: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val dow = SimpleDateFormat("EEE", Locale.getDefault()).format(Date(nowMs)).uppercase(Locale.getDefault())
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:96: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val dow = SimpleDateFormat("EEE", Locale.getDefault()).format(Date(nowMs)).uppercase(Locale.getDefault())
+                                                                      ~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:98: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val month = SimpleDateFormat("MMM", Locale.getDefault()).format(Date(nowMs)).uppercase(Locale.getDefault())
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:98: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val month = SimpleDateFormat("MMM", Locale.getDefault()).format(Date(nowMs)).uppercase(Locale.getDefault())
+                                                                        ~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:106: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            val fmt = SimpleDateFormat(pattern, Locale.getDefault()).apply { timeZone = zone }
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/AnalogClockView.kt:107: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            drawWindow(canvas, 50f, TimeUtil.cityAbbrev(TimeUtil.cityLabel(zoneId)), fmt.format(Date(nowMs)), "")
+                                                                                                ~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/runner/work/cues/cues/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 31. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/cues/cues/app/src/main/res/layout-land/activity_standby.xml:6: Warning: Possible overdraw: Root element paints background @color/black with a theme that also paints a background (inferred theme is @style/Theme_Cues_Standby) [Overdraw]
+    android:background="@color/black">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_standby.xml:6: Warning: Possible overdraw: Root element paints background @color/black with a theme that also paints a background (inferred theme is @style/Theme_Cues_Standby) [Overdraw]
+    android:background="@color/black">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
+
+/home/runner/work/cues/cues/app/src/main/res/drawable/dot.xml:2: Warning: The resource R.drawable.dot appears to be unused [UnusedResources]
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+^
+/home/runner/work/cues/cues/app/src/main/res/drawable/pill_off.xml:2: Warning: The resource R.drawable.pill_off appears to be unused [UnusedResources]
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+^
+/home/runner/work/cues/cues/app/src/main/res/drawable/pill_on.xml:2: Warning: The resource R.drawable.pill_on appears to be unused [UnusedResources]
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+^
+/home/runner/work/cues/cues/app/src/main/res/drawable/pomo_progress.xml:2: Warning: The resource R.drawable.pomo_progress appears to be unused [UnusedResources]
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+^
+/home/runner/work/cues/cues/app/src/main/res/values/strings.xml:3: Warning: The resource R.string.app_name appears to be unused [UnusedResources]
+    <string name="app_name">Cues</string>
+            ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/cues/cues/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:733: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+        touchShield.setOnTouchListener { _, event ->
+                                       ^
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/ButtonsActivity.kt:28: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "Choose up to ${ButtonChoice.MAX} buttons to show under the clock."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/ButtonsActivity.kt:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Choose up to ${ButtonChoice.MAX} buttons to show under the clock."
+             ~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/ButtonsActivity.kt:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Choose up to ${ButtonChoice.MAX} buttons to show under the clock."
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/CityPickerActivity.kt:27: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Pick a city to show its time next to your own, or choose Off."
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LivePickerActivity.kt:35: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "Tick an app to get a line at the top of Now while it has something in progress, " +
+            ^
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LivePickerActivity.kt:35: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Tick an app to get a line at the top of Now while it has something in progress, " +
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LivePickerActivity.kt:36: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "such as a recording. The line shows only the name you give it."
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LogActivity.kt:58: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            none.text = "Nothing yet"
+                         ~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LogActivity.kt:128: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            copy.text = "Copied"
+                         ~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LogActivity.kt:130: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            copy.text = "Could not copy"
+                         ~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/LogActivity.kt:133: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        handler.postDelayed({ copy.text = "Copy" }, 4000)
+                                           ~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:143: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        findViewById<TextView>(R.id.version).text = "Cues ${versionName ?: ""}"
+                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:143: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<TextView>(R.id.version).text = "Cues ${versionName ?: ""}"
+                                                     ~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:372: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "Second clock: ${if (zone == null) "Off" else TimeUtil.cityLabel(zone)}"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:372: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Second clock: ${if (zone == null) "Off" else TimeUtil.cityLabel(zone)}"
+             ~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:374: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "Close after ${Prefs.batteryMinutes(this)} min when not charging"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:374: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Close after ${Prefs.batteryMinutes(this)} min when not charging"
+             ~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:374: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "Close after ${Prefs.batteryMinutes(this)} min when not charging"
+                                                      ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:375: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        findViewById<Button>(R.id.button_focus).text = "Work: ${Prefs.focusMin(this)} min"
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:375: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_focus).text = "Work: ${Prefs.focusMin(this)} min"
+                                                        ~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:375: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_focus).text = "Work: ${Prefs.focusMin(this)} min"
+                                                                                     ~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:376: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        findViewById<Button>(R.id.button_short).text = "Break: ${Prefs.shortMin(this)} min"
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:376: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_short).text = "Break: ${Prefs.shortMin(this)} min"
+                                                        ~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:376: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_short).text = "Break: ${Prefs.shortMin(this)} min"
+                                                                                      ~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:377: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        findViewById<Button>(R.id.button_long).text = "Long break: ${Prefs.longMin(this)} min"
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:377: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_long).text = "Long break: ${Prefs.longMin(this)} min"
+                                                       ~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:377: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_long).text = "Long break: ${Prefs.longMin(this)} min"
+                                                                                         ~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:378: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        findViewById<Button>(R.id.button_rounds).text = "Rounds before a long break: ${Prefs.rounds(this)}"
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/MainActivity.kt:378: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        findViewById<Button>(R.id.button_rounds).text = "Rounds before a long break: ${Prefs.rounds(this)}"
+                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1096: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            title.text = "Nothing in the next 7 days"
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1123: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    time.text = "All day"
+                                 ~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1224: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        stripRound?.text = "Round ${PomodoroEngine.round(state, cfg)} of ${cfg.rounds.coerceAtLeast(1)}"
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1224: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        stripRound?.text = "Round ${PomodoroEngine.round(state, cfg)} of ${cfg.rounds.coerceAtLeast(1)}"
+                            ~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1224: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        stripRound?.text = "Round ${PomodoroEngine.round(state, cfg)} of ${cfg.rounds.coerceAtLeast(1)}"
+                                                                     ~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:1767: Warning: Number formatting does not take into account locale settings. Consider using String.format instead. [SetTextI18n]
+        badge.text = attention.toString()
+                     ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:2081: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        title.text = "Reading PIN"
+                      ~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:2158: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            it.text = "\u25CF".repeat(entered) + "\u25CB".repeat(digits - entered)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_log.xml:18: Warning: Hardcoded string "Log", should use @string resource [HardcodedText]
+            android:text="Log"
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_log.xml:26: Warning: Hardcoded string "When Cues opened, closed, or did not open, and why. Newest first. Kept on this phone only.", should use @string resource [HardcodedText]
+            android:text="When Cues opened, closed, or did not open, and why. Newest first. Kept on this phone only."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_log.xml:42: Warning: Hardcoded string "Copy", should use @string resource [HardcodedText]
+            android:text="Copy" />
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:17: Warning: Hardcoded string "Cues", should use @string resource [HardcodedText]
+            android:text="Cues"
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:25: Warning: Hardcoded string "A clock and the messages that need you, shown while your phone charges on a stand. Finish the steps below, then put the phone on its charger, sideways or upright, and lock it.", should use @string resource [HardcodedText]
+            android:text="A clock and the messages that need you, shown while your phone charges on a stand. Finish the steps below, then put the phone on its charger, sideways or upright, and lock it."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:47: Warning: Hardcoded string "Paused", should use @string resource [HardcodedText]
+                android:text="Paused"
+                ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:56: Warning: Hardcoded string "Resume", should use @string resource [HardcodedText]
+                android:text="Resume" />
+                ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:65: Warning: Hardcoded string "SETUP", should use @string resource [HardcodedText]
+            android:text="SETUP"
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:82: Warning: Hardcoded string "1. Notification access", should use @string resource [HardcodedText]
+                android:text="1. Notification access"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:90: Warning: Hardcoded string "Lets Cues read your notifications so it can show them on the charging screen. They stay on your phone. If the switch is greyed out, go to Settings, Apps, Cues, tap the three dots at the top right and choose Allow restricted settings, then come back.", should use @string resource [HardcodedText]
+                android:text="Lets Cues read your notifications so it can show them on the charging screen. They stay on your phone. If the switch is greyed out, go to Settings, Apps, Cues, tap the three dots at the top right and choose Allow restricted settings, then come back."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:109: Warning: Hardcoded string "Open notification access", should use @string resource [HardcodedText]
+                android:text="Open notification access" />
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:124: Warning: Hardcoded string "2. Appear on top", should use @string resource [HardcodedText]
+                android:text="2. Appear on top"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:132: Warning: Hardcoded string "Lets Cues open by itself when the phone is charging, standing and locked.", should use @string resource [HardcodedText]
+                android:text="Lets Cues open by itself when the phone is charging, standing and locked."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:151: Warning: Hardcoded string "Open appear on top", should use @string resource [HardcodedText]
+                android:text="Open appear on top" />
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:166: Warning: Hardcoded string "3. Calendar (optional)", should use @string resource [HardcodedText]
+                android:text="3. Calendar (optional)"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:174: Warning: Hardcoded string "Shows your next events on the charging screen.", should use @string resource [HardcodedText]
+                android:text="Shows your next events on the charging screen."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:193: Warning: Hardcoded string "Allow calendar", should use @string resource [HardcodedText]
+                android:text="Allow calendar" />
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:208: Warning: Hardcoded string "4. Battery (optional)", should use @string resource [HardcodedText]
+                android:text="4. Battery (optional)"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:216: Warning: Hardcoded string "Stops the phone from putting Cues to sleep in the background. On the page that opens, tap Battery and choose Unrestricted.", should use @string resource [HardcodedText]
+                android:text="Stops the phone from putting Cues to sleep in the background. On the page that opens, tap Battery and choose Unrestricted."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:235: Warning: Hardcoded string "Open Cues in settings", should use @string resource [HardcodedText]
+                android:text="Open Cues in settings" />
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:250: Warning: Hardcoded string "5. Timer on time (optional)", should use @string resource [HardcodedText]
+                android:text="5. Timer on time (optional)"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:258: Warning: Hardcoded string "Lets the timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late.", should use @string resource [HardcodedText]
+                android:text="Lets the timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:277: Warning: Hardcoded string "Allow alarms and reminders", should use @string resource [HardcodedText]
+                android:text="Allow alarms and reminders" />
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:286: Warning: Hardcoded string "WHEN IT OPENS", should use @string resource [HardcodedText]
+            android:text="WHEN IT OPENS"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:295: Warning: Hardcoded string "Open automatically when charging on a stand", should use @string resource [HardcodedText]
+            android:text="Open automatically when charging on a stand"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:305: Warning: Hardcoded string "Review log", should use @string resource [HardcodedText]
+            android:text="Review log" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:312: Warning: Hardcoded string "Also open when the phone stands upright", should use @string resource [HardcodedText]
+            android:text="Also open when the phone stands upright"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:321: Warning: Hardcoded string "Also open when lying flat", should use @string resource [HardcodedText]
+            android:text="Also open when lying flat"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:330: Warning: Hardcoded string "Also open when not charging", should use @string resource [HardcodedText]
+            android:text="Also open when not charging"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:338: Warning: Hardcoded string "Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Cues opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery.", should use @string resource [HardcodedText]
+            android:text="Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Cues opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:348: Warning: Hardcoded string "Close after 30 min when not charging", should use @string resource [HardcodedText]
+            android:text="Close after 30 min when not charging" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:356: Warning: Hardcoded string "CLOCK", should use @string resource [HardcodedText]
+            android:text="CLOCK"
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:365: Warning: Hardcoded string "Analog clock", should use @string resource [HardcodedText]
+            android:text="Analog clock"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:375: Warning: Hardcoded string "Second clock: Off", should use @string resource [HardcodedText]
+            android:text="Second clock: Off" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:383: Warning: Hardcoded string "BUTTONS", should use @string resource [HardcodedText]
+            android:text="BUTTONS"
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:393: Warning: Hardcoded string "Choose buttons under the clock", should use @string resource [HardcodedText]
+            android:text="Choose buttons under the clock" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:410: Warning: Hardcoded string "NOTIFICATIONS", should use @string resource [HardcodedText]
+            android:text="NOTIFICATIONS"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:419: Warning: Hardcoded string "Show message text (off shows sender only)", should use @string resource [HardcodedText]
+            android:text="Show message text (off shows sender only)"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:428: Warning: Hardcoded string "On a locked phone, hide what the lock screen hides", should use @string resource [HardcodedText]
+            android:text="On a locked phone, hide what the lock screen hides"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:436: Warning: Hardcoded string "Follows your phone's lock screen notification setting", should use @string resource [HardcodedText]
+            android:text="Follows your phone's lock screen notification setting"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:445: Warning: Hardcoded string "Reading PIN", should use @string resource [HardcodedText]
+            android:text="Reading PIN" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:453: Warning: Hardcoded string "Not set", should use @string resource [HardcodedText]
+            android:text="Not set"
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:463: Warning: Hardcoded string "Choose apps that need attention", should use @string resource [HardcodedText]
+            android:text="Choose apps that need attention" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:480: Warning: Hardcoded string "Live line", should use @string resource [HardcodedText]
+            android:text="Live line" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:487: Warning: Hardcoded string "Off", should use @string resource [HardcodedText]
+            android:text="Off"
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:497: Warning: Hardcoded string "TIMER", should use @string resource [HardcodedText]
+            android:text="TIMER"
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:505: Warning: Hardcoded string "The timer is its button under the clock: tap to start or pause, hold for more. It runs work, then a break, and a long break after the last round.", should use @string resource [HardcodedText]
+            android:text="The timer is its button under the clock: tap to start or pause, hold for more. It runs work, then a break, and a long break after the last round."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:515: Warning: Hardcoded string "Work: 25 min", should use @string resource [HardcodedText]
+            android:text="Work: 25 min" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:523: Warning: Hardcoded string "Break: 5 min", should use @string resource [HardcodedText]
+            android:text="Break: 5 min" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:531: Warning: Hardcoded string "Long break: 15 min", should use @string resource [HardcodedText]
+            android:text="Long break: 15 min" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:539: Warning: Hardcoded string "Rounds before a long break: 4", should use @string resource [HardcodedText]
+            android:text="Rounds before a long break: 4" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:546: Warning: Hardcoded string "Start the next session automatically", should use @string resource [HardcodedText]
+            android:text="Start the next session automatically"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:555: Warning: Hardcoded string "Chime when time is up", should use @string resource [HardcodedText]
+            android:text="Chime when time is up"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:564: Warning: Hardcoded string "Vibrate when time is up", should use @string resource [HardcodedText]
+            android:text="Vibrate when time is up"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:574: Warning: Hardcoded string "TOUCH LOCK", should use @string resource [HardcodedText]
+            android:text="TOUCH LOCK"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:583: Warning: Hardcoded string "Lock touches after 10 seconds", should use @string resource [HardcodedText]
+            android:text="Lock touches after 10 seconds"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:593: Warning: Hardcoded string "HOW TO USE", should use @string resource [HardcodedText]
+            android:text="HOW TO USE"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:601: Warning: Hardcoded string "Timer: tap to start or pause, hold to reset, double-tap to skip to the next session. Tap 25, 5 or 15 to switch session.", should use @string resource [HardcodedText]
+            android:text="Timer: tap to start or pause, hold to reset, double-tap to skip to the next session. Tap 25, 5 or 15 to switch session."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:609: Warning: Hardcoded string "Notifications: tap a line to read the whole message, tap Open app to go to it, swipe sideways to clear it from the phone.", should use @string resource [HardcodedText]
+            android:text="Notifications: tap a line to read the whole message, tap Open app to go to it, swipe sideways to clear it from the phone."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:617: Warning: Hardcoded string "Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute. Tap Timer to start or pause and hold it for more. Tap the padlock to lock touches and hold it to unlock.", should use @string resource [HardcodedText]
+            android:text="Buttons under the clock: the circle shows the battery. Tap Music to play or pause and hold it for more. Sound mode steps through sound, vibrate and mute. Tap Timer to start or pause and hold it for more. Tap the padlock to lock touches and hold it to unlock."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:625: Warning: Hardcoded string "Padlock (top corner): tap to lock touches, hold to unlock. The arrows next to it turn the layout when the phone lies flat.", should use @string resource [HardcodedText]
+            android:text="Padlock (top corner): tap to lock touches, hold to unlock. The arrows next to it turn the layout when the phone lies flat."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:635: Warning: Hardcoded string "Preview Cues now", should use @string resource [HardcodedText]
+            android:text="Preview Cues now" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:643: Warning: Hardcoded string "Preview with sample content", should use @string resource [HardcodedText]
+            android:text="Preview with sample content" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:651: Warning: Hardcoded string "PRIVACY", should use @string resource [HardcodedText]
+            android:text="PRIVACY"
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:659: Warning: Hardcoded string "Cues works entirely on this phone. It has no internet access, shows no ads and collects nothing about you.", should use @string resource [HardcodedText]
+            android:text="Cues works entirely on this phone. It has no internet access, shows no ads and collects nothing about you."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_main.xml:669: Warning: Hardcoded string "Read the privacy policy", should use @string resource [HardcodedText]
+            android:text="Read the privacy policy" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_picker.xml:13: Warning: Hardcoded string "Ticked apps need attention. Untick any you do not want.", should use @string resource [HardcodedText]
+        android:text="Ticked apps need attention. Untick any you do not want."
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_picker.xml:23: Warning: Hardcoded string "Search", should use @string resource [HardcodedText]
+        android:hint="Search"
+        ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_standby.xml:38: Warning: Hardcoded string "Rotate layout", should use @string resource [HardcodedText]
+        android:contentDescription="Rotate layout"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout-land/activity_standby.xml:40: Warning: Hardcoded string "Rotate layout", should use @string resource [HardcodedText]
+        android:contentDescription="Rotate layout"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/activity_standby.xml:73: Warning: Hardcoded string "Hold the padlock to unlock", should use @string resource [HardcodedText]
+        android:text="Hold the padlock to unlock"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout-land/activity_standby.xml:75: Warning: Hardcoded string "Hold the padlock to unlock", should use @string resource [HardcodedText]
+        android:text="Hold the padlock to unlock"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/item_line_open.xml:82: Warning: Hardcoded string "Open app", should use @string resource [HardcodedText]
+        android:text="Open app"
+        ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:28: Warning: Hardcoded string "NOW", should use @string resource [HardcodedText]
+                android:text="NOW"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_attention.xml:106: Warning: Hardcoded string "MAIL", should use @string resource [HardcodedText]
+                android:text="MAIL"
+                ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/cues/cues/app/src/main/res/layout/panel_time.xml:148: Warning: Hardcoded string "UP NEXT", should use @string resource [HardcodedText]
+                android:text="UP NEXT"
+                ~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+/home/runner/work/cues/cues/app/src/main/java/io/github/therepos/cues/StandbyActivity.kt:2069: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
+        place.gravity = Gravity.TOP or Gravity.LEFT
+                                               ~~~~
+
+   Explanation for issues of type "RtlHardcoded":
+   Using Gravity#LEFT and Gravity#RIGHT can lead to problems when a layout is
+   rendered in locales where text flows from right to left. Use Gravity#START
+   and Gravity#END instead. Similarly, in XML gravity and layout_gravity
+   attributes, use start rather than left.
+
+   For XML attributes such as paddingLeft and layout_marginLeft, use
+   paddingStart and layout_marginStart. NOTE: If your minSdkVersion is less
+   than 17, you should add both the older left/right attributes as well as the
+   new start/end attributes. On older platforms, where RTL is not supported
+   and the start/end attributes are unknown and therefore ignored, you need
+   the older left/right attributes. There is a separate lint check which
+   catches that type of error.
+
+   (Note: For Gravity#LEFT and Gravity#START, you can use these constants even
+   when targeting older platforms, because the start bitmask is a superset of
+   the left bitmask. Therefore, you can use gravity="start" rather than
+   gravity="left|start".)
+
+1 error, 160 warnings

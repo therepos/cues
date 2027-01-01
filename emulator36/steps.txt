@@ -1,0 +1,1068 @@
+== part 1
+Performing Streamed Install
+Success
+[18:42:19] android 16 api 36
+[18:42:21] posting sample notifications
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+[18:42:24] open: digital,nocity,autoapps,focus25
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1991
+WaitTime: 2104
+Complete
+[18:42:29] open: digital,nocity,previews,defaultbuttons,longstrips,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 3131
+WaitTime: 3141
+Complete
+02_land_digital: 51 labelled nodes
+[18:42:42] captured 02_land_digital
+[18:42:44] tap 'Jia Hui' at 1767 173
+02b_line_open: 45 labelled nodes
+[18:42:52] captured 02b_line_open
+topResumedActivity=ActivityRecord{69696419 u0 io.github.therepos.cues/.StandbyActivity t9}
+[18:42:55] tap 'Client finance team' at 1767 969
+02c_other_line_open: 45 labelled nodes
+[18:43:03] captured 02c_other_line_open
+[18:43:05] tap 'Client finance team' at 1775 680
+02d_line_closed: 51 labelled nodes
+[18:43:12] captured 02d_line_closed
+[18:43:14] hold 'Music, ' at 545 648
+02e_music_strip: 52 labelled nodes
+[18:43:21] captured 02e_music_strip
+[18:43:23] tap 'Louder' at 851 648
+[18:43:26] tap 'Quieter' at 741 648
+[18:43:29] tap 'Next' at 602 648
+02f_music_strip_after_use: 52 labelled nodes
+[18:43:35] captured 02f_music_strip_after_use
+topResumedActivity=ActivityRecord{69696419 u0 io.github.therepos.cues/.StandbyActivity t9}
+[18:43:37] tap 'Close' at 990 648
+02g_music_strip_closed: 51 labelled nodes
+[18:43:42] captured 02g_music_strip_closed
+[18:43:44] hold 'Music, ' at 545 648
+[18:43:49] tap 'UP NEXT' at 295 758
+02h_music_strip_tap_elsewhere: 51 labelled nodes
+[18:43:55] captured 02h_music_strip_tap_elsewhere
+[18:43:55] open: longhints,longstrips,buttons=music+sound+dnd,digital,nocity,previews,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1349
+WaitTime: 1365
+Complete
+[18:44:04] tap 'Music, ' at 529 638
+[18:44:13] tap 'Sound mode' at 670 638
+02i_sound_mode_vibrate: 52 labelled nodes
+[18:44:18] captured 02i_sound_mode_vibrate
+[18:44:23] tap 'Sound mode' at 670 638
+02i2_sound_mode_mute: 52 labelled nodes
+[18:44:28] captured 02i2_sound_mode_mute
+[18:44:32] tap 'Sound mode' at 670 638
+02i3_sound_mode_sound: 52 labelled nodes
+[18:44:38] captured 02i3_sound_mode_sound
+[18:44:49] tap 'Do not disturb' at 811 638
+02i4_do_not_disturb_on: 52 labelled nodes
+[18:44:55] captured 02i4_do_not_disturb_on
+[18:44:59] tap 'Do not disturb' at 811 638
+02i5_do_not_disturb_off: 52 labelled nodes
+[18:45:06] captured 02i5_do_not_disturb_off
+topResumedActivity=ActivityRecord{69696419 u0 io.github.therepos.cues/.StandbyActivity t9}
+[18:45:10] open: shortstrips,shorthints,defaultbuttons,digital,nocity,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 163
+Complete
+[18:45:17] hold 'Music, ' at 542 635
+02j_music_strip_timed_out: 51 labelled nodes
+[18:45:32] captured 02j_music_strip_timed_out
+[18:45:33] open: longstrips,digital,nocity,pomoreset,focus25,buttons=music+torch+timer,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 118
+Complete
+[18:45:41] tap 'Torch, ' at 683 635
+02k_torch_tapped: 51 labelled nodes
+[18:45:49] captured 02k_torch_tapped
+[18:45:51] tap 'Torch, ' at 683 635
+[18:46:02] tap 'Timer, ' at 819 643
+02l_timer_running: 51 labelled nodes
+[18:46:09] captured 02l_timer_running
+[18:46:13] tap 'Timer, ' at 819 643
+02m_timer_paused: 51 labelled nodes
+[18:46:19] captured 02m_timer_paused
+[18:46:24] tap 'Timer, ' at 819 643
+topResumedActivity=ActivityRecord{69696419 u0 io.github.therepos.cues/.StandbyActivity t9}
+[18:46:30] hold 'Timer, ' at 819 643
+02n_timer_strip: 51 labelled nodes
+[18:46:39] captured 02n_timer_strip
+[18:46:42] tap 'Skip' at 716 642
+02o_timer_strip_after_skip: 51 labelled nodes
+[18:46:52] captured 02o_timer_strip_after_skip
+[18:46:55] tap 'Close' at 1010 643
+02p_timer_on_a_break: 51 labelled nodes
+[18:47:01] captured 02p_timer_on_a_break
+[18:47:05] hold 'Timer, ' at 827 648
+02p1_timer_strip_on_a_break: 51 labelled nodes
+[18:47:13] captured 02p1_timer_strip_on_a_break
+[18:47:16] tap 'Reset' at 880 647
+[18:47:20] tap 'Close' at 1030 648
+02p2_timer_reset: 51 labelled nodes
+[18:47:26] captured 02p2_timer_reset
+[18:47:28] open: shortstrips,defaultbuttons,digital,nocity,nopreviews,tapopens,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 137
+Complete
+02q_no_message_text: 43 labelled nodes
+[18:47:37] captured 02q_no_message_text
+[18:47:39] tap 'Jia Hui' at 1767 173
+topResumedActivity=ActivityRecord{161561017 u0 io.github.therepos.cues/.MainActivity t8}
+[18:47:42] open: digital,city,previews,pomostart,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1608
+WaitTime: 1665
+Complete
+03_land_digital_timer_running: 52 labelled nodes
+[18:47:51] captured 03_land_digital_timer_running
+[18:47:51] open: analog,city,pomoreset,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 100
+Complete
+04_land_analog: 50 labelled nodes
+[18:48:00] captured 04_land_analog
+[18:48:00] open: analog,city,pomostart,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 158
+Complete
+05_land_analog_timer_running: 50 labelled nodes
+[18:48:08] captured 05_land_analog_timer_running
+[18:48:10] tap 'Lock touches' at 968 648
+08_locked: 50 labelled nodes
+[18:48:16] captured 08_locked
+[18:48:18] tap 'Jia Hui' at 1775 178
+topResumedActivity=ActivityRecord{76297791 u0 io.github.therepos.cues/.StandbyActivity t10}
+09_locked_after_tap: 50 labelled nodes
+[18:48:24] captured 09_locked_after_tap
+topResumedActivity=ActivityRecord{76297791 u0 io.github.therepos.cues/.StandbyActivity t10}
+[18:48:26] hold 'Touches locked' at 968 648
+10_unlocked: 50 labelled nodes
+[18:48:33] captured 10_unlocked
+[18:48:35] swipe line from 1775,178
+11_after_swipe_demo: 46 labelled nodes
+[18:48:42] captured 11_after_swipe_demo
+[18:48:42] open: digital,city,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 107
+Complete
+12_port_digital: 54 labelled nodes
+[18:48:50] captured 12_port_digital
+[18:48:50] open: longhints
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 245
+WaitTime: 246
+Complete
+[18:48:53] open: digital,city,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 998
+WaitTime: 1021
+Complete
+[18:49:00] tap 'Lock touches' at 822 834
+12b_port_locked: 54 labelled nodes
+[18:49:05] captured 12b_port_locked
+[18:49:07] tap 'Client finance team' at 548 2009
+12c_port_locked_after_tap: 55 labelled nodes
+[18:49:13] captured 12c_port_locked_after_tap
+[18:49:15] hold 'Touches locked' at 830 839
+12d_port_unlocked: 54 labelled nodes
+[18:49:22] captured 12d_port_unlocked
+[18:49:22] open: shorthints,readpin=2580,showkeypad,digital,city,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1227
+WaitTime: 1229
+Complete
+12e_port_keypad: 68 labelled nodes
+[18:49:31] captured 12e_port_keypad
+[18:49:33] tap 'Cancel' at 285 1077
+[18:49:34] open: noreadpin
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 289
+WaitTime: 293
+Complete
+[18:49:36] open: digital,city,pomostart,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 483
+WaitTime: 486
+Complete
+13_port_digital_timer_running: 54 labelled nodes
+[18:49:44] captured 13_port_digital_timer_running
+[18:49:44] open: analog,city,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 748
+WaitTime: 750
+Complete
+14_port_analog_timer_running: 52 labelled nodes
+[18:49:53] captured 14_port_analog_timer_running
+[18:49:53] open: analog,nocity,pomoreset,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 101
+Complete
+15_port_analog: 52 labelled nodes
+[18:50:01] captured 15_port_analog
+[18:50:01] open: longhints
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 288
+WaitTime: 290
+Complete
+[18:50:04] open: busy,digital,nocity,previews,defaultbuttons,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1488
+WaitTime: 1502
+Complete
+40_land_busy: 53 labelled nodes
+[18:50:14] captured 40_land_busy
+[18:50:16] drag inside 'now_scroll' from 1767,386 by 300
+40b_land_busy_now_scrolled: 54 labelled nodes
+[18:50:23] captured 40b_land_busy_now_scrolled
+[18:50:26] drag inside 'next_scroll' from 678,992 by 300
+40c_land_busy_next_scrolled: 53 labelled nodes
+[18:50:33] captured 40c_land_busy_next_scrolled
+[18:50:35] drag inside 'now_scroll' from 1767,246 by -600
+40d_land_busy_scrolled_back: 52 labelled nodes
+[18:50:42] captured 40d_land_busy_scrolled_back
+[18:50:45] drag inside 'next_scroll' from 678,992 by 900
+40e_land_busy_all_day_last: 52 labelled nodes
+[18:50:52] captured 40e_land_busy_all_day_last
+[18:50:52] up next at rest: whole=1 rows=2 titles=Budget review with finance|Dinner with family
+[18:50:52] up next at its end: whole=1 rows=2 titles=Parents visiting Sun|School holiday
+[18:50:53] day bar: now at 0.696, later marks at 0.818,0.965
+[18:50:53] tap the day bar at 0.696: 857 804
+40f_land_busy_bar_tap_now: 53 labelled nodes
+[18:50:59] captured 40f_land_busy_bar_tap_now
+[18:50:59] up next after a tap on the line: whole=1 rows=2 titles=Budget review with finance|Dinner with family
+[18:51:02] drag inside 'next_scroll' from 686,997 by 900
+40g_land_busy_scrolled_away: 52 labelled nodes
+[18:51:10] captured 40g_land_busy_scrolled_away
+[18:51:10] tap the day bar at 0.965: 1103 804
+40h_land_busy_bar_tap_event: 52 labelled nodes
+[18:51:17] captured 40h_land_busy_bar_tap_event
+[18:51:17] up next after a tap on the mark at 0.965: row 2 (Badminton with Marcus): whole=1 rows=2 titles=Badminton with Marcus|Team stand-up tomorrow
+[18:51:19] tap 'Lock touches' at 968 648
+[18:51:21] tap the day bar at 0.696: 857 804
+40i_land_busy_bar_tap_locked: 53 labelled nodes
+[18:51:27] captured 40i_land_busy_bar_tap_locked
+[18:51:29] hold 'Touches locked' at 968 648
+[18:51:34] tap the day bar at 0.696: 857 804
+40j_land_busy_bar_tap_unlocked: 53 labelled nodes
+[18:51:40] captured 40j_land_busy_bar_tap_unlocked
+[18:51:43] tap 'Jia Hui' at 1775 178
+41_land_busy_line_open: 46 labelled nodes
+[18:51:50] captured 41_land_busy_line_open
+[18:51:52] tap 'Jia Hui' at 1775 307
+41b_land_busy_line_closed: 53 labelled nodes
+[18:51:59] captured 41b_land_busy_line_closed
+[18:51:59] open: notbusy,shorthints
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 528
+WaitTime: 532
+Complete
+[18:52:01] camera cut-out depth: 128 px
+[18:52:04] crashes in other apps: none
+[18:52:04] done
+== part 2
+Performing Streamed Install
+Success
+[18:42:16] android 16 api 36
+[18:42:16] open: digital,nocity,autoapps,focus25
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 2732
+WaitTime: 2734
+Complete
+[18:42:24] tap 'Open notification access' at 374 1076
+00_notification_notice: 4 labelled nodes
+[18:42:35] captured 00_notification_notice
+[18:42:38] tap 'No thanks' at 667 1718
+topResumedActivity=ActivityRecord{28820098 u0 io.github.therepos.cues/.MainActivity t8}
+[18:42:43] tap 'Open notification access' at 374 1076
+[18:42:48] tap 'Agree' at 889 1718
+topResumedActivity=ActivityRecord{134416326 u0 com.android.settings/.Settings$NotificationAccessSettingsActivity t8}
+00b_notification_access_setting: 11 labelled nodes
+[18:42:56] captured 00b_notification_access_setting
+[18:43:00] posting sample notifications
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+[18:43:02] open: digital,nocity,autoapps,focus25
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1107
+WaitTime: 1109
+Complete
+01_setup: 17 labelled nodes
+[18:43:10] captured 01_setup
+[18:43:18] tap 'Open Cues in settings' at 337 1522
+topResumedActivity=ActivityRecord{98966648 u0 com.android.settings/.spa.SpaActivity t8}
+01b_battery_app_settings: 19 labelled nodes
+[18:43:25] captured 01b_battery_app_settings
+01c_setup_timer_step: 18 labelled nodes
+[18:43:34] captured 01c_setup_timer_step
+[18:43:36] tap 'Allow alarms and reminders' at 413 2062
+topResumedActivity=ActivityRecord{149855104 u0 com.android.settings/.spa.SpaActivity t8}
+01d_alarms_and_reminders_setting: 6 labelled nodes
+[18:43:42] captured 01d_alarms_and_reminders_setting
+01f_setup_review_log: 16 labelled nodes
+[18:43:55] captured 01f_setup_review_log
+[18:44:01] tap 'Review log' at 540 1454
+01g_log_screen_empty: 4 labelled nodes
+[18:44:06] captured 01g_log_screen_empty
+topResumedActivity=ActivityRecord{249800211 u0 io.github.therepos.cues/.LogActivity t8}
+01h_setup_lock_screen_option: 18 labelled nodes
+[18:44:24] captured 01h_setup_lock_screen_option
+01i_setup_reading_pin: 18 labelled nodes
+[18:44:37] captured 01i_setup_reading_pin
+[18:44:39] tap 'Reading PIN' at 540 2013
+01j_reading_pin_dialog: 6 labelled nodes
+[18:44:45] captured 01j_reading_pin_dialog
+[18:44:58] tap 'Save' at 894 1135
+[18:45:09] tap 'Save' at 894 1135
+01k_setup_reading_pin_set: 18 labelled nodes
+[18:45:18] captured 01k_setup_reading_pin_set
+[18:45:20] tap 'Reading PIN' at 540 2013
+01l_reading_pin_change_or_remove: 5 labelled nodes
+[18:45:27] captured 01l_reading_pin_change_or_remove
+[18:45:29] tap 'Remove' at 206 1379
+01m_setup_reading_pin_removed: 18 labelled nodes
+[18:45:35] captured 01m_setup_reading_pin_removed
+01e_setup_privacy: 15 labelled nodes
+[18:45:58] captured 01e_setup_privacy
+[18:45:58] open: digital,nocity,previews,defaultbuttons,autoapps,noseen,focus25,shortstrips
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 407
+WaitTime: 408
+Complete
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 category=transport vis=PRIVATE)
+[18:46:04] open: digital,nocity,shellapps,landscape,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 2722
+WaitTime: 2725
+Complete
+16_real_notifications: 36 labelled nodes
+[18:46:16] captured 16_real_notifications
+17_real_after_swipe: 32 labelled nodes
+[18:46:26] captured 17_real_after_swipe
+[18:46:26] open: seenshell,autoapps
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 269
+WaitTime: 274
+Complete
+[18:46:48] tap 'Choose apps that need attention' at 540 1811
+17b_apps_chooser: 17 labelled nodes
+[18:46:57] captured 17b_apps_chooser
+[18:47:01] tap 'Shell' at 540 608
+[18:47:08] open: digital,nocity,landscape,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1009
+WaitTime: 1019
+Complete
+17c_after_app_unticked: 31 labelled nodes
+[18:47:17] captured 17c_after_app_unticked
+[18:47:17] open: shellapps,noseen
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 340
+WaitTime: 354
+Complete
+[18:47:35] tap 'Choose buttons under the clock' at 540 2353
+[18:47:40] tap 'Light on or off' at 540 737
+17d_buttons_chooser: 7 labelled nodes
+[18:47:46] captured 17d_buttons_chooser
+[18:47:52] tap 'Start or pause. Hold' at 540 866
+[18:47:55] tap 'Light on or off' at 540 737
+17e_buttons_summary: 17 labelled nodes
+[18:48:13] captured 17e_buttons_summary
+[18:48:15] open: defaultbuttons
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 459
+WaitTime: 460
+Complete
+[18:48:20] calendar CuesShown: id 1, shows 1
+[18:48:23] calendar CuesHidden: id 2, shows 0
+[18:48:26] open: digital,nocity,portrait,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1017
+WaitTime: 1020
+Complete
+62_calendar_switched_off: 33 labelled nodes
+[18:48:36] captured 62_calendar_switched_off
+[18:48:37] open: digital,nocity
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 343
+WaitTime: 347
+Complete
+[18:48:40] open: digital,nocity,short1,pomostart,defaultbuttons,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1257
+WaitTime: 1264
+Complete
+18_timer_one_minute_running: 51 labelled nodes
+[18:48:50] captured 18_timer_one_minute_running
+19_timer_after_time_up: 51 labelled nodes
+[18:49:58] captured 19_timer_after_time_up
+[18:50:00] open: short1,pomostart
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 237
+WaitTime: 270
+Complete
+[18:51:09] open: focus25,pomoreset
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 377
+WaitTime: 378
+Complete
+[18:51:12] crashes in other apps: none
+[18:51:13] done
+== part 3
+Performing Streamed Install
+Success
+[18:42:27] android 16 api 36
+[18:42:29] posting sample notifications
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+[18:42:31] open: digital,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 3053
+WaitTime: 3100
+Complete
+OK
+OK
+topResumedActivity=ActivityRecord{184145262 u0 io.github.therepos.cues/.StandbyActivity t9}
+  mWakefulness=Awake
+21_auto_open_landscape: 32 labelled nodes
+[18:43:02] captured 21_auto_open_landscape
+topResumedActivity=ActivityRecord{48165432 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+[18:43:05] open: analog
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1573
+WaitTime: 1612
+Complete
+topResumedActivity=ActivityRecord{11264292 u0 io.github.therepos.cues/.StandbyActivity t10}
+21b_reopen_after_settings_change: 31 labelled nodes
+[18:43:24] captured 21b_reopen_after_settings_change
+[18:43:27] open: digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1032
+WaitTime: 1038
+Complete
+topResumedActivity=ActivityRecord{257597191 u0 io.github.therepos.cues/.StandbyActivity t11}
+[18:43:44] open: digital,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1632
+WaitTime: 1644
+Complete
+topResumedActivity=ActivityRecord{184244395 u0 io.github.therepos.cues/.StandbyActivity t14}
+[18:44:19] open: digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1236
+WaitTime: 1245
+Complete
+[18:44:42] tap 'Review log' at 1264 675
+21c_log_screen: 17 labelled nodes
+[18:44:49] captured 21c_log_screen
+topResumedActivity=ActivityRecord{141926779 u0 io.github.therepos.cues/.LogActivity t12}
+[18:44:57] tap 'Copy' at 1264 895
+topResumedActivity=ActivityRecord{216594535 u0 io.github.therepos.cues/.StandbyActivity t15}
+OK
+OK
+topResumedActivity=ActivityRecord{57605475 u0 io.github.therepos.cues/.StandbyActivity t16}
+topResumedActivity=ActivityRecord{48165432 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+OK
+topResumedActivity=ActivityRecord{251519365 u0 io.github.therepos.cues/.StandbyActivity t17}
+23_auto_open_upright: 32 labelled nodes
+[18:45:56] captured 23_auto_open_upright
+OK
+topResumedActivity=ActivityRecord{48165432 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+[18:46:04] open: onbattery,noflat,digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 477
+WaitTime: 478
+Complete
+OK
+OK
+topResumedActivity=ActivityRecord{36559348 u0 io.github.therepos.cues/.StandbyActivity t18}
+25_on_battery: 32 labelled nodes
+[18:46:25] captured 25_on_battery
+OK
+25b_on_battery_turned_upright: 32 labelled nodes
+[18:46:38] captured 25b_on_battery_turned_upright
+topResumedActivity=ActivityRecord{36559348 u0 io.github.therepos.cues/.StandbyActivity t18}
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+topResumedActivity=ActivityRecord{48165432 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+OK
+[18:47:05] open: nobattery
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 858
+WaitTime: 867
+Complete
+[18:47:23] open: flat
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 784
+WaitTime: 806
+Complete
+OK
+topResumedActivity=ActivityRecord{59784366 u0 io.github.therepos.cues/.StandbyActivity t25}
+29_flat_on_charger: 33 labelled nodes
+[18:47:43] captured 29_flat_on_charger
+[18:47:45] tap 'Rotate layout' at 751 834
+30_flat_after_rotate: 33 labelled nodes
+[18:47:54] captured 30_flat_after_rotate
+[18:47:56] open: flat,onbattery
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 909
+WaitTime: 943
+Complete
+OK
+OK
+topResumedActivity=ActivityRecord{37142566 u0 io.github.therepos.cues/.StandbyActivity t26}
+30b_flat_on_battery: 33 labelled nodes
+[18:48:17] captured 30b_flat_on_battery
+[18:48:19] open: noflat,onbattery
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 485
+WaitTime: 490
+Complete
+[18:48:36] open: autoapps,clearlog
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 383
+WaitTime: 392
+Complete
+[18:48:40] open: buttons=music+timer+pause,longstrips,nobattery,noflat,nopause,digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 503
+WaitTime: 506
+Complete
+OK
+OK
+32_before_pause: 31 labelled nodes
+[18:49:02] captured 32_before_pause
+[18:49:05] tap 'Pause Cues' at 827 648
+32b_pause_strip: 31 labelled nodes
+[18:49:10] captured 32b_pause_strip
+topResumedActivity=ActivityRecord{97248511 u0 io.github.therepos.cues/.StandbyActivity t27}
+[18:49:13] tap '1 h' at 354 647
+topResumedActivity=ActivityRecord{48165432 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+[18:49:28] open: digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 711
+WaitTime: 721
+Complete
+32c_setup_paused: 8 labelled nodes
+[18:49:37] captured 32c_setup_paused
+[18:49:43] tap 'Resume' at 2194 480
+32d_setup_resumed: 7 labelled nodes
+[18:49:50] captured 32d_setup_resumed
+topResumedActivity=ActivityRecord{261747632 u0 io.github.therepos.cues/.StandbyActivity t28}
+[18:50:05] open: digital
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 638
+WaitTime: 664
+Complete
+[18:50:29] tap 'Review log' at 1264 645
+32e_log_after_pause: 15 labelled nodes
+[18:50:35] captured 32e_log_after_pause
+[18:50:35] open: defaultbuttons,shortstrips
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 362
+WaitTime: 374
+Complete
+OK
+[18:50:40] open: live,quiet,notbusy,digital,nocity,previews,defaultbuttons,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1883
+WaitTime: 1904
+Complete
+50_land_live_quiet: 55 labelled nodes
+[18:50:52] captured 50_land_live_quiet
+[18:50:52] live line: lines=1 first=1 name=Voice Memo word=Live clock=02:22
+50b_land_live_later: 55 labelled nodes
+[18:51:04] captured 50b_land_live_later
+[18:51:07] tap 'Voice Memo, live' at 1775 178
+50c_land_live_touched: 55 labelled nodes
+[18:51:22] captured 50c_land_live_touched
+topResumedActivity=ActivityRecord{264598108 u0 io.github.therepos.cues/.StandbyActivity t29}
+[18:51:22] open: nolive,notquiet,digital,nocity,previews,defaultbuttons,landscape,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1353
+WaitTime: 1362
+Complete
+50d_land_event_under_way: 51 labelled nodes
+[18:51:31] captured 50d_land_event_under_way
+[18:51:32] open: live,digital,nocity,previews,defaultbuttons,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 834
+WaitTime: 837
+Complete
+50e_port_live_event: 57 labelled nodes
+[18:51:42] captured 50e_port_live_event
+[18:51:42] open: nolive,noliveapps
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 370
+WaitTime: 373
+Complete
+51_setup_live_line: 19 labelled nodes
+[18:52:12] captured 51_setup_live_line
+[18:52:14] tap 'Live line' at 540 1876
+51b_live_picker: 17 labelled nodes
+[18:52:20] captured 51b_live_picker
+[18:52:22] the app chosen for the live line: Clock
+[18:52:25] tap 'Clock' at 540 829
+51c_live_show_as: 5 labelled nodes
+[18:52:31] captured 51c_live_show_as
+51d_live_show_as_typed: 5 labelled nodes
+[18:52:47] captured 51d_live_show_as_typed
+[18:52:49] tap 'OK' at 894 1016
+51e_live_picker_chosen: 17 labelled nodes
+[18:52:56] captured 51e_live_picker_chosen
+51f_setup_live_line_chosen: 19 labelled nodes
+[18:53:06] captured 51f_setup_live_line_chosen
+[18:53:08] tap 'Live line' at 540 1537
+[18:53:12] tap 'Clock (shown as Voice Memo)' at 540 442
+51g_live_picker_unticked: 17 labelled nodes
+[18:53:19] captured 51g_live_picker_unticked
+51h_setup_live_line_off: 19 labelled nodes
+[18:53:29] captured 51h_setup_live_line_off
+[18:53:29] open: liveapp=com.google.android.deskclock,digital,nocity,previews,landscape
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 623
+WaitTime: 632
+Complete
+Starting: Intent { cmp=com.google.android.deskclock/com.android.deskclock.DeskClock }
+[18:53:39] tap 'Stopwatch' at 756 2232
+[18:53:43] tap 'Start' at 540 1959
+52a_clock_stopwatch: 15 labelled nodes
+[18:54:11] captured 52a_clock_stopwatch
+    NotificationRecord(0x0884cbeb: pkg=com.google.android.deskclock user=UserHandle{0} id=2147483642 tag=null importance=3 key=0|com.google.android.deskclock|2147483642|null|10170: Notification(channel=Stopwatch shortcut=null contentView=com.google.android.deskclock/0x7f0e0042 vibrate=null sound=null defaults=0 flags=LOCAL_ONLY color=0xffb2c5ff groupKey=5 actions=2 vis=PRIVATE))
+      uid=10170 userId=0
+      opPkg=com.google.android.deskclock
+      icon=Icon(typ=RESOURCE pkg=com.google.android.deskclock id=0x7f080358)
+      flags=LOCAL_ONLY
+[18:54:15] open: digital,nocity,previews,landscape,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1631
+WaitTime: 1851
+Complete
+52_land_real_live: 31 labelled nodes
+[18:54:27] captured 52_land_real_live
+Success
+[18:54:27] open: noliveapps
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 539
+WaitTime: 598
+Complete
+[18:54:32] crashes in other apps:       2 com.android.systemui 
+[18:54:32] done
+== part 4
+Performing Streamed Install
+Success
+[18:42:17] android 16 api 36
+[18:42:20] posting sample notifications
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+[18:42:22] open: digital,nocity,autoapps,focus25
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1776
+WaitTime: 1799
+Complete
+[18:42:27] open: notbusy,digital,nocity,previews,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 2295
+WaitTime: 2322
+Complete
+42_port_other_apps_grey: 53 labelled nodes
+[18:42:39] captured 42_port_other_apps_grey
+42b_port_after_vertical_drag: 53 labelled nodes
+[18:42:50] captured 42b_port_after_vertical_drag
+[18:42:50] open: busy,digital,nocity,previews,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.therepos.cues/.MainActivity
+WaitTime: 299
+Complete
+43_port_busy: 59 labelled nodes
+[18:42:59] captured 43_port_busy
+[18:43:02] tap 'Jia Hui' at 548 1455
+43b_port_busy_line_open: 48 labelled nodes
+[18:43:08] captured 43b_port_busy_line_open
+[18:43:10] tap 'Jia Hui' at 548 1608
+[18:43:12] open: busy,analog,city,previews,pomostart,portrait,demo,standby
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.StandbyActivity
+TotalTime: 1078
+WaitTime: 1079
+Complete
+44_port_busy_dial_timer: 58 labelled nodes
+[18:43:21] captured 44_port_busy_dial_timer
+[18:43:23] tap 'Client finance team' at 548 2009
+44b_port_busy_dial_timer_line_open: 47 labelled nodes
+[18:43:30] captured 44b_port_busy_dial_timer_line_open
+[18:43:32] tap 'Client finance team' at 548 2071
+[18:43:33] open: notbusy,digital,nocity,pomoreset
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 260
+WaitTime: 262
+Complete
+[18:43:35] open: digital,nocity,previews,defaultbuttons,shellapps,noseen,nobattery,noflat,focus25,shortstrips,followlock,clearlog
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 456
+WaitTime: 475
+Complete
+[18:43:42] open: noflat,nobattery,tapopens,followlock,noreadpin,longhints
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 416
+WaitTime: 461
+Complete
+Pin set to '1234'
+OK
+OK
+30a_locked_text_hidden: 33 labelled nodes
+[18:44:06] captured 30a_locked_text_hidden
+[18:44:08] tap 'Show hidden messages' at 898 648
+30a1_no_reading_pin: 34 labelled nodes
+[18:44:13] captured 30a1_no_reading_pin
+Lock credential cleared
+[18:44:16] open: readpin=2580,shorthints
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 1562
+WaitTime: 1563
+Complete
+Pin set to '1234'
+topResumedActivity=ActivityRecord{156164864 u0 io.github.therepos.cues/.StandbyActivity t11}
+30a2_locked_text_shown: 32 labelled nodes
+[18:44:44] captured 30a2_locked_text_shown
+30a3_locked_none_listed: 12 labelled nodes
+[18:44:53] captured 30a3_locked_none_listed
+[18:44:59] tap 'Show hidden messages' at 890 643
+30a4_keypad: 47 labelled nodes
+[18:45:05] captured 30a4_keypad
+topResumedActivity=ActivityRecord{156164864 u0 io.github.therepos.cues/.StandbyActivity t11}
+[18:45:07] tap 'Cancel' at 415 884
+30a5_keypad_cancelled: 33 labelled nodes
+[18:45:12] captured 30a5_keypad_cancelled
+[18:45:15] tap 'message hidden' at 1775 178
+30a6_keypad_from_line: 47 labelled nodes
+[18:45:21] captured 30a6_keypad_from_line
+[18:45:23] tap 'Digit 1' at 423 358
+[18:45:26] tap 'Digit 1' at 423 358
+[18:45:28] tap 'Digit 1' at 423 358
+[18:45:31] tap 'Digit 1' at 423 358
+30a7_wrong_pin: 48 labelled nodes
+[18:45:39] captured 30a7_wrong_pin
+[18:45:41] tap 'Digit 2' at 685 358
+[18:45:43] tap 'Digit 5' at 685 535
+[18:45:46] tap 'Digit 8' at 685 712
+[18:45:49] tap 'Digit 0' at 685 889
+30a8_reading_on: 33 labelled nodes
+[18:45:57] captured 30a8_reading_on
+topResumedActivity=ActivityRecord{156164864 u0 io.github.therepos.cues/.StandbyActivity t11}
+[18:45:59] tap 'Hide messages' at 898 648
+30a9_reading_off: 33 labelled nodes
+[18:46:05] captured 30a9_reading_off
+[18:46:07] tap 'Show hidden messages' at 885 651
+[18:46:11] tap 'Digit 2' at 672 361
+[18:46:14] tap 'Digit 5' at 672 538
+[18:46:16] tap 'Digit 8' at 672 715
+[18:46:19] tap 'Digit 0' at 672 892
+[18:46:25] tap 'Marcus' at 1762 181
+[18:46:29] tap 'Open app' at 1437 356
+30b2_unlock_prompt: 33 labelled nodes
+[18:46:38] captured 30b2_unlock_prompt
+topResumedActivity=ActivityRecord{34255956 u0 io.github.therepos.cues/.StandbyActivity t12}
+30b3_after_unlock_prompt_screen_off: 33 labelled nodes
+[18:47:47] captured 30b3_after_unlock_prompt_screen_off
+[18:47:49] tap 'Show hidden messages' at 890 643
+[18:47:53] tap 'Digit 1' at 415 353
+[18:47:56] tap 'Digit 1' at 415 353
+[18:47:58] tap 'Digit 1' at 415 353
+[18:48:02] tap 'Digit 1' at 415 353
+[18:48:07] tap 'Digit 1' at 415 353
+[18:48:10] tap 'Digit 1' at 415 353
+[18:48:12] tap 'Digit 1' at 415 353
+[18:48:15] tap 'Digit 1' at 415 353
+[18:48:21] tap 'Digit 1' at 415 353
+[18:48:23] tap 'Digit 1' at 415 353
+[18:48:26] tap 'Digit 1' at 415 353
+[18:48:28] tap 'Digit 1' at 415 353
+[18:48:34] tap 'Digit 1' at 415 353
+[18:48:37] tap 'Digit 1' at 415 353
+[18:48:39] tap 'Digit 1' at 415 353
+[18:48:42] tap 'Digit 1' at 415 353
+[18:48:47] tap 'Digit 1' at 415 353
+[18:48:50] tap 'Digit 1' at 415 353
+[18:48:52] tap 'Digit 1' at 415 353
+[18:48:55] tap 'Digit 1' at 415 353
+30b3b_keypad_waits: 48 labelled nodes
+[18:49:06] captured 30b3b_keypad_waits
+[18:49:09] tap 'Digit 2' at 677 353
+[18:49:12] tap 'Digit 5' at 677 530
+[18:49:15] tap 'Digit 8' at 677 707
+[18:49:18] tap 'Digit 0' at 677 884
+30b3c_right_pin_while_waiting: 47 labelled nodes
+[18:49:28] captured 30b3c_right_pin_while_waiting
+Lock credential cleared
+[18:49:30] open: nofollowlock,noreadpin
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 629
+WaitTime: 635
+Complete
+Pin set to '1234'
+30b4_locked_option_off: 32 labelled nodes
+[18:49:53] captured 30b4_locked_option_off
+topResumedActivity=ActivityRecord{77794074 u0 io.github.therepos.cues/.StandbyActivity t13}
+Lock credential cleared
+[18:49:56] open: followlock,noreadpin
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 584
+WaitTime: 599
+Complete
+[18:49:58] open: noflat,nobattery
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 277
+WaitTime: 278
+Complete
+OK
+OK
+topResumedActivity=ActivityRecord{251984802 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity t14}
+30c_during_call: 7 labelled nodes
+[18:50:21] captured 30c_during_call
+OK
+[18:50:26] open: noflat,nobattery
+Starting: Intent { flg=0x8000 cmp=io.github.therepos.cues/.MainActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: io.github.therepos.cues/.MainActivity
+TotalTime: 594
+WaitTime: 595
+Complete
+[18:50:29] crashes in other apps: none
+[18:50:29] done

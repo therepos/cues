@@ -1,0 +1,52 @@
+[220,68][1153,131] Friday 1 January
+[239,136][1134,564] 18:51
+[341,585][467,711] Battery 100 percent, charging
+[482,585][608,711] Music, paused. Hold for more
+[623,585][749,711] Sound mode: sound
+[764,585][890,711] Timer, not running. Hold for more
+[905,585][1031,711] Lock touches
+[220,737][370,780] UP NEXT
+[391,737][1153,780] 8 more
+[220,756][1153,840] Today's events. Tap to jump to one
+[309,852][425,903] 22:55
+[451,854][1153,901] Badminton with Marcus
+[309,947][425,998] 11:51
+[451,949][1153,996] Team stand-up  tomorrow
+[1227,78][1307,121] NOW
+[1328,76][1375,123] 5
+[1396,78][2324,121] 6 more
+[1227,131][2324,226] Jia Hui, Messages
+[1316,151][1672,202] Jia Hui
+[1693,153][2229,200] Can you call me back before 5? It is about tomorrow.
+[2250,156][2324,197] 2 min
+[1227,226][2324,321] Marcus, Phone
+[1316,246][1672,297] Marcus
+[1693,248][2229,295] Missed call
+[2250,251][2324,292] 8 min
+[1227,321][2324,416] Wei Ling, Messages
+[1316,341][1666,392] Wei Ling
+[1687,343][2212,390] Running ten minutes late, start without me
+[2233,346][2324,387] 12 min
+[1227,416][2324,511] Family group, Messages
+[1316,436][1666,487] Family group
+[1687,438][2212,485] Who is bringing the cake on Sunday?
+[2233,441][2324,482] 31 min
+[1227,589][1312,632] MAIL
+[1333,587][1380,634] 5
+[1401,589][2324,632] 2 more
+[1227,642][2324,737] Client finance team, Work mail
+[1316,662][1672,713] Client finance team
+[1693,664][2229,711] Re: Draft report. Comments attached, please reply today.
+[2250,667][2324,708] 9 min
+[1227,737][2324,832] Building management, Mail
+[1316,757][1666,808] Building management
+[1687,759][2212,806] Lift maintenance notice for Monday
+[2233,762][2324,803] 24 min
+[1227,832][2324,927] Badminton club, Mail
+[1316,852][1666,903] Badminton club
+[1687,854][2212,901] Court booking confirmed for Thursday 8pm
+[2233,857][2324,898] 47 min
+[1227,927][2324,1022] Operations, Work mail
+[1316,947][1686,998] Operations
+[1707,949][2262,996] Roster for next week is out
+[2283,952][2324,993] 1 h

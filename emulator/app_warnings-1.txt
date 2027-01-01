@@ -1,0 +1,100 @@
+7489:01-01 18:42:14.890  5569  5569 W ziparchive: Unable to open '/data/app/~~t-2aOCHstwZEd0zNhke5GQ==/io.github.therepos.cues-rpjtKBQjVgV232q6ZJL9qw==/base.dm': No such file or directory
+7490:01-01 18:42:14.890  5569  5569 W ziparchive: Unable to open '/data/app/~~t-2aOCHstwZEd0zNhke5GQ==/io.github.therepos.cues-rpjtKBQjVgV232q6ZJL9qw==/base.dm': No such file or directory
+8317:01-01 18:42:20.595   517   537 W ziparchive: Unable to open '/data/app/~~t-2aOCHstwZEd0zNhke5GQ==/io.github.therepos.cues-rpjtKBQjVgV232q6ZJL9qw==/base.dm': No such file or directory
+8320:01-01 18:42:20.644   517   592 W InputManager-JNI: Input channel object '52967b9 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+9329:01-01 18:42:24.594   517  1914 W InputManager-JNI: Input channel object 'bc4adec Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+9592:01-01 18:42:25.758   517  1914 W InputManager-JNI: Input channel object '9158a0e io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+9616:01-01 18:42:26.926   517  1400 W InputManager-JNI: Input channel object 'a22227f Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+28969:01-01 18:43:49.859   517  1939 W InputManager-JNI: Input channel object 'a7ecfaa io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+28972:01-01 18:43:49.907   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 200858435)
+29169:01-01 18:43:51.276   517  1937 W InputManager-JNI: Input channel object 'cb18c47 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+29173:01-01 18:43:51.357   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{60b7bc8 u0 io.github.therepos.cues/.MainActivity t8}
+29886:01-01 18:44:03.081  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+33644:01-01 18:45:06.840   517  2036 W InputManager-JNI: Input channel object '3e0aabe io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+33648:01-01 18:45:06.927   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 122344545)
+33870:01-01 18:45:07.866   517  1939 W InputManager-JNI: Input channel object 'eac9d28 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+33872:01-01 18:45:07.988   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{8d206c5 u0 io.github.therepos.cues/.MainActivity t8}
+34596:01-01 18:45:29.563   517   949 W InputManager-JNI: Input channel object 'd3388a3 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+34597:01-01 18:45:29.565   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 14358554)
+34787:01-01 18:45:30.520   517  1937 W InputManager-JNI: Input channel object 'ec2480c Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+34791:01-01 18:45:30.585   517   540 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{d45f899 u0 io.github.therepos.cues/.MainActivity t8}
+34792:01-01 18:45:30.588   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{d45f899 u0 io.github.therepos.cues/.MainActivity t8}
+36622:01-01 18:45:41.935  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+41737:01-01 18:47:24.023   517  2347 W InputManager-JNI: Input channel object '2c7211f io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+41739:01-01 18:47:24.031   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 132097886)
+42008:01-01 18:47:25.220   517   540 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{28f5ede u0 io.github.therepos.cues/.MainActivity t8}
+42009:01-01 18:47:25.220   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{28f5ede u0 io.github.therepos.cues/.MainActivity t8}
+42148:01-01 18:47:25.892   517  1812 W InputManager-JNI: Input channel object '27342d5 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+44300:01-01 18:47:35.293   517  1910 W ActivityTaskManager: startActivity called from non-Activity context; forcing Intent.FLAG_ACTIVITY_NEW_TASK for: Intent { cmp=io.github.therepos.cues/.MainActivity }
+44476:01-01 18:47:36.129   517  1937 W InputManager-JNI: Input channel object '53c9370 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+44481:01-01 18:47:36.380  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@119c89c
+44483:01-01 18:47:36.393   517  1763 W InputManager-JNI: Input channel object '62f577a io.github.therepos.cues/io.github.therepos.cues.StandbyActivity (client)' was disposed without first being removed with the input manager!
+44484:01-01 18:47:36.410   517  1812 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9} (client)' was disposed without first being removed with the input manager!
+44500:01-01 18:47:37.189  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+44597:01-01 18:47:39.142   517  1937 W InputManager-JNI: Input channel object '8c17bbc Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+44760:01-01 18:47:40.741   517  1912 W InputManager-JNI: Input channel object '564620 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+44764:01-01 18:47:40.808   517  2036 W InputManager-JNI: Input channel object '183503e Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+45166:01-01 18:47:48.542   517  1908 W InputManager-JNI: Input channel object '60f6bb5 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+45167:01-01 18:47:48.544   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 143124366)
+45317:01-01 18:47:49.410   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{a211e60 u0 io.github.therepos.cues/.MainActivity t8}
+45466:01-01 18:47:50.531   517  1908 W InputManager-JNI: Input channel object '79d21bf Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+45776:01-01 18:47:57.313   517  1942 W InputManager-JNI: Input channel object '2874ec io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+45777:01-01 18:47:57.315   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 94068505)
+45954:01-01 18:47:58.364   517  2036 W InputManager-JNI: Input channel object 'b16c0e6 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+45955:01-01 18:47:58.469   517   540 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{d4d104b u0 io.github.therepos.cues/.MainActivity t8}
+45956:01-01 18:47:58.469   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{d4d104b u0 io.github.therepos.cues/.MainActivity t8}
+46128:01-01 18:48:00.876  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+46622:01-01 18:48:10.282  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+48146:01-01 18:48:41.165   517  2036 W InputManager-JNI: Input channel object '6a847b8 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+48149:01-01 18:48:41.176   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 164166184)
+48310:01-01 18:48:41.913   517   540 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{9a10f34 u0 io.github.therepos.cues/.MainActivity t8}
+48311:01-01 18:48:41.913   517   540 W ActivityTaskManager: Activity pause timeout for ActivityRecord{9a10f34 u0 io.github.therepos.cues/.MainActivity t8}
+48582:01-01 18:48:42.992   517  1941 W InputManager-JNI: Input channel object '97217a3 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+48900:01-01 18:48:49.874   517   999 W InputManager-JNI: Input channel object 'fb67bcd io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+48901:01-01 18:48:49.881   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 40730973)
+48935:01-01 18:48:50.379   517   999 W InputManager-JNI: Input channel object '109bb18 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+48947:01-01 18:48:50.641  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@9953b79
+48949:01-01 18:48:50.649   517   999 W InputManager-JNI: Input channel object '58485e5 io.github.therepos.cues/io.github.therepos.cues.StandbyActivity (client)' was disposed without first being removed with the input manager!
+48950:01-01 18:48:50.652   517  1907 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{e238654 u0 io.github.therepos.cues/.StandbyActivity t10} (client)' was disposed without first being removed with the input manager!
+49073:01-01 18:48:53.659  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+49074:01-01 18:48:53.783  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+49157:01-01 18:48:54.485   517   949 W InputManager-JNI: Input channel object 'c3f95a9 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+49167:01-01 18:48:54.806   517   949 W InputManager-JNI: Input channel object 'a7a50c6 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+49169:01-01 18:48:54.904   517  1941 W InputManager-JNI: Input channel object '1329502 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+50476:01-01 18:49:22.710   517   824 W InputManager-JNI: Input channel object '1daf168 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+50477:01-01 18:49:22.714   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 174804744)
+50516:01-01 18:49:24.112   517  1908 W InputManager-JNI: Input channel object '1cfb19c Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+51000:01-01 18:49:35.056  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+51011:01-01 18:49:35.189   517   592 W InputManager-JNI: Input channel object 'e2b37ff io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+51012:01-01 18:49:35.192   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 91157102)
+51050:01-01 18:49:35.661   517   530 W InputManager-JNI: Input channel object '6f29768 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+51062:01-01 18:49:35.855  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@ea3aed6
+51063:01-01 18:49:35.861   517   530 W InputManager-JNI: Input channel object 'b9175ba io.github.therepos.cues/io.github.therepos.cues.StandbyActivity (client)' was disposed without first being removed with the input manager!
+51066:01-01 18:49:35.863   517  2347 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{ede7776 u0 io.github.therepos.cues/.StandbyActivity t12} (client)' was disposed without first being removed with the input manager!
+51141:01-01 18:49:38.291   517  1936 W InputManager-JNI: Input channel object '5724499 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+51160:01-01 18:49:38.597   517  1936 W InputManager-JNI: Input channel object '41b75b9 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+51174:01-01 18:49:38.901   517  1910 W InputManager-JNI: Input channel object 'b76883c Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+51473:01-01 18:49:46.499   517   530 W InputManager-JNI: Input channel object 'd77cb10 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+51475:01-01 18:49:46.522   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 143051747)
+51512:01-01 18:49:46.970   517   530 W InputManager-JNI: Input channel object '9c9a454 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+51848:01-01 18:49:54.748   517  1935 W InputManager-JNI: Input channel object 'bf41716 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+51849:01-01 18:49:54.749   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 137545830)
+51889:01-01 18:49:55.240   517  2345 W InputManager-JNI: Input channel object 'cf284c2 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+52034:01-01 18:49:57.863  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+52395:01-01 18:50:03.156   517  1935 W InputManager-JNI: Input channel object 'ef516c3 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+52396:01-01 18:50:03.167   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 115411876)
+52429:01-01 18:50:03.639   517  1936 W InputManager-JNI: Input channel object '8e4aafa Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+52441:01-01 18:50:03.890  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@650718e
+52443:01-01 18:50:03.908   517  1936 W InputManager-JNI: Input channel object 'f861e07 io.github.therepos.cues/io.github.therepos.cues.StandbyActivity (client)' was disposed without first being removed with the input manager!
+52444:01-01 18:50:03.913   517  1936 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{cd354f8 u0 io.github.therepos.cues/.StandbyActivity t13} (client)' was disposed without first being removed with the input manager!
+52496:01-01 18:50:06.355   517  1935 W InputManager-JNI: Input channel object '7200223 io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+52497:01-01 18:50:06.369  5569  5569 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@io.github.therepos.cues>
+52569:01-01 18:50:07.409   517  1763 W InputManager-JNI: Input channel object '885199d Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+52728:01-01 18:50:08.983   517   537 W ziparchive: Unable to open '/data/app/~~t-2aOCHstwZEd0zNhke5GQ==/io.github.therepos.cues-rpjtKBQjVgV232q6ZJL9qw==/base.dm': No such file or directory
+52730:01-01 18:50:08.991   517  1935 W InputManager-JNI: Input channel object 'ead31d3 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+58498:01-01 18:52:04.615   517  1907 W InputManager-JNI: Input channel object 'c16560e io.github.therepos.cues/io.github.therepos.cues.MainActivity (client)' was disposed without first being removed with the input manager!
+58500:01-01 18:52:04.631   517   547 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 120107079)
+58684:01-01 18:52:05.713   517   999 W InputManager-JNI: Input channel object '130eeb4 Splash Screen io.github.therepos.cues (client)' was disposed without first being removed with the input manager!
+58697:01-01 18:52:05.951  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@f7e519e
+58699:01-01 18:52:06.018   517   999 W InputManager-JNI: Input channel object '547a6e8 io.github.therepos.cues/io.github.therepos.cues.StandbyActivity (client)' was disposed without first being removed with the input manager!
+58700:01-01 18:52:06.021   517   592 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{9183937 u0 io.github.therepos.cues/.StandbyActivity t15} (client)' was disposed without first being removed with the input manager!

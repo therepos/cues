@@ -1,0 +1,150 @@
+line_opens_in_place: open_app=1 whole_text=1 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+one_line_open_at_a_time: open_app=1 first_still_open=0
+line_closes_on_second_tap: open_app=0
+default_buttons: battery=1 music=1 sound=1 timer=1 dnd=0 padlock=1 eye=0
+music_hold_shows_strip: previous=1 play=1 next=1 quieter=1 louder=1 close=1 battery=0
+music_strip_stays_while_used: louder=1 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+music_strip_close_restores_row: louder=0 battery=1
+music_strip_closes_on_tap_elsewhere: louder=0 battery=1
+info_music_no_player: Music, paused. Hold for more -> Music, paused. Hold for more
+sound_mode_steps: Sound mode: sound [zen=0] -> Sound mode: vibrate [zen=0] -> Sound mode: mute [zen=1] -> Sound mode: sound [zen=0] hint=no
+sound_mode_hints: Vibrate / Mute / Sound
+do_not_disturb_toggles: Do not disturb, off [zen=0] -> Do not disturb, on [zen=1] -> Do not disturb, off [zen=0] hint=no
+do_not_disturb_hints: Do not disturb on / Do not disturb off
+buttons_not_refused: refused=0
+buttons_keep_cues_open: topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+music_strip_times_out: louder=0 battery=1
+torch_toggles: Torch, off -> Torch, on -> Torch, off hint=no
+timer_button_steps: Timer, not running. Hold for more -> Timer, work, 25 minutes left. Hold for more -> Timer, paused, work, 25 minutes left. Hold for more -> Timer, work, 25 minutes left. Hold for more
+timer_block_gone: old_timer=0 pills=0 topResumedActivity=ActivityRecord{dc2d5c6 u0 io.github.therepos.cues/.StandbyActivity t9}
+timer_hold_shows_strip: time=1 round=1 skip=1 reset=1 close=1 battery=0
+timer_skip_goes_to_the_break: time=1 round=1
+timer_button_shows_the_break: Timer, break, 5 minutes left. Hold for more
+timer_reset_returns_to_idle: Timer, not running. Hold for more battery=1 strip_shown=1
+no_message_text_tap_opens_app: text_shown=0 topResumedActivity=ActivityRecord{28f5ede u0 io.github.therepos.cues/.MainActivity t8}
+locked_tap_does_nothing: open_app=0 topResumedActivity=ActivityRecord{e238654 u0 io.github.therepos.cues/.StandbyActivity t10}
+swipe_clears_sample_line: jia_hui=0 marcus=1
+padlock_locks_upright: locked=1 open_app=0 still_locked=1 unlocked=1 hint=Hold the padlock to unlock
+keypad_upright: title=1 cancel=1 delete=1 digits=10 overlap=0 beside=0 first_right=1014 second_left=82 up_next=1
+lists_fill_sideways: now=1 mail=1 next=1 now_top=73 mail_top=584 next_top=732 now_rows=380 now_listed=4 mail_rows=380 mail_listed=4 mail_bottom=1017 next_rows=190 next_listed=2 row=95 lists_bottom=1017 unused=0 lists_top=63 panel_top=63 side_bottom=1017 now_more=6 mail_more=2 next_more=8 now_count=5 mail_count=5
+more_in_headings: now_more=6 mail_more=2 next_more=8 more_rows=3 other_apps_row=0 show_less=0
+more_reaches_the_edge: now_right=2316 mail_right=2316 lists_right=2316 next_right=1145 panel_right=1145
+section_scrolls_inside: later_line_before=0 later_line_after=1 first_line_after=0 mail_moved=0 mail_line=1
+up_next_scrolls: later_event_before=0 later_event_after=1 first_event_after=0 mail_line=1
+vertical_drag_does_not_clear: jia_hui=1 marcus=1 open_app=0 now_count=5
+up_next_all_day_last: timed_first=1 all_day_at_rest=0 all_day_at_end=1 all_day_last=1 under_way_at_end=0
+bar_touch_area: height=84 density=420 next_top=732 bar_top=751 events_top=827 
+bar_tap_now_goes_to_current: found_line=1 under_way_before=0 top=1 taps=1 row=0
+bar_tap_jumps_to_event: later_marks=2 row=2 hidden_before=0 top=1 taps=1
+bar_tap_locked_does_nothing: locked=1 taps=0 same_rows=1 unlocked=1 taps_after=1 top_after=1
+opened_line_squeezes_other_sideways: open_app=1 mail=1 next=1 now_top=78 mail_top=874 next_top=737 now_rows=717 now_listed=5 mail_rows=95 mail_listed=1 mail_bottom=1022 next_rows=190 next_listed=2 row=95 lists_bottom=1022 unused=0 lists_top=68 panel_top=68 side_bottom=1022 now_more=5 mail_more=5 next_more=8 now_count=5 mail_count=5
+closing_line_restores_sections: open_app=0 now_top=81 mail_top=592 next_top=740 now_rows=380 now_listed=4 mail_rows=380 mail_listed=4 mail_bottom=1025 next_rows=190 next_listed=2 row=95 lists_bottom=1025 unused=0 lists_top=71 panel_top=71 side_bottom=1025 now_more=6 mail_more=2 next_more=8 now_count=5 mail_count=5
+cutout_kept_clear: cutout=128 sideways_left=212 upright_top=154
+screens_rendered: ok
+old_cards_and_charging_text_gone: 0
+padlock_in_button_row_sideways: inside=1 last=1 circles=5 eye_before_padlock=0 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+padlock_in_button_row_upright: inside=1 last=1 circles=5 eye_before_padlock=0 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+layout_sideways: now_top=73 mail_top=627 next_top=732 next_left=212 lists_left=1219 panel_left=212 panel_right=1145 panel_top=63 panel_bottom=1017 panel_width=933 panel_centre=678 row_centre=678 row_top=580 row_bottom=706 block_height=496 block_top=63 date_top=63 clock_width=884 clock_centre=678 dial_size=none bar_top=751 bar_width=933 events_top=827 events_height=190 side_bottom=1017
+layout_upright: now_top=1350 mail_top=1904 next_top=923 next_left=74 lists_left=74 panel_left=74 panel_right=1006 panel_top=154 panel_bottom=1303 panel_width=932 panel_centre=540 row_centre=540 row_top=771 row_bottom=897 block_height=596 block_top=154 date_top=154 clock_width=903 clock_centre=539 dial_size=none bar_top=942 bar_width=932 events_top=1018 events_height=285 side_bottom=1303
+layout_sideways_dial: now_top=73 mail_top=627 next_top=732 next_left=212 lists_left=1219 panel_left=212 panel_right=1145 panel_top=63 panel_bottom=1017 panel_width=933 panel_centre=678 row_centre=678 row_top=580 row_bottom=706 block_height=496 block_top=63 date_top=none clock_width=none clock_centre=none dial_size=439 bar_top=751 bar_width=933 events_top=827 events_height=190 side_bottom=1017
+layout_upright_dial: now_top=1355 mail_top=1909 next_top=928 next_left=82 lists_left=82 panel_left=82 panel_right=1014 panel_top=159 panel_bottom=1308 panel_width=932 panel_centre=548 row_centre=548 row_top=776 row_bottom=902 block_height=596 block_top=159 date_top=none clock_width=none clock_centre=none dial_size=539 bar_top=947 bar_width=932 events_top=1023 events_height=285 side_bottom=1308
+fixed_positions_sideways: most_moved=5 row_top=580
+fixed_positions_upright: most_moved=5 row_top=771
+top_gap_upright: gap_dp=9 date_below_block=0
+top_gap_upright_dial: gap_dp=11
+bottom_gap_upright: gap=63 nav=63 density=420
+event_under_way_first_sideways: left=2 under_way_top=849 coming_top=944
+event_under_way_first_upright: left=2 under_way_top=1040 coming_top=1135
+notice_shown: yes
+notice_decline_stays_in_app: topResumedActivity=ActivityRecord{edac5d0 u0 io.github.therepos.cues/.MainActivity t8}
+notice_agree_opens_setting: topResumedActivity=ActivityRecord{c499db u0 com.android.settings/.Settings$NotificationAccessSettingsActivity t8}
+battery_button_opens_settings: topResumedActivity=ActivityRecord{1db1540 u0 com.android.settings/.spa.SpaActivity t8}
+alarm_button_opens_settings: topResumedActivity=ActivityRecord{804e863 u0 com.android.settings/.spa.SpaActivity t8}
+review_log_button: present=yes old_line=no
+review_log_opens_log_screen: topResumedActivity=ActivityRecord{13f3f38 u0 io.github.therepos.cues/.LogActivity t8} title=1 newest_first=1 copy=1
+lock_screen_option: present=yes on=true note=yes
+reading_pin_option: before=Not set dialog=yes mismatch_keeps_dialog=yes after=Set change_offered=1 removed=Not set
+privacy_link_present: yes
+media_player_left_out: on_phone=1 listed=0 title_listed=0 others=2
+swipe_clear: notifications before=10 after=9
+apps_covered_app_ticked: shell=true
+apps_summary_after_untick: Automatic: messages, email and missed calls, 1 removed
+apps_untick_greys_its_lines: now=1 marcus=2 count_before=4 count_after=none other_apps_row=0 line_in=now
+buttons_fourth_is_refused: music=true torch=false
+buttons_swap_one: timer=false torch=true dnd_offered=yes pause_offered=yes
+buttons_summary: Music, Sound mode, Torch
+hidden_calendar_left_out: shown=1 hidden=0 calendars=2
+timer_stage_ends: Timer, work, 1 minute left. Hold for more -> Timer, break, 5 minutes left. Hold for more
+pomodoro_background_notification: records mentioning the app=2
+auto_open_landscape: topResumedActivity=ActivityRecord{55292e3 u0 io.github.therepos.cues/.StandbyActivity t9}
+after_home_screen_closed: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+reopen_after_settings_change: topResumedActivity=ActivityRecord{4a741c7 u0 io.github.therepos.cues/.StandbyActivity t10}
+reopen_second_time: topResumedActivity=ActivityRecord{2fc58c4 u0 io.github.therepos.cues/.StandbyActivity t11}
+reopen_after_locking_on_preview: topResumedActivity=ActivityRecord{445d3aa u0 io.github.therepos.cues/.StandbyActivity t14}
+stays_off_after_power_button:  mWakefulness=Asleep
+stays_off_after_charger_drop_out: 
+log_screen_shows_why: topResumedActivity=ActivityRecord{3e93e0c u0 io.github.therepos.cues/.LogActivity t12} today=1 not_opened=1 closed=1 opened=3 closed_by_you=0
+log_newest_first: in_order=1
+log_copy_says_copied: yes
+reopen_after_unlock: topResumedActivity=ActivityRecord{37b9cc u0 io.github.therepos.cues/.StandbyActivity t15}
+charger_stays_shut_when_covered: 
+charger_opens_when_uncovered: topResumedActivity=ActivityRecord{4fe8b9d u0 io.github.therepos.cues/.StandbyActivity t16}
+auto_close_on_unplug: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+auto_open_upright: topResumedActivity=ActivityRecord{cec6f2a u0 io.github.therepos.cues/.StandbyActivity t17}
+auto_close_when_flat: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+battery_open_when_still: topResumedActivity=ActivityRecord{e3b71dd u0 io.github.therepos.cues/.StandbyActivity t18}
+battery_turn_keeps_open: topResumedActivity=ActivityRecord{e3b71dd u0 io.github.therepos.cues/.StandbyActivity t18} picked_up=0 turned=1
+battery_close_when_picked_up: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} picked_up=1
+battery_stays_shut_below_20: 
+battery_option_off_stays_shut: 
+flat_open_on_charger: topResumedActivity=ActivityRecord{b855696 u0 io.github.therepos.cues/.StandbyActivity t19}
+more_clear_of_rotate_button: 29_flat_on_charger[next:second=none now:second=none] 30_flat_after_rotate[next:overlap=0 beside=0 first_right=1145 second_left=2221 now:overlap=0 beside=1 first_right=2221 second_left=2221]
+rotate_button_place: [upright=1 corner=0 in_row=1] [upright=0 corner=1 in_row=0]
+flat_battery_open_when_still: topResumedActivity=ActivityRecord{d569bce u0 io.github.therepos.cues/.StandbyActivity t20}
+flat_battery_needs_flat_option: 
+pause_button_shows_strip: topResumedActivity=ActivityRecord{c4b9caf u0 io.github.therepos.cues/.StandbyActivity t21} one_hour=1 three_hours=1 tomorrow=1 until_resume=1 close=1 battery=0
+pause_closes_cues: topResumedActivity=ActivityRecord{b9af728 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} logged=1
+pause_stays_shut_on_lock:  mWakefulness=Asleep reason=1
+pause_shown_on_setup: banner=yes resume=yes
+resume_clears_pause: banner=no
+resume_reopens_on_next_lock: topResumedActivity=ActivityRecord{9481340 u0 io.github.therepos.cues/.StandbyActivity t22}
+pause_in_the_log: paused=1 resumed=1 not_opened=1
+live_line_shows: lines=1 first=1 name_ok=1 word_ok=1 clock_ok=1 described=1 red=500 now_count=2 now_more=1
+tracker_white_without_event: line=white red=0 under_way=0 first_event_red=0
+live_line_clock_runs: before=223 after=233
+live_line_takes_no_touches: topResumedActivity=ActivityRecord{5efff02 u0 io.github.therepos.cues/.StandbyActivity t23} line=1 open_app=0 jia_hui=1
+live_line_absent_when_nothing_is_live: line=0 word=0 now_count=2 now_count_with_line=2
+event_under_way_red: under_way=1 red=213 next_event_red=0
+tracker_red_with_event: line=red red=155
+live_line_upright: lines=1 first=1 red=500 bar_red=177
+live_chooser: summary_before=Off intro=1 show_as=1 filled=1 typed=1 listed=1 summary_after=Voice_Memo
+live_chooser_untick: dialog=0 listed=1 renamed=0 summary=Off
+info_live_line_real_notification: clock_notifications=1 lines=0 first=0 name= word= clock= timer_text=1
+other_apps_inside_sections: now_top=1350 mail_top=1904 next_top=923 now_rows=475 now_listed=5 mail_rows=285 mail_listed=3 mail_bottom=2242 next_rows=285 next_listed=3 row=95 lists_bottom=2337 unused=95 lists_top=1340 panel_top=154 side_bottom=1303 now_more=0 mail_more=0 next_more=1 now_count=2 mail_count=3 line_in=now other_apps_row=0
+vertical_drag_on_line_does_nothing: marcus=1 open_app=0 now_count=2
+lists_fill_upright: now=1 mail=1 next=1 now_top=1355 mail_top=1909 next_top=928 now_rows=475 now_listed=5 mail_rows=380 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=5 mail_more=2 next_more=7 now_count=5 mail_count=5
+opened_line_upright_keeps_rows: open_app=1 mail_rows_before=380 now_top=1355 mail_top=1929 next_top=928 now_rows=495 now_listed=2 mail_rows=360 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=8 mail_more=2 next_more=7 now_count=5 mail_count=5
+lists_fill_upright_dial: open_app=0 now=1 mail=1 next=1 now_rows_digital=475 now_top=1355 mail_top=1909 next_top=928 now_rows=475 now_listed=5 mail_rows=380 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=5 mail_more=2 next_more=7 now_count=5 mail_count=5
+opened_mail_line_upright_dial: open_app=1 next=1 now_top=1355 mail_top=1842 next_top=928 now_rows=380 now_listed=4 mail_rows=447 mail_listed=2 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=6 mail_more=4 next_more=7 now_count=5 mail_count=5 line_in=mail
+lock_screen_hides_text: hidden=5 text=0 eye=1 eye_on=0 dots=5 sender=0 app_name=4 now=1 unlock_words=0
+eye_in_button_row: inside=1 last=1 circles=6 eye_before_padlock=1 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+no_reading_pin_shows_hint: keypad=0 text=0 hint=Set a reading PIN in the Cues options
+opens_with_screen_lock_pin: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11}
+lock_screen_setting_shows_text: hidden=0 text=1 eye=0 eye_on=0 sender=1
+lock_screen_without_notifications_lists_none: hidden=0 text=0 eye=1 eye_on=0 now=0 sender=0
+eye_shows_keypad: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11} title=1 cancel=1 delete=1 digits=10 text=0
+keypad_cancel_closes: title=0 text=0
+hidden_line_tap_shows_keypad: title=1 text=0
+wrong_pin_reveals_nothing: text=0 wrong=1 title=1 reading=0
+right_pin_reveals_text: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11} hidden=0 text=1 eye=0 eye_on=1 sender=1 title=0 still_locked=1
+eye_again_hides_text: hidden=5 text=0 eye=1 eye_on=0
+reopen_after_unlock_prompt_screen_off: topResumedActivity=ActivityRecord{6b91b69 u0 io.github.therepos.cues/.StandbyActivity t12} screen_off_by=sleep_key
+reading_off_after_screen_off: hidden=5 text=0 eye=1 eye_on=0
+wrong_tries_make_keypad_wait: wait=1 text=0 text_after=0 eye_on_after=0 wrong_logged=1
+lock_option_off_shows_text: topResumedActivity=ActivityRecord{a5dc99f u0 io.github.therepos.cues/.StandbyActivity t13} hidden=0 text=1 eye=0 eye_on=0
+info_lock_screen_settings_read:  1 lockscreen: locked=false follow=true reading=false show_notifications=true show_content=false; 1 lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true; 1 lockscreen: locked=true follow=false reading=false show_notifications=true show_content=false; 1 lockscreen: locked=true follow=true reading=false show_notifications=false show_content=true; 6 lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false; 2 lockscreen: locked=true follow=true reading=false show_notifications=true show_content=true; 2 lockscreen: locked=true follow=true reading=true show_notifications=true show_content=false;
+info_during_call: topResumedActivity=ActivityRecord{476a833 u0 com.google.android.dialer/com.android.incallui.LegacyInCallActivity t14} - mode (internal) = NORMAL
+unlock_prompt_not_power_button: asked=1 power_button=0
+fatal_exceptions_in_log: 0
+app_not_responding: 0
+opened_while_screen_switching_off: 0

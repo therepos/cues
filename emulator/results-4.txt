@@ -1,0 +1,29 @@
+other_apps_inside_sections: now_top=1350 mail_top=1904 next_top=923 now_rows=475 now_listed=5 mail_rows=285 mail_listed=3 mail_bottom=2242 next_rows=285 next_listed=3 row=95 lists_bottom=2337 unused=95 lists_top=1340 panel_top=154 side_bottom=1303 now_more=0 mail_more=0 next_more=1 now_count=2 mail_count=3 line_in=now other_apps_row=0
+vertical_drag_on_line_does_nothing: marcus=1 open_app=0 now_count=2
+lists_fill_upright: now=1 mail=1 next=1 now_top=1355 mail_top=1909 next_top=928 now_rows=475 now_listed=5 mail_rows=380 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=5 mail_more=2 next_more=7 now_count=5 mail_count=5
+opened_line_upright_keeps_rows: open_app=1 mail_rows_before=380 now_top=1355 mail_top=1929 next_top=928 now_rows=495 now_listed=2 mail_rows=360 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=8 mail_more=2 next_more=7 now_count=5 mail_count=5
+lists_fill_upright_dial: open_app=0 now=1 mail=1 next=1 now_rows_digital=475 now_top=1355 mail_top=1909 next_top=928 now_rows=475 now_listed=5 mail_rows=380 mail_listed=4 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=5 mail_more=2 next_more=7 now_count=5 mail_count=5
+opened_mail_line_upright_dial: open_app=1 next=1 now_top=1355 mail_top=1842 next_top=928 now_rows=380 now_listed=4 mail_rows=447 mail_listed=2 mail_bottom=2342 next_rows=285 next_listed=3 row=95 lists_bottom=2342 unused=0 lists_top=1345 panel_top=159 side_bottom=1308 now_more=6 mail_more=4 next_more=7 now_count=5 mail_count=5 line_in=mail
+lock_screen_hides_text: hidden=5 text=0 eye=1 eye_on=0 dots=5 sender=0 app_name=4 now=1 unlock_words=0
+eye_in_button_row: inside=1 last=1 circles=6 eye_before_padlock=1 lock_width=126 lock_height=126 battery_width=126 battery_height=126 sizes=1
+no_reading_pin_shows_hint: keypad=0 text=0 hint=Set a reading PIN in the Cues options
+opens_with_screen_lock_pin: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11}
+lock_screen_setting_shows_text: hidden=0 text=1 eye=0 eye_on=0 sender=1
+lock_screen_without_notifications_lists_none: hidden=0 text=0 eye=1 eye_on=0 now=0 sender=0
+eye_shows_keypad: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11} title=1 cancel=1 delete=1 digits=10 text=0
+keypad_cancel_closes: title=0 text=0
+hidden_line_tap_shows_keypad: title=1 text=0
+wrong_pin_reveals_nothing: text=0 wrong=1 title=1 reading=0
+right_pin_reveals_text: topResumedActivity=ActivityRecord{3c23b38 u0 io.github.therepos.cues/.StandbyActivity t11} hidden=0 text=1 eye=0 eye_on=1 sender=1 title=0 still_locked=1
+eye_again_hides_text: hidden=5 text=0 eye=1 eye_on=0
+reopen_after_unlock_prompt_screen_off: topResumedActivity=ActivityRecord{6b91b69 u0 io.github.therepos.cues/.StandbyActivity t12} screen_off_by=sleep_key
+reading_off_after_screen_off: hidden=5 text=0 eye=1 eye_on=0
+wrong_tries_make_keypad_wait: wait=1 text=0 text_after=0 eye_on_after=0 wrong_logged=1
+lock_option_off_shows_text: topResumedActivity=ActivityRecord{a5dc99f u0 io.github.therepos.cues/.StandbyActivity t13} hidden=0 text=1 eye=0 eye_on=0
+info_lock_screen_settings_read:  1 lockscreen: locked=false follow=true reading=false show_notifications=true show_content=false; 1 lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true; 1 lockscreen: locked=true follow=false reading=false show_notifications=true show_content=false; 1 lockscreen: locked=true follow=true reading=false show_notifications=false show_content=true; 6 lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false; 2 lockscreen: locked=true follow=true reading=false show_notifications=true show_content=true; 2 lockscreen: locked=true follow=true reading=true show_notifications=true show_content=false;
+info_during_call: topResumedActivity=ActivityRecord{476a833 u0 com.google.android.dialer/com.android.incallui.LegacyInCallActivity t14} - mode (internal) = NORMAL
+fatal_exceptions_in_log: 0
+app_not_responding: 0
+opened_while_screen_switching_off: 0
+unlock_prompt_not_power_button: asked=1 power_button=0
+part 4 complete

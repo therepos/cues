@@ -1,0 +1,16 @@
+[95,113][985,170] 4. Battery (optional)
+[95,181][985,318] Stops the phone from putting Cues to sleep in the background. On the page that opens, tap Battery and choose Unrestricted.
+[95,339][985,390] Not done yet
+[95,411][580,537] OPEN CUES IN SETTINGS
+[95,653][985,710] 5. Timer on time (optional)
+[95,721][985,858] Lets the timer ring exactly on time even when Cues is closed and the phone is asleep. Without it that alert can come a few minutes late.
+[95,879][985,930] Not done yet
+[95,951][731,1077] ALLOW ALARMS AND REMINDERS
+[53,1193][1027,1239] WHEN IT OPENS
+[53,1239][1027,1386] Open automatically when charging on a stand
+[53,1386][1027,1523] REVIEW LOG
+[53,1544][1027,1691] Also open when the phone stands upright
+[53,1691][1027,1838] Also open when lying flat
+[53,1838][1027,1985] Also open when not charging
+[53,1996][1027,2176] Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Cues opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery.
+[53,2197][1027,2334] CLOSE AFTER 30 MIN WHEN NOT CHARGING

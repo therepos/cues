@@ -1,0 +1,49 @@
+[82,159][1014,222] Friday 1 January
+[97,227][999,665] 18:43
+[203,776][329,902] Battery 100 percent, charging
+[344,776][470,902] Music, paused. Hold for more
+[485,776][611,902] Sound mode: sound
+[626,776][752,902] Timer, not running. Hold for more
+[767,776][893,902] Lock touches
+[82,928][232,971] UP NEXT
+[253,928][1014,971] 7 more
+[82,947][1014,1031] Today's events. Tap to jump to one
+[82,1023][1014,1118] Budget review with finance, under way, 24 min left
+[171,1045][840,1092] Budget review with finance
+[861,1047][1014,1090] 24 min left
+[171,1138][287,1189] 20:17
+[313,1140][1014,1187] Dinner with family
+[171,1233][287,1284] 22:47
+[313,1235][1014,1282] Badminton with Marcus
+[82,1355][162,1398] NOW
+[183,1353][230,1400] 5
+[251,1355][1014,1398] 8 more
+[82,1416][1014,1800] Jia Hui, Messages
+[197,1443][893,1494] Jia Hui · Messages
+[914,1448][988,1489] 2 min
+[197,1511][988,1658] Can you call me back before 5? It is about tomorrow.
+I will be at my desk until then.
+[197,1679][414,1774] Open app
+[82,1808][1014,1903] Marcus, Phone
+[171,1828][461,1879] Marcus
+[482,1830][919,1877] Missed call
+[940,1833][1014,1874] 8 min
+[82,1929][167,1972] MAIL
+[188,1927][235,1974] 5
+[256,1929][1014,1972] 2 more
+[82,1982][1014,2077] Client finance team, Work mail
+[171,2002][461,2053] Client finance team
+[482,2004][919,2051] Re: Draft report. Comments attached, please reply today.
+[940,2007][1014,2048] 9 min
+[82,2077][1014,2172] Building management, Mail
+[171,2097][455,2148] Building management
+[476,2099][902,2146] Lift maintenance notice for Monday
+[923,2102][1014,2143] 24 min
+[82,2172][1014,2267] Badminton club, Mail
+[171,2192][455,2243] Badminton club
+[476,2194][902,2241] Court booking confirmed for Thursday 8pm
+[923,2197][1014,2238] 47 min
+[82,2267][1014,2342] Operations, Work mail
+[171,2287][475,2338] Operations
+[496,2289][952,2336] Roster for next week is out
+[973,2292][1014,2333] 1 h

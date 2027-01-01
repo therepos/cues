@@ -1,0 +1,43 @@
+[212,63][1145,126] Friday 1 January
+[231,131][1126,559] 18:47
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][362,775] UP NEXT
+[383,732][1145,775] 2 more
+[212,751][1145,835] Today's events. Tap to jump to one
+[212,827][1145,922] Budget review with finance, under way, 24 min left
+[301,849][971,896] Budget review with finance
+[992,851][1145,894] 24 min left
+[301,942][417,993] 20:21
+[443,944][1145,991] Dinner with family
+[1219,73][1299,116] NOW
+[1320,71][1367,118] 2
+[1219,126][2316,221] Jia Hui, Messages
+[1308,146][2221,197] Jia Hui
+[2242,151][2316,192] 2 min
+[1219,221][2316,316] Marcus, Phone
+[1308,241][2221,292] Marcus
+[2242,246][2316,287] 8 min
+[1219,316][2316,411] Reminder, Calendar
+[1308,336][2204,387] Reminder
+[2225,341][2316,382] 55 min
+[1219,411][2316,506] Your parcel is out for delivery, Shopping
+[1308,431][2254,482] Your parcel is out for delivery
+[2275,436][2316,477] 1 h
+[1219,506][2316,601] Morning briefing, News
+[1308,526][2254,577] Morning briefing
+[2275,531][2316,572] 2 h
+[1219,627][1304,670] MAIL
+[1325,625][1372,672] 3
+[1219,680][2316,775] Client finance team, Work mail
+[1308,700][2221,751] Client finance team
+[2242,705][2316,746] 9 min
+[1219,775][2316,870] Building management, Mail
+[1308,795][2204,846] Building management
+[2225,800][2316,841] 24 min
+[1219,870][2316,965] Badminton club, Mail
+[1308,890][2204,941] Badminton club
+[2225,895][2316,936] 47 min

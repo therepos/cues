@@ -1,0 +1,401 @@
+== part 1
+87272:01-01 18:47:28.274   634  2292 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+87444:01-01 18:47:28.798   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=2
+87503:01-01 18:47:28.911   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=3
+87525:01-01 18:47:28.941   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=4
+87625:01-01 18:47:29.095   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=5
+87713:01-01 18:47:29.204   634  1939 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+87748:01-01 18:47:29.206   634  1978 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+87832:01-01 18:47:30.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=6
+87834:01-01 18:47:31.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=7
+88154:01-01 18:47:32.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=8
+88214:01-01 18:47:33.043   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=9
+88227:01-01 18:47:34.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=10
+88545:01-01 18:47:35.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=11
+88598:01-01 18:47:36.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=12
+88901:01-01 18:47:37.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=13
+88968:01-01 18:47:38.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=14
+88975:01-01 18:47:38.403   634  1979 W ActivityTaskManager: startActivity called from non-Activity context; forcing Intent.FLAG_ACTIVITY_NEW_TASK for: Intent { xflg=0x4 cmp=io.github.therepos.cues/.MainActivity }
+89041:01-01 18:47:38.446   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=15
+89044:01-01 18:47:38.476   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=16
+89077:01-01 18:47:38.698   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=17
+89085:01-01 18:47:38.732   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#167 parentId=166} producedId=10 frameNumber=137 -> producedId=10 frameNumber=18
+89119:01-01 18:47:38.740   634  1327 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+89276:01-01 18:47:39.012  3986  3986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@c8d2e34
+89324:01-01 18:47:39.024   634  1939 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+89807:01-01 18:47:42.534   634  1873 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+90017:01-01 18:47:43.449   634  1659 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+90838:01-01 18:47:50.957   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 150409416)
+91180:01-01 18:47:51.363   634  1873 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+91319:01-01 18:47:52.313   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=3
+91357:01-01 18:47:52.352   634  1973 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+91364:01-01 18:47:52.391   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=4
+91366:01-01 18:47:52.410   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=5
+91564:01-01 18:47:52.660   634  1979 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+91720:01-01 18:47:53.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=6
+91723:01-01 18:47:54.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=7
+92035:01-01 18:47:55.046   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=8
+92073:01-01 18:47:56.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=9
+92121:01-01 18:47:57.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=10
+92433:01-01 18:47:58.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=15 frameNumber=12 -> producedId=15 frameNumber=11
+92526:01-01 18:47:59.290   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 182474383)
+92782:01-01 18:47:59.707   634  1659 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+92836:01-01 18:47:59.918   634   680 W ActivityTaskManager: Activity pause timeout for ActivityRecord{246868935 u0 io.github.therepos.cues/.MainActivity t8}
+92983:01-01 18:48:00.427   634  1873 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+92989:01-01 18:48:00.441   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=2
+92997:01-01 18:48:00.565   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=3
+93040:01-01 18:48:00.677   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=4
+93194:01-01 18:48:00.844   634  1982 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+93259:01-01 18:48:01.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=5
+93347:01-01 18:48:02.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=6
+93351:01-01 18:48:03.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=7
+93662:01-01 18:48:04.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=8
+93737:01-01 18:48:05.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=9
+94084:01-01 18:48:06.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=10
+94139:01-01 18:48:07.043   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=17 frameNumber=12 -> producedId=17 frameNumber=11
+98727:01-01 18:48:41.514   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 44250612)
+99070:01-01 18:48:41.939   634  1659 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+99226:01-01 18:48:42.668   634  1659 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+99235:01-01 18:48:42.726   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=2
+99239:01-01 18:48:42.775   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=3
+99243:01-01 18:48:42.824   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=4
+99259:01-01 18:48:43.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=5
+99278:01-01 18:48:44.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=6
+99281:01-01 18:48:45.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=7
+99592:01-01 18:48:46.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=8
+99664:01-01 18:48:47.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=9
+99985:01-01 18:48:48.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=10
+100042:01-01 18:48:49.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=11
+100068:01-01 18:48:49.855   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 48040426)
+100152:01-01 18:48:50.227   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#447 parentId=444} producedId=19 frameNumber=56 -> producedId=19 frameNumber=12
+100191:01-01 18:48:50.313   634  1982 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+100192:01-01 18:48:50.321  3986  3986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@6077fdf
+100584:01-01 18:48:53.756   634   680 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{178295857 u0 io.github.therepos.cues/.MainActivity t11}
+100585:01-01 18:48:53.756   634   680 W ActivityTaskManager: Activity pause timeout for ActivityRecord{178295857 u0 io.github.therepos.cues/.MainActivity t11}
+100677:01-01 18:48:54.216   634  1327 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+104350:01-01 18:49:21.619   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 31479959)
+104617:01-01 18:49:22.915   634  1659 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+104634:01-01 18:49:23.003   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=2
+104636:01-01 18:49:23.044   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=3
+104640:01-01 18:49:23.108   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=4
+104642:01-01 18:49:23.165   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=5
+104647:01-01 18:49:23.324   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=6
+104650:01-01 18:49:24.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=7
+104652:01-01 18:49:25.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=8
+104675:01-01 18:49:26.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=9
+104993:01-01 18:49:27.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=10
+105056:01-01 18:49:28.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=11
+105402:01-01 18:49:29.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=12
+105465:01-01 18:49:30.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=13
+105788:01-01 18:49:31.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=14
+105866:01-01 18:49:32.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=15
+105871:01-01 18:49:32.641   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=16
+105873:01-01 18:49:33.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=17
+105937:01-01 18:49:33.700   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 147793688)
+106023:01-01 18:49:34.075   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#598 parentId=597} producedId=24 frameNumber=35 -> producedId=24 frameNumber=18
+106058:01-01 18:49:34.098   634  1982 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+106059:01-01 18:49:34.137  3986  3986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@57f3a87
+106218:01-01 18:49:36.570   634  1327 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+107074:01-01 18:49:44.146   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 96260563)
+107246:01-01 18:49:44.893   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=2
+107283:01-01 18:49:44.912   634  1974 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+107284:01-01 18:49:44.944   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=3
+107286:01-01 18:49:44.960   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=4
+107288:01-01 18:49:45.058   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=5
+107290:01-01 18:49:46.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=6
+107308:01-01 18:49:47.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=7
+107316:01-01 18:49:48.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=8
+107632:01-01 18:49:49.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=9
+107712:01-01 18:49:50.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=10
+108042:01-01 18:49:51.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=11
+108103:01-01 18:49:52.041   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#670 parentId=669} producedId=29 frameNumber=13 -> producedId=29 frameNumber=12
+108124:01-01 18:49:52.480   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 1050213)
+108304:01-01 18:49:53.274   634  1403 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+109129:01-01 18:50:00.799   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 213457922)
+109263:01-01 18:50:01.166   634  1978 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+109264:01-01 18:50:01.245  3986  3986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@d57a660
+109974:01-01 18:50:05.795   634  1979 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+124621:01-01 18:51:58.565   634   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 142421064)
+124910:01-01 18:51:58.980   634  1873 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+125036:01-01 18:51:59.321   634  1873 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+125037:01-01 18:51:59.321  3986  3986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@bb85a6a
+== part 2
+7092:01-01 18:42:10.721  1211  1211 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.therepos.cues
+11400:01-01 18:42:19.253   634   685 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+28644:01-01 18:42:37.885   634   755 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+39695:01-01 18:42:48.598   634   694 W WindowManager: container Window{9745642 u0 io.github.therepos.cues/io.github.therepos.cues.MainActivity}does not have a surface
+40444:01-01 18:42:48.783   634  1343 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+46722:01-01 18:43:01.734   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 136545486)
+47099:01-01 18:43:02.698   634  1368 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+51143:01-01 18:43:25.085   634  1210 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+63593:01-01 18:43:42.222   634  1941 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+67026:01-01 18:44:01.000   634  1836 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+68192:01-01 18:44:06.401   634  1142 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+73949:01-01 18:44:39.280   634  2162 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+75699:01-01 18:44:49.527   634   684 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+76167:01-01 18:44:51.000  4067  6419 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.therepos.cues
+76631:01-01 18:44:53.808   634  1182 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+77451:01-01 18:45:00.548   634  2162 W NotificationService: Toast already killed. pkg=io.github.therepos.cues token=android.os.BinderProxy@b90e7bc
+77526:01-01 18:45:01.513  4067  4067 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@0@io.github.therepos.cues>
+78357:01-01 18:45:09.363   634   694 W WindowManager: container Window{29992da u0 io.github.therepos.cues/io.github.therepos.cues.MainActivity}does not have a surface
+78408:01-01 18:45:09.669   634  2162 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+81390:01-01 18:45:28.885   634  1836 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+86020:01-01 18:45:58.728   634  1836 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+88639:01-01 18:46:04.295   634   693 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{4968856 u0 io.github.therepos.cues/.MainActivity t8}
+88640:01-01 18:46:04.295   634   693 W ActivityTaskManager: Activity pause timeout for ActivityRecord{4968856 u0 io.github.therepos.cues/.MainActivity t8}
+88929:01-01 18:46:05.322   634  1343 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+89528:01-01 18:46:06.565   634  1948 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+94455:01-01 18:46:26.154   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 33058628)
+94786:01-01 18:46:26.605   634  1941 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+94805:01-01 18:46:26.640   634   684 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+94844:01-01 18:46:26.749  4067  4067 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@4e45ec4
+97703:01-01 18:46:48.686   634  1342 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+99319:01-01 18:47:01.969   634  1944 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+100181:01-01 18:47:08.780   634   685 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+100366:01-01 18:47:09.551   634  1948 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+101232:01-01 18:47:17.183   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 135471570)
+101551:01-01 18:47:17.657   634  1948 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+101565:01-01 18:47:17.668   634  1948 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+101617:01-01 18:47:17.768  4067  4067 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@8a89c2
+103985:01-01 18:47:34.953   634   685 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+104765:01-01 18:47:42.014   634   684 W NotificationService: Toast already killed. pkg=io.github.therepos.cues token=android.os.BinderProxy@de74efe
+108596:01-01 18:48:04.675   634  1941 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+110028:01-01 18:48:15.891   634   684 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+111711:01-01 18:48:26.878   634  1941 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+113153:01-01 18:48:37.344   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 10821438)
+113208:01-01 18:48:37.830   634  1342 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+113210:01-01 18:48:37.873  4067  4067 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@7e2fe4
+113539:01-01 18:48:40.554   634  1368 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+113644:01-01 18:48:41.142   634  1368 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+115412:01-01 18:49:40.325   634  1941 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+115413:01-01 18:49:40.326   634  1826 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+115439:01-01 18:49:41.667   634  1948 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+115440:01-01 18:49:41.668   634  1948 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+116747:01-01 18:50:00.178   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 71690588)
+117100:01-01 18:50:00.665   634  1182 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+117120:01-01 18:50:00.706   634  1826 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+117157:01-01 18:50:00.771  4067  4067 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@4d9989d
+118065:01-01 18:51:00.532   634  1941 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+118085:01-01 18:51:01.878   634  1182 E AppOps  : attributionTag  not declared in manifest of io.github.therepos.cues
+118175:01-01 18:51:08.576   634   768 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 146178989)
+118325:01-01 18:51:08.994   634   684 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+== part 3
+13986:01-01 18:43:28.325   646  1488 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+14074:01-01 18:43:31.758   646  2832 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+14194:01-01 18:43:33.901   646  2832 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+14206:01-01 18:43:34.162   646   750 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+14506:01-01 18:43:42.731   646  2828 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+14632:01-01 18:43:43.175  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@b53511f
+15316:01-01 18:43:45.710   646  1069 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+15641:01-01 18:43:50.016  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@a35b5ba
+15949:01-01 18:43:50.392   646   663 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+21496:01-01 18:43:58.442  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@611282a
+27604:01-01 18:44:15.189   646   750 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+28186:01-01 18:44:17.995   646  1806 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+28344:01-01 18:44:18.716   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 159429841)
+28840:01-01 18:44:20.178   646   664 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+31849:01-01 18:44:42.449   646  1794 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+35040:01-01 18:45:01.560   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+35779:01-01 18:45:04.100   646   664 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+35975:01-01 18:45:04.404   646  1402 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+36607:01-01 18:45:11.998   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+36679:01-01 18:45:12.194  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@26ec4c2
+37965:01-01 18:45:24.101   646   663 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+38577:01-01 18:45:31.347   646   664 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+38652:01-01 18:45:31.511  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@dc45092
+39985:01-01 18:45:44.853   646  1794 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+41119:01-01 18:45:56.858  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@24b9e44
+41265:01-01 18:46:03.770   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 221995238)
+41266:01-01 18:46:03.770   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.LogActivity event : 23 instanceId : 85282801)
+41355:01-01 18:46:04.231   646  1079 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+55339:01-01 18:46:13.918   646  2228 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+56652:01-01 18:46:25.079   646  1794 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+57999:01-01 18:46:42.267  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@565bc21
+63278:01-01 18:47:05.076   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 154288154)
+63702:01-01 18:47:05.917   646   743 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+65771:01-01 18:47:22.269   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 107658284)
+66154:01-01 18:47:23.280   646  2730 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+67569:01-01 18:47:31.044   646  1294 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+69002:01-01 18:47:44.564   646   664 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+70512:01-01 18:47:55.670   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 254171676)
+70654:01-01 18:47:56.608   646  1009 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+70722:01-01 18:47:56.885  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@18c37fd
+71679:01-01 18:48:05.679   646  1402 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+72844:01-01 18:48:18.204  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@d0bda64
+72883:01-01 18:48:18.564   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 242720190)
+73005:01-01 18:48:19.118   646  1009 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+73879:01-01 18:48:35.429   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 267490267)
+73992:01-01 18:48:36.010   646  1488 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+74218:01-01 18:48:39.963   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 47133673)
+74333:01-01 18:48:40.586   646  2832 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+75211:01-01 18:48:48.368   646  1488 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+75403:01-01 18:48:48.679   646  1823 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+78553:01-01 18:49:13.147  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@1973a84
+79459:01-01 18:49:27.918   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 3100854)
+79866:01-01 18:49:28.817   646  1294 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+83980:01-01 18:49:52.144   646  1823 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+84778:01-01 18:49:54.850   646  1803 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+84960:01-01 18:49:55.077   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+85576:01-01 18:50:04.769   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+85694:01-01 18:50:05.459  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@2b73eaf
+85736:01-01 18:50:05.693   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 109516114)
+86164:01-01 18:50:07.054   646  1009 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+89163:01-01 18:50:28.846   646  1562 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+90049:01-01 18:50:34.817   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 125088329)
+90126:01-01 18:50:35.592   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+90466:01-01 18:50:37.801   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+90821:01-01 18:50:39.997   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 158611976)
+90923:01-01 18:50:40.600   646   679 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{60127512 u0 io.github.therepos.cues/.MainActivity t12}
+90924:01-01 18:50:40.602   646   679 W ActivityTaskManager: Activity pause timeout for ActivityRecord{60127512 u0 io.github.therepos.cues/.MainActivity t12}
+91379:01-01 18:50:42.072   646  2829 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+94906:01-01 18:51:21.170   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 35262321)
+95304:01-01 18:51:21.905   646  2833 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+95587:01-01 18:51:22.383   646  2833 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+95697:01-01 18:51:22.536   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=2
+95746:01-01 18:51:22.607   646  2829 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+95767:01-01 18:51:22.722   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=3
+95772:01-01 18:51:22.786   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=4
+95774:01-01 18:51:23.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=5
+95776:01-01 18:51:24.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=6
+95797:01-01 18:51:25.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=7
+96119:01-01 18:51:26.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=8
+96124:01-01 18:51:27.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=9
+96207:01-01 18:51:28.069   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=10
+96523:01-01 18:51:29.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=11
+96582:01-01 18:51:30.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=12
+96612:01-01 18:51:31.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=36 frameNumber=45 -> producedId=36 frameNumber=13
+96635:01-01 18:51:31.333   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 73334773)
+97022:01-01 18:51:31.939   646  1402 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+97155:01-01 18:51:32.355   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=2
+97188:01-01 18:51:32.358   646   664 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+97192:01-01 18:51:32.403   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=3
+97194:01-01 18:51:32.420   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=4
+97196:01-01 18:51:33.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=5
+97214:01-01 18:51:34.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=6
+97217:01-01 18:51:35.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=7
+97535:01-01 18:51:36.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=8
+97553:01-01 18:51:37.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=9
+97612:01-01 18:51:38.069   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=10
+97938:01-01 18:51:39.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=11
+97958:01-01 18:51:40.053   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=12
+98016:01-01 18:51:41.054   521   521 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#1115 parentId=1114} producedId=38 frameNumber=45 -> producedId=38 frameNumber=13
+98100:01-01 18:51:41.580   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 3878689)
+98211:01-01 18:51:42.244   646  2833 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+98218:01-01 18:51:42.296  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@8df9c86
+102368:01-01 18:52:13.981   646  1294 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+103985:01-01 18:52:24.773   646  1803 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+107797:01-01 18:52:47.469  3703  3703 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@0@io.github.therepos.cues>
+107798:01-01 18:52:47.469  3703  3703 W FrameTracker: Missed App frame:UNKNOWN: 3, 61878, 142416157, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@io.github.therepos.cues>
+107799:01-01 18:52:47.469  3703  3703 W FrameTracker: Missed SF frame:UNKNOWN: 3, 61878, 142416157, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@io.github.therepos.cues>
+107836:01-01 18:52:48.895   646  1294 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+108785:01-01 18:52:55.350   646  2829 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+110648:01-01 18:53:08.129   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+111911:01-01 18:53:18.538   646  1803 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+113440:01-01 18:53:29.359   646  1803 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+116733:01-01 18:54:14.715   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 32950299)
+116759:01-01 18:54:15.258   646   679 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{165770906 u0 io.github.therepos.cues/.MainActivity t12}
+116760:01-01 18:54:15.261   646   679 W ActivityTaskManager: Activity pause timeout for ActivityRecord{165770906 u0 io.github.therepos.cues/.MainActivity t12}
+117069:01-01 18:54:16.643   646  1787 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+118408:01-01 18:54:27.118   646   755 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 205429707)
+118747:01-01 18:54:27.952   646   750 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+118798:01-01 18:54:28.139   646   750 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+118840:01-01 18:54:28.308  3703  3703 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@9902145
+== part 4
+1730:01-01 18:42:12.152  1186  1186 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.therepos.cues
+13761:01-01 18:42:24.057   649  1080 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+16349:01-01 18:42:27.784   649   679 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{258389653 u0 io.github.therepos.cues/.MainActivity t8}
+16350:01-01 18:42:27.784   649   679 W ActivityTaskManager: Activity pause timeout for ActivityRecord{258389653 u0 io.github.therepos.cues/.MainActivity t8}
+18311:01-01 18:42:29.408   649  1088 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+18320:01-01 18:42:29.517  4055  4287 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.therepos.cues
+46440:01-01 18:42:50.719   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 201859917)
+46701:01-01 18:42:51.424   649   679 W ActivityTaskManager: Activity pause timeout for ActivityRecord{182126095 u0 io.github.therepos.cues/.MainActivity t8}
+46771:01-01 18:42:51.884   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=2
+46813:01-01 18:42:52.052   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=3
+46819:01-01 18:42:52.084   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=4
+46854:01-01 18:42:52.123   649  1951 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+47008:01-01 18:42:53.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=5
+47395:01-01 18:42:54.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=6
+47805:01-01 18:42:55.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=7
+48186:01-01 18:42:56.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=8
+48378:01-01 18:42:57.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=9
+48886:01-01 18:42:58.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=10
+49244:01-01 18:42:59.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=11
+49691:01-01 18:43:00.153   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=12
+49695:01-01 18:43:00.168   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=13
+49793:01-01 18:43:01.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=14
+50010:01-01 18:43:02.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=15
+50014:01-01 18:43:02.234   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=16
+50016:01-01 18:43:02.252   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=17
+50195:01-01 18:43:03.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=18
+50218:01-01 18:43:04.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=19
+50515:01-01 18:43:05.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=20
+50627:01-01 18:43:06.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=21
+50951:01-01 18:43:07.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=22
+51061:01-01 18:43:08.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=23
+51699:01-01 18:43:09.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=24
+51873:01-01 18:43:10.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=25
+51876:01-01 18:43:10.818   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=26
+51878:01-01 18:43:10.837   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=27
+51880:01-01 18:43:11.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=28
+51882:01-01 18:43:12.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=4 frameNumber=30 -> producedId=4 frameNumber=29
+51917:01-01 18:43:12.828   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 223081515)
+52097:01-01 18:43:13.975   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=2
+52101:01-01 18:43:14.008   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=3
+52137:01-01 18:43:14.032   649  1947 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+52142:01-01 18:43:14.055   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=4
+52147:01-01 18:43:14.118   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=5
+52196:01-01 18:43:15.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=6
+52215:01-01 18:43:16.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=7
+52224:01-01 18:43:17.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=8
+52525:01-01 18:43:18.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=9
+52617:01-01 18:43:19.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=10
+52933:01-01 18:43:20.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=11
+52999:01-01 18:43:21.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=12
+55339:01-01 18:43:22.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=13
+58387:01-01 18:43:23.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=14
+63309:01-01 18:43:23.734   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=15
+63895:01-01 18:43:23.784   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=16
+64125:01-01 18:43:23.834   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=17
+64165:01-01 18:43:24.053   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=18
+64770:01-01 18:43:25.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=19
+65066:01-01 18:43:26.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=20
+65085:01-01 18:43:27.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=21
+65247:01-01 18:43:28.052   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=22
+65546:01-01 18:43:29.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=23
+65655:01-01 18:43:30.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=24
+65967:01-01 18:43:31.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=25
+66085:01-01 18:43:32.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=26
+66087:01-01 18:43:32.372   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=27
+66089:01-01 18:43:32.401   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=28
+66092:01-01 18:43:33.051   522   522 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{io.github.therepos.cues/io.github.therepos.cues.StandbyActivity#169 parentId=168} producedId=6 frameNumber=30 -> producedId=6 frameNumber=29
+66128:01-01 18:43:33.366   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 110397698)
+66258:01-01 18:43:33.915  4055  4055 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@f921763
+66294:01-01 18:43:33.942   649  1289 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+66420:01-01 18:43:36.242   649  1939 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+66966:01-01 18:43:42.265   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 96370183)
+67094:01-01 18:43:42.856   649   736 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+68301:01-01 18:43:52.064   649  1070 W ProcessStats: Tracking association SourceState{9a75332 io.github.therepos.cues/10216 BTop #5815} whose proc state 2 is better than process ProcessState{16c48d com.android.providers.calendar/10098 pkg=com.android.providers.calendar} proc state 15 (4 skipped)
+68689:01-01 18:43:53.449   649  1070 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+71618:01-01 18:44:15.673   649  1289 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+71724:01-01 18:44:15.918  4055  4055 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@a61b733
+71803:01-01 18:44:16.292   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 57454496)
+72336:01-01 18:44:17.875   649   736 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+72662:01-01 18:44:20.249   649  1773 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+74050:01-01 18:44:26.654   649  1080 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+91669:01-01 18:46:29.498   649  1754 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+93924:01-01 18:47:31.338  4055  4055 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@98ed01a
+94448:01-01 18:47:32.648   649   737 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+107822:01-01 18:49:29.734   649  1289 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+107963:01-01 18:49:30.327  4055  4055 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@eb1b559
+108009:01-01 18:49:30.517   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 212470833)
+108486:01-01 18:49:31.273   649  1080 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+108964:01-01 18:49:33.673   649  1754 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+109741:01-01 18:49:39.285   649  1070 W ProcessStats: Tracking association SourceState{9a75332 io.github.therepos.cues/10216 BTop #6424} whose proc state 2 is better than process ProcessState{16c48d com.android.providers.calendar/10098 pkg=com.android.providers.calendar} proc state 14 (3 skipped)
+110061:01-01 18:49:40.014   649  1080 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+111864:01-01 18:49:55.845  4055  4055 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=io.github.therepos.cues.StandbyActivity$$ExternalSyntheticLambda21@db9447d
+111951:01-01 18:49:56.340   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 92036369)
+112391:01-01 18:49:57.051   649  1756 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+112673:01-01 18:49:59.200   649  1934 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+113020:01-01 18:50:01.772   649  1070 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0
+118921:01-01 18:50:26.065   649   751 W UsageStatsService: Unexpected activity event reported! (io.github.therepos.cues/io.github.therepos.cues.MainActivity event : 23 instanceId : 241908196)
+119331:01-01 18:50:26.953   649  1939 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.therepos.cues and userId: 0

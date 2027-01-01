@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.DayPlanTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.945Z" hostname="ip-10-0-137-120" time="0.011">
+  <properties/>
+  <testcase name="theTimerButtonShowsMinutesRoundedUpAndTheRound" classname="io.github.therepos.cues.DayPlanTest" time="0.002"/>
+  <testcase name="whenThereAreTooManyTheFurthestComingOnesGoNotTheAllDayOnes" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="aShortEventStillGetsAMarkThatCanBeSeen" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="marksArePastUnderWayOrLater" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="theBarGrowsToTakeInAnEarlyOrALateEventByTheHour" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="nowAndTheEventsArePlacedAlongTheBar" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="theBarCoversSevenToElevenAtLeast" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="onlyTodaysTimedEventsAreOnTheBarCutToTheDay" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="theBarIsDrawnBetweenItsRoundedEndsAndATapIsReadBackTheSameWay" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="aPauseIsOnUntilItsEndAndOnlyResumeEndsOneWithoutAnEnd" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="noMoreRowsThanAsked" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="aTapOnTheBarPicksTheNearestEventStillListed" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="aTapOnTheLineForNowGoesToTheEventUnderWayOrElseTheNext" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="thePauseIsSaidInPlainWords" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="theTimeLeftIsRoundedUpAndSaidInPlainWords" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="anEventAtTheEndOfTheDayIsWhollyInsideTheBar" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="theDayStartsAtThePhonesOwnMidnight" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="todaysAllDayEventsComeLastAfterTheComingOnes" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="aPausedCuesStaysShutAndSaysUntilWhen" classname="io.github.therepos.cues.DayPlanTest" time="0.001"/>
+  <testcase name="theEventUnderWayComesFirstThenTheComingOnes" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <testcase name="aPauseEndsAfterTheChosenTime" classname="io.github.therepos.cues.DayPlanTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

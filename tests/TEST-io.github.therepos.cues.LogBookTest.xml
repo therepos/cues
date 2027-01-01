@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.LogBookTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.958Z" hostname="ip-10-0-137-120" time="0.026">
+  <properties/>
+  <testcase name="copyGivesTheWholeLogAsText" classname="io.github.therepos.cues.LogBookTest" time="0.001"/>
+  <testcase name="theSameReasonForNotOpeningIsNotWrittenAgainWithinAMinute" classname="io.github.therepos.cues.LogBookTest" time="0.001"/>
+  <testcase name="sentencesSayWhatHappenedInPlainWords" classname="io.github.therepos.cues.LogBookTest" time="0.0"/>
+  <testcase name="onlyTheLastSixtyAreKept" classname="io.github.therepos.cues.LogBookTest" time="0.0"/>
+  <testcase name="theLogSurvivesBeingStored" classname="io.github.therepos.cues.LogBookTest" time="0.006"/>
+  <testcase name="openingAndClosingAreAlwaysWritten" classname="io.github.therepos.cues.LogBookTest" time="0.0"/>
+  <testcase name="everyReasonForNotOpeningThatIsKeptReadsAsASentence" classname="io.github.therepos.cues.LogBookTest" time="0.001"/>
+  <testcase name="entriesAreGroupedUnderTodayYesterdayOrTheDate" classname="io.github.therepos.cues.LogBookTest" time="0.015"/>
+  <testcase name="aReasonThatLastsIsToldOnceInTenMinutes" classname="io.github.therepos.cues.LogBookTest" time="0.0"/>
+  <testcase name="theNewestEntryComesFirst" classname="io.github.therepos.cues.LogBookTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

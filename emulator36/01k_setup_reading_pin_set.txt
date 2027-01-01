@@ -1,0 +1,18 @@
+[53,51][1027,198] Also open when lying flat
+[53,198][1027,345] Also open when not charging
+[53,356][1027,536] Without a charger, stand the phone up (or lay it flat, if that is switched on) and lock it. Cues opens once the phone has been still for 3 seconds, closes when you pick it up, and stays shut below 20% battery.
+[53,557][1027,694] CLOSE AFTER 30 MIN WHEN NOT CHARGING
+[53,768][1027,814] CLOCK
+[53,814][1027,961] Analog clock
+[53,982][1027,1119] SECOND CLOCK: OFF
+[53,1193][1027,1239] BUTTONS
+[53,1260][1027,1397] CHOOSE BUTTONS UNDER THE CLOCK
+[53,1408][1027,1459] Music, Sound mode, Timer
+[53,1533][1027,1579] NOTIFICATIONS
+[53,1579][1027,1726] Show message text (off shows sender only)
+[53,1726][1027,1873] On a locked phone, hide what the lock screen hides
+[53,1873][1027,1924] Follows your phone's lock screen notification setting
+[53,1945][1027,2082] READING PIN
+[53,2087][1027,2138] Set
+[53,2180][1027,2317] CHOOSE APPS THAT NEED ATTENTION
+[53,2328][1027,2379] Automatic: messages, email and missed calls

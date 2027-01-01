@@ -1,0 +1,5 @@
+[133,593][947,664] Show as
+[70,664][1010,770] The name on the line. Change it if the app's own name should not be seen.
+[122,816][958,934] Voice Memo
+[608,945][810,1087] CANCEL
+[810,945][978,1087] OK

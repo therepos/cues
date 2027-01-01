@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.ChoicesTest" tests="38" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.883Z" hostname="ip-10-0-137-120" time="0.059">
+  <properties/>
+  <testcase name="theTimeALiveLineHasRunIsSaidInMinutesAndSeconds" classname="io.github.therepos.cues.ChoicesTest" time="0.013"/>
+  <testcase name="tickingAndUntickingButtons" classname="io.github.therepos.cues.ChoicesTest" time="0.011"/>
+  <testcase name="aMusicPlayersNotificationIsLeftOut" classname="io.github.therepos.cues.ChoicesTest" time="0.005"/>
+  <testcase name="tickingAFourthButtonIsRefused" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="otherAppsCountOnlyWhenTicked" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="uprightTheOpenedLineGrowsItsSectionOnlyAsFarAsNeeded" classname="io.github.therepos.cues.ChoicesTest" time="0.003"/>
+  <testcase name="fullSectionsShareTheRoomEqually" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="sidewaysTheOpenedLineTakesTheRoomAndTheOthersKeepOneRow" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="settingsThatCannotBeReadLeaveItToTheNotificationAndTheUsersChoice" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="spareRoomAfterTidyingGoesToUpNextThenNowThenMail" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="sectionsThatFitTakeOnlyWhatTheyNeed" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="theOpenedLineKeepsItsRoomWhenSpareRowsAreHandedOut" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="coveredAppsCountUnlessUnticked" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="buttonsDefaultToMusicSoundAndTimer" classname="io.github.therepos.cues.ChoicesTest" time="0.002"/>
+  <testcase name="buttonsKeepTheListOrderWhateverOrderTheyWereStoredIn" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="aLiveLineIsPinnedAtTheTopOfNowAndNotCounted" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="atMostThreeButtonsAreKept" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="everyButtonHasANameAndAHint" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="appsSummarySaysWhatWasAddedAndRemoved" classname="io.github.therepos.cues.ChoicesTest" time="0.003"/>
+  <testcase name="otherAppsFollowTheAttentionItemsInNowAndMail" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="buttonSummaryNamesTheChosenOnes" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="aSectionDoesNotEndOnASliverOfARow" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="everyShownSectionKeepsOneRowEvenWithoutRoom" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="withTheOptionOffALockedPhoneShowsEverythingToo" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="whatTheLockScreenDoesNotShowAtAllIsLeftOut" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="aLiveAppIsChosenRenamedAndRemoved" classname="io.github.therepos.cues.ChoicesTest" time="0.004"/>
+  <testcase name="aLockedPhoneShowsWhatItsLockScreenShows" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="anEmptySectionIsHiddenAndTheOthersShareItsRoom" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="theHeadingCountsTheRowsOutOfSight" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="sectionsWithOnlyOtherAppsHaveNoBadgeCount" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="anUnlockedPhoneShowsEverything" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="spareRoomIsOnlyHandedOutInWholeRowsAndNeverMoreThanThereIs" classname="io.github.therepos.cues.ChoicesTest" time="0.008"/>
+  <testcase name="anOpenedLineInAHiddenSectionChangesNothing" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <testcase name="noButtonsIsAChoiceToo" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="unknownAndRepeatedButtonsAreDropped" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="aLiveLineCountsFromTheStopwatchOrFromWhenItWasPosted" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="onlyAnOngoingNotificationOfAChosenAppMakesALiveLine" classname="io.github.therepos.cues.ChoicesTest" time="0.0"/>
+  <testcase name="aShortSectionGivesItsSpareRoomToTheOthers" classname="io.github.therepos.cues.ChoicesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,51 @@
+[207,71][1140,134] Friday 1 January
+[231,139][1115,567] 18:49
+[328,588][454,714] Battery 100 percent, charging
+[469,588][595,714] Music, paused. Hold for more
+[610,588][736,714] Sound mode: sound
+[751,588][877,714] Timer, break, 5 minutes left. Hold for more
+[892,588][1018,714] Lock touches
+[207,740][360,783] UP NEXT
+[381,740][1140,783] 2 more
+[207,759][1140,843] Today's events. Tap to jump to one
+[207,835][1140,930] Budget review with finance, under way, 24 min left
+[296,857][966,904] Budget review with finance
+[987,859][1140,902] 24 min left
+[296,950][412,1001] 20:23
+[438,952][1140,999] Dinner with family
+[1214,81][1297,124] NOW
+[1318,79][1365,126] 2
+[1214,134][2311,229] Jia Hui, Messages
+[1303,154][1659,205] Jia Hui
+[1680,156][2216,203] Can you call me back before 5? It is about tomorrow.
+[2237,159][2311,200] 2 min
+[1214,229][2311,324] Marcus, Phone
+[1303,249][1659,300] Marcus
+[1680,251][2216,298] Missed call
+[2237,254][2311,295] 8 min
+[1214,324][2311,419] Reminder, Calendar
+[1303,344][1653,395] Reminder
+[1674,346][2199,393] Renew road tax this week
+[2220,349][2311,390] 55 min
+[1214,419][2311,514] Your parcel is out for delivery, Shopping
+[1303,439][1673,490] Your parcel is out for delivery
+[1694,441][2249,488] Arriving today before 6pm
+[2270,444][2311,485] 1 h
+[1214,514][2311,609] Morning briefing, News
+[1303,534][1673,585] Morning briefing
+[1694,536][2249,583] Five things to know today
+[2270,539][2311,580] 2 h
+[1214,635][1303,678] MAIL
+[1324,633][1371,680] 3
+[1214,688][2311,783] Client finance team, Work mail
+[1303,708][1659,759] Client finance team
+[1680,710][2216,757] Re: Draft report. Comments attached, please reply today.
+[2237,713][2311,754] 9 min
+[1214,783][2311,878] Building management, Mail
+[1303,803][1653,854] Building management
+[1674,805][2199,852] Lift maintenance notice for Monday
+[2220,808][2311,849] 24 min
+[1214,878][2311,973] Badminton club, Mail
+[1303,898][1653,949] Badminton club
+[1674,900][2199,947] Court booking confirmed for Thursday 8pm
+[2220,903][2311,944] 47 min

@@ -1,0 +1,5 @@
+[133,1050][947,1121] Reading PIN
+[70,1142][1010,1297] A reading PIN is set. It shows hidden messages on Cues while your phone stays locked.
+[102,1308][310,1450] REMOVE
+[566,1308][768,1450] CANCEL
+[768,1308][978,1450] CHANGE

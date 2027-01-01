@@ -1,0 +1,12 @@
+[212,63][1145,126] Friday 1 January
+[231,131][1126,559] 18:44
+[263,580][389,706] Battery 100 percent, charging
+[404,580][530,706] Music, paused. Hold for more
+[545,580][671,706] Sound mode: sound
+[686,580][812,706] Timer, not running. Hold for more
+[827,580][953,706] Show hidden messages
+[968,580][1094,706] Lock touches
+[212,732][362,775] UP NEXT
+[212,751][1145,835] Today's events. Tap to jump to one
+[301,849][1145,896] Nothing in the next 7 days
+[1219,63][2316,153] Nothing needs your attention

@@ -1,0 +1,7 @@
+[181,116][2347,228] Cues
+[181,244][2347,338] A clock and the messages that need you, shown while your phone charges on a stand. Finish the steps below, then put the phone on its charger, sideways or upright, and lock it.
+[181,401][2347,447] SETUP
+[223,521][2305,578] 1. Notification access
+[223,589][2305,683] Lets Cues read your notifications so it can show them on the charging screen. They stay on your phone. If the switch is greyed out, go to Settings, Apps, Cues, tap the three dots at the top right and choose Allow restricted settings, then come back.
+[223,704][2305,755] Done
+[223,776][781,902] OPEN NOTIFICATION ACCESS

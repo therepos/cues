@@ -1,0 +1,19 @@
+[53,168][1027,214] CLOCK
+[53,214][1027,361] Analog clock
+[53,382][1027,519] SECOND CLOCK: OFF
+[53,593][1027,639] BUTTONS
+[53,660][1027,797] CHOOSE BUTTONS UNDER THE CLOCK
+[53,808][1027,859] Music, Sound mode, Timer
+[53,933][1027,979] NOTIFICATIONS
+[53,979][1027,1126] Show message text (off shows sender only)
+[53,1126][1027,1273] On a locked phone, hide what the lock screen hides
+[53,1273][1027,1324] Follows your phone's lock screen notification setting
+[53,1345][1027,1482] READING PIN
+[53,1487][1027,1538] Not set
+[53,1580][1027,1717] CHOOSE APPS THAT NEED ATTENTION
+[53,1728][1027,1779] Automatic: messages, email and missed calls
+[53,1821][1027,1958] LIVE LINE
+[53,1969][1027,2020] Off
+[53,2094][1027,2140] TIMER
+[53,2140][1027,2277] The timer is its button under the clock: tap to start or pause, hold for more. It runs work, then a break, and a long break after the last round.
+[53,2319][1027,2337] WORK: 25 MIN

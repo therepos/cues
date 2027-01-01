@@ -1,0 +1,15 @@
+[181,116][2347,201] Log
+[181,212][2347,263] When Cues opened, closed, or did not open, and why. Newest first. Kept on this phone only.
+[181,263][2347,353] TODAY
+[181,382][333,431] 18:49
+[407,379][2347,432] Closed: you left it
+[181,487][333,536] 18:49
+[407,484][2347,537] Opened: sideways, charging
+[181,592][333,641] 18:49
+[407,589][2347,642] Resumed
+[181,697][333,746] 18:49
+[407,694][2347,747] Did not open: paused until 19:48: tap Resume in Cues to open it sooner
+[181,802][333,851] 18:48
+[407,799][2347,852] Paused until 19:48
+[181,907][333,956] 18:48
+[407,904][2347,957] Opened: sideways, charging

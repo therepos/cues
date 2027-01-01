@@ -1,0 +1,19 @@
+[53,52][1027,189] CHOOSE BUTTONS UNDER THE CLOCK
+[53,200][1027,251] Music, Sound mode, Timer
+[53,325][1027,371] NOTIFICATIONS
+[53,371][1027,518] Show message text (off shows sender only)
+[53,518][1027,665] On a locked phone, hide what the lock screen hides
+[53,665][1027,716] Follows your phone's lock screen notification setting
+[53,737][1027,874] READING PIN
+[53,879][1027,930] Not set
+[53,972][1027,1109] CHOOSE APPS THAT NEED ATTENTION
+[53,1120][1027,1171] Automatic: messages, email and missed calls
+[53,1213][1027,1350] LIVE LINE
+[53,1361][1027,1412] Off
+[53,1486][1027,1532] TIMER
+[53,1532][1027,1669] The timer is its button under the clock: tap to start or pause, hold for more. It runs work, then a break, and a long break after the last round.
+[53,1711][1027,1848] WORK: 25 MIN
+[53,1869][1027,2006] BREAK: 5 MIN
+[53,2027][1027,2164] LONG BREAK: 15 MIN
+[53,2185][1027,2322] ROUNDS BEFORE A LONG BREAK: 4
+[53,2322][1027,2400] Start the next session automatically

@@ -1,0 +1,6 @@
+[133,943][947,1014] Reading PIN
+[70,1014][1010,1169] For reading hidden messages on Cues while your phone stays locked. Choose one that is not your phone's PIN.
+[122,1169][958,1287] New PIN, 4 to 6 digits
+[122,1287][958,1405] The same PIN again
+[608,1416][810,1558] CANCEL
+[810,1416][978,1558] SAVE

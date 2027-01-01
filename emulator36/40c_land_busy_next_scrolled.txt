@@ -1,0 +1,53 @@
+[212,63][1145,126] Friday 1 January
+[231,131][1126,559] 18:50
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][362,775] UP NEXT
+[383,732][1145,775] 8 more
+[212,751][1145,835] Today's events. Tap to jump to one
+[301,851][417,902] 11:50
+[443,853][1145,900] Team stand-up  tomorrow
+[301,946][417,997] 13:50
+[443,948][1145,995] Call with the accountant  tomorrow
+[1219,73][1299,116] NOW
+[1320,71][1367,118] 5
+[1388,73][2316,116] 6 more
+[1219,126][2316,220] Family group, Messages
+[1308,145][1658,196] Family group
+[1679,147][2204,194] Who is bringing the cake on Sunday?
+[2225,150][2316,191] 31 min
+[1219,220][2316,315] Daniel, Messages
+[1308,240][1678,291] Daniel
+[1699,242][2254,289] Thanks, got the documents
+[2275,245][2316,286] 1 h
+[1219,315][2316,410] Reminder, Calendar
+[1308,335][1658,386] Reminder
+[1679,337][2204,384] Renew road tax this week
+[2225,340][2316,381] 55 min
+[1219,410][2316,505] Your parcel is out for delivery, Shopping
+[1308,430][1678,481] Your parcel is out for delivery
+[1699,432][2254,479] Arriving today before 6pm
+[2275,435][2316,476] 1 h
+[1219,505][2316,506] Morning briefing, News
+[1219,584][1304,627] MAIL
+[1325,582][1372,629] 5
+[1393,584][2316,627] 2 more
+[1219,637][2316,732] Client finance team, Work mail
+[1308,657][1664,708] Client finance team
+[1685,659][2221,706] Re: Draft report. Comments attached, please reply today.
+[2242,662][2316,703] 9 min
+[1219,732][2316,827] Building management, Mail
+[1308,752][1658,803] Building management
+[1679,754][2204,801] Lift maintenance notice for Monday
+[2225,757][2316,798] 24 min
+[1219,827][2316,922] Badminton club, Mail
+[1308,847][1658,898] Badminton club
+[1679,849][2204,896] Court booking confirmed for Thursday 8pm
+[2225,852][2316,893] 47 min
+[1219,922][2316,1017] Operations, Work mail
+[1308,942][1678,993] Operations
+[1699,944][2254,991] Roster for next week is out
+[2275,947][2316,988] 1 h

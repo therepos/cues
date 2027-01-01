@@ -1,0 +1,25 @@
+notice_shown: yes
+notice_decline_stays_in_app: topResumedActivity=ActivityRecord{28820098 u0 io.github.therepos.cues/.MainActivity t8}
+notice_agree_opens_setting: topResumedActivity=ActivityRecord{134416326 u0 com.android.settings/.Settings$NotificationAccessSettingsActivity t8}
+battery_button_opens_settings: topResumedActivity=ActivityRecord{98966648 u0 com.android.settings/.spa.SpaActivity t8}
+alarm_button_opens_settings: topResumedActivity=ActivityRecord{149855104 u0 com.android.settings/.spa.SpaActivity t8}
+review_log_button: present=yes old_line=no
+review_log_opens_log_screen: topResumedActivity=ActivityRecord{249800211 u0 io.github.therepos.cues/.LogActivity t8} title=1 newest_first=1 copy=1
+lock_screen_option: present=yes on=true note=yes
+reading_pin_option: before=Not set dialog=yes mismatch_keeps_dialog=yes after=Set change_offered=1 removed=Not set
+privacy_link_present: yes
+media_player_left_out: on_phone=1 listed=0 title_listed=0 others=2
+swipe_clear: notifications before=10 after=9
+apps_covered_app_ticked: shell=true
+apps_summary_after_untick: Automatic: messages, email and missed calls, 1 removed
+apps_untick_greys_its_lines: now=1 marcus=2 count_before=4 count_after=none other_apps_row=0 line_in=now
+buttons_fourth_is_refused: music=true torch=false
+buttons_swap_one: timer=false torch=true dnd_offered=yes pause_offered=yes
+buttons_summary: Music, Sound mode, Torch
+hidden_calendar_left_out: shown=1 hidden=0 calendars=2
+timer_stage_ends: Timer, work, 1 minute left. Hold for more -> Timer, break, 5 minutes left. Hold for more
+pomodoro_background_notification: records mentioning the app=2
+fatal_exceptions_in_log: 0
+app_not_responding: 0
+opened_while_screen_switching_off: 0
+part 2 complete

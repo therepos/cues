@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.therepos.cues.OpenRulesTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2027-01-01T18:38:44.986Z" hostname="ip-10-0-137-120" time="0.002">
+  <properties/>
+  <testcase name="opensOnBatteryOnceStillUncoveredAndCharged" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="reasonsOnlyANewEventCanChangeAreNotRetried" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="aReasonIsOnlyKeptWhenThePhoneWasLockedOrItsScreenOff" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="shortWaitsAndAPhoneInUseAreNotWorthTelling" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="stopsWaitingIfTheNoticeNeverComes" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="givesTheLastAttemptTimeToAppearThenTriesAgainAFewTimes" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="staysShutDuringACall" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="anOldOffNoticeDoesNotCountForTheNextTimeTheScreenGoesOff" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="onAChargerAShortRestIsEnough" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="reasonsWorthTellingTheUserArePutInPlainWords" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="theReasonIsWrittenWhenItChangesOrAfterAMinute" classname="io.github.therepos.cues.OpenRulesTest" time="0.001"/>
+  <testcase name="waitsForAPhoneThatLocksAMomentAfterItsScreenGoesOff" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="waitsWhileTheScreenIsStillSwitchingOff" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="screenCountsAsSwitchingOffUntilTheSystemSaysItIsOff" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="staysShutWhileCoveredEvenOnACharger" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="opensWhenLockedAndRestingOnACharger" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <testcase name="staysShutWhenTheUserSaidSo" classname="io.github.therepos.cues.OpenRulesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

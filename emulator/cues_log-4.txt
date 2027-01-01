@@ -1,0 +1,139 @@
+01-01 18:42:37.904I Cues    : open: not now, phone is unlocked and in use
+01-01 18:42:47.293I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:42:47.321I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:42:47.374I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:42:47.508I Cues    : layout: nav=63 bottom=63
+01-01 18:42:47.562I Cues    : layout: nav=63 bottom=63
+01-01 18:42:48.416I Cues    : layout: nav=63 bottom=63
+01-01 18:42:57.645I Cues    : TEST other_apps_inside_sections
+01-01 18:43:00.012I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:43:08.033I Cues    : TEST vertical_drag_on_line_does_nothing
+01-01 18:43:08.670I Cues    : layout: nav=63 bottom=63
+01-01 18:43:09.078I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:43:09.298I Cues    : layout: nav=63 bottom=63
+01-01 18:43:09.450I Cues    : bar: now=0.689 later=[0.811,0.958] line=red
+01-01 18:43:09.611I Cues    : layout: nav=63 bottom=63
+01-01 18:43:09.636I Cues    : layout: nav=63 bottom=63
+01-01 18:43:10.032I Cues    : layout: nav=63 bottom=63
+01-01 18:43:17.157I Cues    : TEST lists_fill_upright
+01-01 18:43:26.193I Cues    : TEST opened_line_upright_keeps_rows
+01-01 18:43:31.456I Cues    : bar: now=0.690 later=[0.811,0.958] line=red
+01-01 18:43:31.736I Cues    : layout: nav=63 bottom=63
+01-01 18:43:31.814I Cues    : bar: now=0.690 later=[0.811,0.958] line=red
+01-01 18:43:31.993I Cues    : layout: nav=63 bottom=63
+01-01 18:43:32.053I Cues    : layout: nav=63 bottom=63
+01-01 18:43:33.513I Cues    : layout: nav=63 bottom=63
+01-01 18:43:39.309I Cues    : TEST lists_fill_upright_dial
+01-01 18:43:48.466I Cues    : TEST opened_mail_line_upright_dial
+01-01 18:43:53.214I Cues    : screen: left while the phone is in use, closing
+01-01 18:43:53.226I Cues    : open: not now, closed by the user until the next lock
+01-01 18:43:59.683I Cues    : event: ACTION_POWER_DISCONNECTED
+01-01 18:44:07.306I Cues    : event: ACTION_POWER_CONNECTED
+01-01 18:44:07.306I Cues    : event: charging resumed after a short drop-out
+01-01 18:44:11.803I Cues    : event: SCREEN_OFF
+01-01 18:44:12.563I Cues    : open: launching (charging=true, orientation=1)
+01-01 18:44:12.987I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:44:13.270I Cues    : event: SCREEN_ON
+01-01 18:44:13.276I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:13.288I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:13.312I Cues    : layout: nav=63 bottom=63
+01-01 18:44:13.357I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:13.538I Cues    : layout: nav=63 bottom=63
+01-01 18:44:14.478I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:15.804I Cues    : open: not now, already showing
+01-01 18:44:27.501I Cues    : TEST lock_screen_hides_text
+01-01 18:44:27.555I Cues    : TEST eye_in_button_row
+01-01 18:44:35.342I Cues    : TEST no_reading_pin_shows_hint
+01-01 18:44:38.411I Cues    : screen: left while the phone is in use, closing
+01-01 18:44:38.459I Cues    : open: not now, closed by the user until the next lock
+01-01 18:44:50.447I Cues    : event: SCREEN_OFF
+01-01 18:44:50.897I Cues    : open: launching (charging=true, orientation=1)
+01-01 18:44:51.272I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:44:51.454I Cues    : event: SCREEN_ON
+01-01 18:44:51.456I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:51.464I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:51.479I Cues    : layout: nav=63 bottom=63
+01-01 18:44:51.534I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:52.273I Cues    : layout: nav=63 bottom=63
+01-01 18:44:53.236I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:44:54.134I Cues    : open: not now, already showing
+01-01 18:45:00.036I Cues    : bar: now=0.734 later=[] line=white
+01-01 18:45:01.912I Cues    : TEST opens_with_screen_lock_pin
+01-01 18:45:01.932I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=true
+01-01 18:45:10.517I Cues    : TEST lock_screen_setting_shows_text
+01-01 18:45:10.538I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=false show_content=true
+01-01 18:45:18.996I Cues    : TEST lock_screen_without_notifications_lists_none
+01-01 18:45:19.019I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=true
+01-01 18:45:19.133I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:45:25.230I Cues    : keypad: shown for the reading PIN
+01-01 18:45:31.851I Cues    : TEST eye_shows_keypad
+01-01 18:45:39.565I Cues    : TEST keypad_cancel_closes
+01-01 18:45:41.708I Cues    : keypad: shown for the reading PIN
+01-01 18:45:48.258I Cues    : TEST hidden_line_tap_shows_keypad
+01-01 18:45:59.585I Cues    : keypad: wrong PIN, 1 in a row
+01-01 18:46:00.044I Cues    : bar: now=0.735 later=[] line=white
+01-01 18:46:06.664I Cues    : TEST wrong_pin_reveals_nothing
+01-01 18:46:17.942I Cues    : keypad: right PIN, reading on
+01-01 18:46:17.943I Cues    : lockscreen: locked=true follow=true reading=true show_notifications=true show_content=false
+01-01 18:46:25.153I Cues    : TEST right_pin_reveals_text
+01-01 18:46:27.316I Cues    : keypad: reading off
+01-01 18:46:27.317I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:46:33.878I Cues    : TEST eye_again_hides_text
+01-01 18:46:36.085I Cues    : keypad: shown for the reading PIN
+01-01 18:46:49.210I Cues    : keypad: right PIN, reading on
+01-01 18:46:49.211I Cues    : lockscreen: locked=true follow=true reading=true show_notifications=true show_content=false
+01-01 18:46:58.323I Cues    : screen: asking the phone to unlock for a tapped notification
+01-01 18:46:58.888I Cues    : layout: nav=63 bottom=63
+01-01 18:46:58.960I Cues    : bar: now=0.736 later=[] line=white
+01-01 18:47:00.056I Cues    : bar: now=0.736 later=[] line=white
+01-01 18:47:58.501I Cues    : layout: nav=63 bottom=63
+01-01 18:47:58.556I Cues    : keypad: reading off
+01-01 18:47:58.560I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:47:58.608I Cues    : screen: phone screen went off at the unlock prompt, closing
+01-01 18:47:58.623I Cues    : screen: the unlock prompt went away without an unlock (cancelled)
+01-01 18:47:58.623I Cues    : event: SCREEN_OFF
+01-01 18:47:58.741I Cues    : open: launching (charging=true, orientation=1)
+01-01 18:47:59.318I Cues    : lockscreen: locked=true follow=true reading=false show_notifications=true show_content=false
+01-01 18:47:59.389I Cues    : event: SCREEN_ON
+01-01 18:47:59.392I Cues    : bar: now=0.737 later=[] line=white
+01-01 18:47:59.398I Cues    : bar: now=0.737 later=[] line=white
+01-01 18:47:59.424I Cues    : layout: nav=63 bottom=63
+01-01 18:47:59.642I Cues    : layout: nav=63 bottom=63
+01-01 18:48:00.452I Cues    : bar: now=0.738 later=[] line=white
+01-01 18:48:00.525I Cues    : bar: now=0.738 later=[] line=white
+01-01 18:48:10.138I Cues    : TEST reopen_after_unlock_prompt_screen_off
+01-01 18:48:14.708I Cues    : TEST reading_off_after_screen_off
+01-01 18:48:16.858I Cues    : keypad: shown for the reading PIN
+01-01 18:48:29.969I Cues    : keypad: wrong PIN, 1 in a row
+01-01 18:48:43.665I Cues    : keypad: wrong PIN, 2 in a row
+01-01 18:48:57.578I Cues    : keypad: wrong PIN, 3 in a row
+01-01 18:49:00.057I Cues    : bar: now=0.739 later=[] line=white
+01-01 18:49:00.063I Cues    : bar: now=0.739 later=[] line=white
+01-01 18:49:11.421I Cues    : keypad: wrong PIN, 4 in a row
+01-01 18:49:25.158I Cues    : keypad: wrong PIN, 5 in a row
+01-01 18:49:58.592I Cues    : TEST wrong_tries_make_keypad_wait
+01-01 18:50:00.003I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=false
+01-01 18:50:00.077I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:00.105I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:01.900I Cues    : screen: left while the phone is in use, closing
+01-01 18:50:01.966I Cues    : open: not now, closed by the user until the next lock
+01-01 18:50:12.236I Cues    : event: SCREEN_OFF
+01-01 18:50:12.885I Cues    : open: launching (charging=true, orientation=1)
+01-01 18:50:13.038I Cues    : lockscreen: locked=true follow=false reading=false show_notifications=true show_content=false
+01-01 18:50:13.352I Cues    : event: SCREEN_ON
+01-01 18:50:13.353I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:13.363I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:13.392I Cues    : layout: nav=63 bottom=63
+01-01 18:50:13.493I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:13.664I Cues    : layout: nav=63 bottom=63
+01-01 18:50:14.065I Cues    : layout: nav=0 bottom=63
+01-01 18:50:14.394I Cues    : bar: now=0.740 later=[] line=white
+01-01 18:50:16.113I Cues    : open: not now, already showing
+01-01 18:50:28.211I Cues    : TEST lock_option_off_shows_text
+01-01 18:50:28.302I Cues    : TEST info_lock_screen_settings_read
+01-01 18:50:28.324I Cues    : lockscreen: locked=true follow=false reading=false show_notifications=true show_content=true
+01-01 18:50:31.771I Cues    : screen: left while the phone is in use, closing
+01-01 18:50:32.025I Cues    : open: not now, closed by the user until the next lock
+01-01 18:50:45.888I Cues    : event: SCREEN_OFF
+01-01 18:50:47.378I Cues    : event: SCREEN_ON
+01-01 18:50:53.076I Cues    : TEST info_during_call

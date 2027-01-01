@@ -1,0 +1,5 @@
+[133,1003][947,1074] Show as
+[70,1074][1010,1180] The name on the line. Change it if the app's own name should not be seen.
+[122,1226][958,1344] Clock
+[608,1355][810,1497] CANCEL
+[810,1355][978,1497] OK

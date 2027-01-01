@@ -1,0 +1,33 @@
+[74,154][1006,217] Friday 1 January
+[89,222][991,660] 18:48
+[195,771][321,897] Battery 100 percent, charging
+[336,771][462,897] Music, paused. Hold for more
+[477,771][603,897] Sound mode: sound
+[618,771][744,897] Timer, not running. Hold for more
+[759,771][885,897] Lock touches
+[74,923][224,966] UP NEXT
+[74,942][1006,1026] Today's events. Tap to jump to one
+[163,1038][279,1089] 20:48
+[305,1040][1006,1087] CuesShownEvent
+[74,1350][154,1393] NOW
+[175,1348][222,1395] 4
+[74,1403][1006,1498] Marcus, Shell
+[163,1423][453,1474] Marcus
+[474,1425][911,1472] Are we still on for badminton?
+[932,1428][1006,1469] 5 min
+[74,1498][1006,1593] Building management, Shell
+[163,1518][453,1569] Building management
+[474,1520][911,1567] Lift maintenance notice for Monday
+[932,1523][1006,1564] 5 min
+[74,1593][1006,1688] Client finance team, Shell
+[163,1613][453,1664] Client finance team
+[474,1615][911,1662] Re: Draft report. Comments attached.
+[932,1618][1006,1659] 5 min
+[74,1688][1006,1783] Jia Hui, Shell
+[163,1708][453,1759] Jia Hui
+[474,1710][911,1757] Can you call me back before 5?
+[932,1713][1006,1754] 5 min
+[74,1783][1006,1878] AT Translated Set 2 keyboard configured, Android System
+[163,1803][453,1854] AT Translated Set 2 keyboard configured
+[474,1805][911,1852] Keyboard layout set to English (US). Tap to change.
+[932,1808][1006,1849] 7 min

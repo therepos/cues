@@ -1,0 +1,47 @@
+[220,68][1153,131] Friday 1 January
+[244,136][1128,564] 18:51
+[341,585][467,711] Battery 100 percent, charging
+[482,585][608,711] Music, paused. Hold for more
+[623,585][749,711] Sound mode: sound
+[764,585][890,711] Timer, not running. Hold for more
+[905,585][1031,711] Lock touches
+[220,737][373,780] UP NEXT
+[394,737][1153,780] 8 more
+[220,756][1153,840] Today's events. Tap to jump to one
+[220,832][1153,927] Budget review with finance, under way, 24 min left
+[309,854][979,901] Budget review with finance
+[1000,856][1153,899] 24 min left
+[309,947][425,998] 20:25
+[451,949][1153,996] Dinner with family
+[1227,78][1310,121] NOW
+[1331,76][1378,123] 5
+[1399,78][2324,121] 5 more
+[1227,139][2324,475] Jia Hui, Messages
+[1342,166][2203,217] Jia Hui · Messages
+[2224,171][2298,212] 2 min
+[1342,234][2298,333] Can you call me back before 5? It is about tomorrow.
+I will be at my desk until then.
+[1342,354][1559,449] Open app
+[1227,483][2324,578] Marcus, Phone
+[1316,503][1672,554] Marcus
+[1693,505][2229,552] Missed call
+[2250,508][2324,549] 8 min
+[1227,578][2324,673] Wei Ling, Messages
+[1316,598][1666,649] Wei Ling
+[1687,600][2212,647] Running ten minutes late, start without me
+[2233,603][2324,644] 12 min
+[1227,673][2324,768] Family group, Messages
+[1316,693][1666,744] Family group
+[1687,695][2212,742] Who is bringing the cake on Sunday?
+[2233,698][2324,739] 31 min
+[1227,768][2324,848] Daniel, Messages
+[1316,788][1686,839] Daniel
+[1707,790][2262,837] Thanks, got the documents
+[2283,793][2324,834] 1 h
+[1227,874][1316,917] MAIL
+[1337,872][1384,919] 5
+[1405,874][2324,917] 5 more
+[1227,927][2324,1022] Client finance team, Work mail
+[1316,947][1672,998] Client finance team
+[1693,949][2229,996] Re: Draft report. Comments attached, please reply today.
+[2250,952][2324,993] 9 min

@@ -1,0 +1,52 @@
+[204,58][1137,121] Friday 1 January
+[223,126][1118,554] 18:44
+[325,575][451,701] Battery 100 percent, charging
+[466,575][592,701] Music, paused. Hold for more
+[607,575][733,701] Sound mode: sound
+[748,575][874,701] Do not disturb, off
+[889,575][1015,701] Lock touches
+[204,727][354,770] UP NEXT
+[375,727][1137,770] 2 more
+[204,746][1137,830] Today's events. Tap to jump to one
+[204,822][1137,917] Budget review with finance, under way, 24 min left
+[293,844][963,891] Budget review with finance
+[984,846][1137,889] 24 min left
+[293,937][409,988] 20:18
+[435,939][1137,986] Dinner with family
+[1211,68][1291,111] NOW
+[1312,66][1359,113] 2
+[1211,121][2308,216] Jia Hui, Messages
+[1300,141][1656,192] Jia Hui
+[1677,143][2213,190] Can you call me back before 5? It is about tomorrow.
+[2234,146][2308,187] 2 min
+[1211,216][2308,311] Marcus, Phone
+[1300,236][1656,287] Marcus
+[1677,238][2213,285] Missed call
+[2234,241][2308,282] 8 min
+[1211,311][2308,406] Reminder, Calendar
+[1300,331][1650,382] Reminder
+[1671,333][2196,380] Renew road tax this week
+[2217,336][2308,377] 55 min
+[1211,406][2308,501] Your parcel is out for delivery, Shopping
+[1300,426][1670,477] Your parcel is out for delivery
+[1691,428][2246,475] Arriving today before 6pm
+[2267,431][2308,472] 1 h
+[1211,501][2308,596] Morning briefing, News
+[1300,521][1670,572] Morning briefing
+[1691,523][2246,570] Five things to know today
+[2267,526][2308,567] 2 h
+[1211,622][1296,665] MAIL
+[1317,620][1364,667] 3
+[1211,675][2308,770] Client finance team, Work mail
+[1300,695][1656,746] Client finance team
+[1677,697][2213,744] Re: Draft report. Comments attached, please reply today.
+[2234,700][2308,741] 9 min
+[1211,770][2308,865] Building management, Mail
+[1300,790][1650,841] Building management
+[1671,792][2196,839] Lift maintenance notice for Monday
+[2217,795][2308,836] 24 min
+[1211,865][2308,960] Badminton club, Mail
+[1300,885][1650,936] Badminton club
+[1671,887][2196,934] Court booking confirmed for Thursday 8pm
+[2217,890][2308,931] 47 min
+[590,481][751,559] Sound

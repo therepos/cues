@@ -1,0 +1,31 @@
+[212,63][1145,126] Friday 1 January
+[236,131][1120,559] 18:53
+[333,580][459,706] Battery 100 percent, charging
+[474,580][600,706] Music, paused. Hold for more
+[615,580][741,706] Sound mode: sound
+[756,580][882,706] Timer, not running. Hold for more
+[897,580][1023,706] Lock touches
+[212,732][365,775] UP NEXT
+[212,751][1145,835] Today's events. Tap to jump to one
+[301,849][1145,896] Nothing in the next 7 days
+[1219,73][1302,116] NOW
+[1219,126][2316,221] Marcus, Shell
+[1308,146][1658,197] Marcus
+[1679,148][2204,195] Are we still on for badminton?
+[2225,151][2316,192] 11 min
+[1219,221][2316,316] Building management, Shell
+[1308,241][1658,292] Building management
+[1679,243][2204,290] Lift maintenance notice for Monday
+[2225,246][2316,287] 11 min
+[1219,316][2316,411] Client finance team, Shell
+[1308,336][1658,387] Client finance team
+[1679,338][2204,385] Re: Draft report. Comments attached.
+[2225,341][2316,382] 11 min
+[1219,411][2316,506] Jia Hui, Shell
+[1308,431][1658,482] Jia Hui
+[1679,433][2204,480] Can you call me back before 5?
+[2225,436][2316,477] 11 min
+[1219,506][2316,601] Configure AT Translated Set 2 keyboard, Android System
+[1308,526][1658,577] Configure AT Translated Set 2 keyboard
+[1679,528][2204,575] Tap to select language and layout
+[2225,531][2316,572] 12 min

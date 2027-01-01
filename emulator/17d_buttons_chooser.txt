@@ -1,0 +1,13 @@
+[0,128][1080,287] Choose up to 3 buttons to show under the clock.
+[0,287][1080,413] Music
+Play or pause. Hold for more
+[0,416][1080,542] Sound mode
+Sound, vibrate or mute
+[0,545][1080,671] Do not disturb
+On or off
+[0,674][1080,800] Torch
+Light on or off
+[0,803][1080,929] Timer
+Start or pause. Hold for more
+[0,932][1080,1058] Pause
+Keep Cues closed for a while

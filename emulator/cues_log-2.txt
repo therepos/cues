@@ -1,0 +1,50 @@
+01-01 18:42:29.706I Cues    : TEST notice_shown
+01-01 18:42:38.589I Cues    : TEST notice_decline_stays_in_app
+01-01 18:42:46.926I Cues    : TEST notice_agree_opens_setting
+01-01 18:42:54.608I Cues    : open: not now, phone is unlocked and in use
+01-01 18:43:15.354I Cues    : TEST battery_button_opens_settings
+01-01 18:43:35.641I Cues    : TEST alarm_button_opens_settings
+01-01 18:43:53.120I Cues    : TEST review_log_button
+01-01 18:44:01.128I Cues    : TEST review_log_opens_log_screen
+01-01 18:44:25.185I Cues    : TEST lock_screen_option
+01-01 18:45:32.622I Cues    : TEST reading_pin_option
+01-01 18:45:47.661I Cues    : TEST privacy_link_present
+01-01 18:45:58.726I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:45:59.270I Cues    : layout: nav=0 bottom=63
+01-01 18:45:59.477I Cues    : bar: now=0.735 later=[] line=white
+01-01 18:45:59.484I Cues    : bar: now=0.735 later=[] line=white
+01-01 18:45:59.866I Cues    : bar: now=0.735 later=[] line=white
+01-01 18:46:00.097I Cues    : bar: now=0.735 later=[] line=white
+01-01 18:46:10.495I Cues    : TEST media_player_left_out
+01-01 18:46:15.925I Cues    : TEST swipe_clear
+01-01 18:46:21.424I Cues    : screen: left while the phone is in use, closing
+01-01 18:46:21.432I Cues    : open: not now, closed by the user until the next lock
+01-01 18:46:53.531I Cues    : TEST apps_covered_app_ticked
+01-01 18:47:03.119I Cues    : TEST apps_summary_after_untick
+01-01 18:47:03.931I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:47:04.257I Cues    : bar: now=0.737 later=[] line=white
+01-01 18:47:04.263I Cues    : bar: now=0.737 later=[] line=white
+01-01 18:47:04.423I Cues    : bar: now=0.737 later=[] line=white
+01-01 18:47:12.519I Cues    : TEST apps_untick_greys_its_lines
+01-01 18:47:13.701I Cues    : screen: left while the phone is in use, closing
+01-01 18:47:45.806I Cues    : TEST buttons_fourth_is_refused
+01-01 18:48:00.085I Cues    : TEST buttons_swap_one
+01-01 18:48:10.894I Cues    : TEST buttons_summary
+01-01 18:48:21.920I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:48:21.987I Cues    : bar: now=0.738 later=[0.894] line=white
+01-01 18:48:21.996I Cues    : bar: now=0.738 later=[0.894] line=white
+01-01 18:48:22.018I Cues    : layout: nav=63 bottom=63
+01-01 18:48:22.036I Cues    : layout: nav=63 bottom=63
+01-01 18:48:22.203I Cues    : layout: nav=63 bottom=63
+01-01 18:48:31.496I Cues    : TEST hidden_calendar_left_out
+01-01 18:48:32.962I Cues    : screen: left while the phone is in use, closing
+01-01 18:48:35.778I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:48:35.858I Cues    : lockscreen: locked=false follow=true reading=false show_notifications=true show_content=true
+01-01 18:48:36.221I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:48:36.377I Cues    : layout: nav=0 bottom=63
+01-01 18:48:36.472I Cues    : bar: now=0.695 later=[0.816,0.963] line=red
+01-01 18:49:00.005I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:49:00.061I Cues    : bar: now=0.695 later=[0.817,0.964] line=red
+01-01 18:49:55.890I Cues    : TEST timer_stage_ends
+01-01 18:49:56.996I Cues    : screen: left while the phone is in use, closing
+01-01 18:51:04.741I Cues    : TEST pomodoro_background_notification
