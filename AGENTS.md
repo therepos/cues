@@ -127,7 +127,10 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   8 to 9 its steps), under 1 to publish (it was 18 to 19 with three parts, 126 checks).
   It publishes release `v1.0.<build number>` only when both walkthroughs print `PASS`, with
   `Cues.apk` and `Google-Play-Cues.aab` (the bundle Google Play takes), both signed with the Cues key.
-  So a push to `main` is a release: put `[skip ci]` in the commit message when the app itself does not change.
+  So a push to `main` is a release when it changes the app or what builds and tests it: `app/`, the Gradle
+  files, `ci-build.yml` or `.github/scripts/` (the `paths` list at the top of `ci-build.yml`). A push that
+  touches only the rules, the readme, `PRIVACY.md` or `store/` starts nothing. For a change to the workflow
+  or the scripts that should not release, put `[skip ci]` in the commit message.
 - Which changes get a trial run on a branch first (the owner, 1 Jan 2027): one that changes how the charging
   screen looks or when Cues opens or closes does, as a pass on `main` publishes at once, before anyone has
   looked at the screenshots, and checks can pass while a screen looks wrong. Push a branch and run
@@ -143,7 +146,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   - Do not pick parts (`-f parts=3`) to save time: every part takes about as long as the whole run, so it
     saves about a minute. The owner dropped it for that reason (31 Dec 2026). The input still exists; a run
     with some parts reads `PARTIAL`, never `PASS`, and never publishes.
-  - A change that does not touch the app (docs, `store/`, workflows) goes to `main` with `[skip ci]`.
+  - A change to a workflow or to the test scripts alone goes to `main` with `[skip ci]`, unless a release is
+    wanted. A merge commit writes its own message: check it before pushing one that touches those paths.
   - Wait for a run with one long `sleep` between checks, not a tight loop.
 - Preview, for the owner to look at a change to the interface on his phone before the full run:
   `gh workflow run ci-build.yml --ref <branch> -f preview=true`. About 2 minutes: it builds and signs, runs no
