@@ -1,8 +1,21 @@
 name: Build APK
 
+# A push to main is a release only when it changes the app or what builds and tests it. A push
+# that touches only the rules, the readme, the privacy text or store/ starts nothing, with or
+# without [skip ci] in its message: a merge commit writes its own message and once started a
+# release of an unchanged app.
 on:
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/ci-build.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
     inputs:
       android:
