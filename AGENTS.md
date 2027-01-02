@@ -244,8 +244,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
     with no events it keeps its place and says "Nothing in the next 7 days".
   - Up next reads only calendars set to show in the phone's calendar app (`Instances.VISIBLE`): the phone
     keeps the events of a calendar switched off there, and birthdays from one the owner had switched off
-    showed up. Not known: whether Samsung Calendar records its ticks in that column; if they still show, add a
-    chooser of calendars in Cues. Emulator check `hidden_calendar_left_out`.
+    showed up. Samsung Calendar records its ticks there, so Cues has no chooser of its own: which calendars
+    show is set in the calendar app. Emulator check `hidden_calendar_left_out`.
   - The day bar (`DayBarView`, drawn 8dp high, rounded): a white line a little taller than the bar at the
     exact time; amber from that line to the right end, for the part of the day still left; the dark track
     to its left, for the part used. Time runs left to right, so the amber starts full and shrinks toward the
